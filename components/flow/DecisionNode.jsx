@@ -7,11 +7,12 @@ const TONES = {
 };
 
 /**
- * DecisionNode — a pill-shaped branch point in a flow, e.g. a yes/no question
- * that two FlowConnectors lead out from.
+ * DecisionNode — a real branch condition. Formal flows use a diamond so it is
+ * never confused with an action node.
  */
-export function DecisionNode({ label, tone = 'primary', width = 220 }) {
+export function DecisionNode({ label, tone = 'neutral', width = 112, shape = 'diamond' }) {
   const t = TONES[tone] || TONES.primary;
+  if (shape === 'diamond') return <div className="flowcraft-decision-diamond" style={{ width, height: width }}><span>{label}</span></div>;
   return (
     <div style={{
       width, flexShrink: 0, padding: 'var(--space-3) var(--space-5)', borderRadius: 'var(--radius-pill)',

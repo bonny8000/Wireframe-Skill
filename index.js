@@ -10,6 +10,7 @@ export { FlowCanvas } from './components/flow/FlowCanvas.jsx';
 export { FlowConnector } from './components/flow/FlowConnector.jsx';
 export { FlowGroup } from './components/flow/FlowGroup.jsx';
 export { FlowNode } from './components/flow/FlowNode.jsx';
+export { FlowSectionHeader } from './components/flow/FlowSectionHeader.jsx';
 export { PhaseHeader } from './components/flow/PhaseHeader.jsx';
 export { SourceTag } from './components/flow/SourceTag.jsx';
 export { SpecCallout } from './components/flow/SpecCallout.jsx';

@@ -1,0 +1,51 @@
+# Formal flow visual specification
+
+This is the default visual contract for review-ready Flowcraft diagrams. It is based on the supplied 1317 × 725 reference and turns its layout into reusable rules rather than a one-off drawing.
+
+## Reading model
+
+1. Put one framed flow title at the top. The title names the flow and the trigger or outcome being explained.
+2. Put the user lane above the system lane. Add evidence or error lanes only when they carry distinct responsibility.
+3. Number lanes in reading order with a cyan circular badge. Always include the line name, such as `User Flow` or `System Flow`.
+4. Read the main path left to right. Align related user and system events on the same vertical axis.
+5. Draw cross-lane arrows only for handoff or visible response. A handoff keeps the source and target in the same rank.
+
+## Visual anatomy
+
+- Canvas: white, no decorative grid, generous outer margin, and horizontal scrolling rather than shrinking labels.
+- Section title: 78 px minimum height, 1 px black outline, 10 px radius, centered 20 px semibold label.
+- Lane: independent rounded card with 20 px radius and 1 px `#CFCFCF` border. User lane uses `#F7F8FA`; system lane uses white.
+- Lane heading: 36 px cyan number badge plus 16 px bold label.
+- User action: 66 px minimum height, 12 px radius, `#F0F8FB` fill, `#1BA7F6` border and text, subtle shadow.
+- System action: 66 px minimum height, 12 px radius, `#F5F5F5` fill and neutral text. Do not use a category color merely because the action is automatic.
+- Decision: a true 112 × 112 px diamond with horizontal text. Do not use a pill or rounded action card for a condition.
+- Success and failure outcomes: retain the neutral system fill. Use green or red on the outline and connector, not as a full-card fill.
+- Copy: use 14 px bold diagram text with wrapping. Never reduce type to fit a large flow.
+
+## Connector grammar
+
+- Main sequence: thin neutral orthogonal line with an arrowhead.
+- User path: blue node treatment; the line may remain neutral so actions dominate.
+- Cross-lane handoff: vertical or orthogonal neutral line. Use dashed styling only when the relationship is asynchronous, inferred, or a recovery.
+- Success branch: green connector and label.
+- Failure branch: red connector and label.
+- Recovery: dashed red or neutral route outside the node field, returning to the exact action the user can retry.
+- Branch labels sit beside the branch, not over node text. Use explicit labels such as `YES`, `No`, `Retry`, or the actual business condition.
+
+## Layout and review gates
+
+- One node equals one action, automatic operation, decision, or perceivable state.
+- Keep all user actions in the user lane and all automatic/background work in system or evidence lanes.
+- A user lane must not contain intent routing, data retrieval, validation, context resolution, or prompt assembly.
+- Connectors may not cross node labels. Route parallel branches on separate channels.
+- At 100% zoom, every label must be readable without zooming into a screenshot.
+- If a flow cannot remain readable in one frame, partition it at a complete rank boundary and add explicit continuation nodes.
+
+## Flow-to-wireframe continuity
+
+- Only user actions and perceivable feedback become wireframe states. System nodes remain annotations or implementation references.
+- Show every wireframe state directly on the page for review; do not hide required states behind tabs.
+- Use complete browser or application frames for each meaningful state.
+- Anchor a contextual selection action to the selected content, normally at its upper-right or end edge.
+- Reserve the same side for the future assistant conversation panel so Flow 1 can expand into later Explain and Ask flows without relocating the trigger.
+- Place states in flow order and label each state with the source flow node. Keep automatic processing in a separate annotation rail.

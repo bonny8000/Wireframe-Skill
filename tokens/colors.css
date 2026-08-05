@@ -42,6 +42,15 @@
 --annotation-note:#5748e5;
 --annotation-note-soft:#eeecfd;
 --annotation-note-ink:#4636c9;
+--flow-formal-blue:#0ea5e9;
+--flow-formal-blue-line:#1ba7f6;
+--flow-formal-user-fill:#f0f8fb;
+--flow-formal-user-lane:#f7f8fa;
+--flow-formal-system-fill:#f5f5f5;
+--flow-formal-line:#b8b8b8;
+--flow-formal-lane-border:#cfcfcf;
+--flow-formal-success:#16a34a;
+--flow-formal-danger:#dc2626;
 }
 [data-theme="dark"]{
 --bg-canvas:#161616;

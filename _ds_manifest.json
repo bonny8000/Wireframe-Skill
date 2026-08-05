@@ -50,6 +50,10 @@
       "sourcePath": "components/flow/FlowNode.jsx"
     },
     {
+      "name": "FlowSectionHeader",
+      "sourcePath": "components/flow/FlowSectionHeader.jsx"
+    },
+    {
       "name": "PhaseHeader",
       "sourcePath": "components/flow/PhaseHeader.jsx"
     },

@@ -13,4 +13,8 @@ export interface FlowNodeProps {
   active?: boolean;
   /** Card width in px */
   width?: number;
+  /** Responsibility role used by the formal visual treatment */
+  role?: 'user' | 'system';
+  /** Review-ready formal treatment or the earlier card style */
+  visualStyle?: 'formal' | 'legacy';
 }

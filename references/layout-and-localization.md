@@ -11,3 +11,5 @@ Choose a density deliberately:
 Use sans-serif diagram typography by default. Reserve the editorial serif tokens for covers or narrative documentation, not dense diagrams.
 
 Use one main reading direction per canvas. Align related user and system events on the same vertical axis. Keep automatic or background actions out of the user lane.
+
+For review-ready output, use the formal visual contract in `formal-flow-visual-spec.md`. It defines the framed title, numbered lane headers, fixed node hierarchy, diamond decisions, semantic outcome outlines, and connector routing used by the default renderer.

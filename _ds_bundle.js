@@ -25,6 +25,7 @@
     FlowConnector: () => FlowConnector,
     FlowGroup: () => FlowGroup,
     FlowNode: () => FlowNode,
+    FlowSectionHeader: () => FlowSectionHeader,
     MessageBubble: () => MessageBubble,
     PhaseHeader: () => PhaseHeader,
     SelectionHighlight: () => SelectionHighlight,
@@ -83,11 +84,12 @@
   // lib/flow-layout.js
   function rankNodes(diagram) {
     const ranks = new Map(diagram.nodes.map((node) => [node.id, 0]));
-    const edges = diagram.edges.filter((edge) => !edge.recovery && edge.style !== "alignment");
+    const edges = diagram.edges.filter((edge) => !edge.recovery);
     for (let pass = 0; pass < diagram.nodes.length; pass += 1) {
       let changed = false;
       for (const edge of edges) {
-        const next = Math.min(diagram.nodes.length - 1, (ranks.get(edge.from) || 0) + 1);
+        const rankStep = edge.handoff ? 0 : 1;
+        const next = Math.min(diagram.nodes.length - 1, (ranks.get(edge.from) || 0) + rankStep);
         if (next > (ranks.get(edge.to) || 0)) {
           ranks.set(edge.to, next);
           changed = true;
@@ -98,22 +100,49 @@
     return ranks;
   }
   function layoutDiagram(diagram, options = {}) {
-    const nodeWidth = options.nodeWidth || 224;
-    const nodeHeight = options.nodeHeight || 76;
-    const rankGap = options.rankGap || 112;
-    const laneHeight = options.laneHeight || 156;
-    const laneHeader = options.laneHeader || 156;
-    const padding = options.padding || 32;
+    const nodeWidth = options.nodeWidth || 195;
+    const nodeHeight = options.nodeHeight || 66;
+    const decisionSize = options.decisionSize || 112;
+    const rankGap = options.rankGap || 62;
+    const laneGap = options.laneGap || 36;
+    const laneHeaderHeight = options.laneHeaderHeight || 74;
+    const titleHeight = options.titleHeight || 78;
+    const titleGap = options.titleGap || 38;
+    const padding = options.padding || 28;
     const ranks = rankNodes(diagram);
     const laneOrder = new Map(diagram.lanes.map((lane, index) => [lane.id, index]));
     const occupancy = /* @__PURE__ */ new Map();
-    const nodes = diagram.nodes.map((node) => {
+    const slotCounts = /* @__PURE__ */ new Map();
+    const rankedNodes = diagram.nodes.map((node) => {
       const rank = ranks.get(node.id) || 0;
       const lane = laneOrder.get(node.lane) ?? 0;
       const key = `${lane}:${rank}`;
       const slot = occupancy.get(key) || 0;
       occupancy.set(key, slot + 1);
-      return { ...node, rank, x: padding + laneHeader + rank * (nodeWidth + rankGap), y: padding + lane * laneHeight + slot * (nodeHeight + 18), width: nodeWidth, height: nodeHeight };
+      slotCounts.set(lane, Math.max(slotCounts.get(lane) || 1, slot + 1));
+      return { ...node, rank, laneIndex: lane, slot };
+    });
+    const lanes = diagram.lanes.map((lane, index) => {
+      const slots = slotCounts.get(index) || 1;
+      const contentHeight = slots * nodeHeight + Math.max(0, slots - 1) * 54;
+      const minHeight = lane.type === "user" ? 185 : 207;
+      const height2 = Math.max(minHeight, laneHeaderHeight + contentHeight + 40);
+      const y = index === 0 ? padding + titleHeight + titleGap : diagram.lanes.slice(0, index).reduce((sum, _item, laneIndex) => {
+        const priorSlots = slotCounts.get(laneIndex) || 1;
+        const priorContent = priorSlots * nodeHeight + Math.max(0, priorSlots - 1) * 54;
+        const priorMin = diagram.lanes[laneIndex].type === "user" ? 185 : 207;
+        return sum + Math.max(priorMin, laneHeaderHeight + priorContent + 40) + laneGap;
+      }, padding + titleHeight + titleGap);
+      return { ...lane, y, height: height2, index: index + 1 };
+    });
+    const nodes = rankedNodes.map((node) => {
+      const lane = lanes[node.laneIndex];
+      const decision = node.kind === "decision" || node.shape === "decision";
+      const width2 = decision ? decisionSize : nodeWidth;
+      const height2 = decision ? decisionSize : nodeHeight;
+      const x = padding + 64 + node.rank * (nodeWidth + rankGap) + (nodeWidth - width2) / 2;
+      const y = lane.y + laneHeaderHeight + node.slot * (nodeHeight + 54);
+      return { ...node, x, y, width: width2, height: height2 };
     });
     const byId = new Map(nodes.map((node) => [node.id, node]));
     const routeUse = /* @__PURE__ */ new Map();
@@ -121,6 +150,19 @@
       const from = byId.get(edge.from);
       const to = byId.get(edge.to);
       if (!from || !to) return { ...edge, points: [] };
+      if (edge.recovery) {
+        const recoveryY = Math.max(...lanes.map((lane) => lane.y + lane.height)) - 18;
+        const start2 = { x: from.x + from.width / 2, y: from.y + from.height };
+        const end2 = { x: to.x + to.width / 2, y: to.y + to.height };
+        return { ...edge, points: [start2, { x: start2.x, y: recoveryY }, { x: end2.x, y: recoveryY }, end2] };
+      }
+      if (edge.handoff) {
+        const movingDown = to.y > from.y;
+        const start2 = { x: from.x + from.width / 2, y: movingDown ? from.y + from.height : from.y };
+        const end2 = { x: to.x + to.width / 2, y: movingDown ? to.y : to.y + to.height };
+        const midY = (start2.y + end2.y) / 2;
+        return { ...edge, points: [start2, { x: start2.x, y: midY }, { x: end2.x, y: midY }, end2] };
+      }
       const reverse = to.x <= from.x;
       const start = { x: reverse ? from.x : from.x + from.width, y: from.y + from.height / 2 };
       const end = { x: reverse ? to.x + to.width : to.x, y: to.y + to.height / 2 };
@@ -132,9 +174,9 @@
       return { ...edge, points: [start, { x: midX, y: start.y }, { x: midX, y: end.y }, end] };
     });
     const maxRank = Math.max(0, ...nodes.map((node) => node.rank));
-    const width = padding * 2 + laneHeader + (maxRank + 1) * nodeWidth + maxRank * rankGap;
-    const height = padding * 2 + Math.max(1, diagram.lanes.length) * laneHeight;
-    return { ...diagram, nodes, edges, width, height, nodeWidth, nodeHeight, laneHeader, laneHeight, padding };
+    const width = Math.max(980, padding * 2 + 64 + (maxRank + 1) * nodeWidth + maxRank * rankGap + 36);
+    const height = Math.max(360, (lanes.at(-1)?.y || padding) + (lanes.at(-1)?.height || 220) + padding);
+    return { ...diagram, lanes, nodes, edges, width, height, nodeWidth, nodeHeight, laneGap, laneHeaderHeight, titleHeight, titleGap, padding };
   }
   function partitionDiagram(diagram, maxNodes = 18) {
     if (diagram.nodes.length <= maxNodes) return [{ ...diagram, page: 1, pageCount: 1 }];
@@ -182,14 +224,13 @@
 
   // components/flow/AutoFlowDiagram.jsx
   var TONES2 = {
-    neutral: ["var(--surface-card)", "var(--border-strong)", "var(--text-primary)"],
-    primary: ["var(--accent-primary-soft)", "var(--accent-primary)", "var(--accent-primary-ink)"],
-    category: ["var(--accent-category-soft)", "var(--accent-category)", "var(--accent-category-ink)"],
-    success: ["var(--accent-success-soft)", "var(--accent-success)", "var(--accent-success-ink)"],
-    danger: ["var(--accent-danger-soft)", "var(--accent-danger)", "var(--accent-danger-ink)"],
-    warning: ["#fff4d6", "#d97706", "#7c3a03"]
+    neutral: ["var(--flow-formal-system-fill)", "transparent", "#525252"],
+    primary: ["var(--flow-formal-user-fill)", "var(--flow-formal-blue-line)", "var(--flow-formal-blue-line)"],
+    category: ["var(--flow-formal-system-fill)", "transparent", "#525252"],
+    success: ["var(--flow-formal-system-fill)", "var(--flow-formal-success)", "#525252"],
+    danger: ["var(--flow-formal-system-fill)", "var(--flow-formal-danger)", "#525252"],
+    warning: ["var(--flow-formal-system-fill)", "transparent", "#525252"]
   };
-  var LANE_BG = { user: "var(--accent-primary-soft)", system: "var(--accent-category-soft)", evidence: "var(--accent-success-soft)", error: "var(--accent-danger-soft)" };
   function pathFromPoints(points = []) {
     return points.map((point, index) => `${index ? "L" : "M"}${point.x},${point.y}`).join(" ");
   }
@@ -197,15 +238,22 @@
     const layout = react_default.useMemo(() => layoutDiagram(diagram), [diagram]);
     const byId = new Map(layout.nodes.map((node) => [node.id, node]));
     const marker = `arrow-${diagram.id.replace(/[^a-z0-9]/gi, "-")}`;
-    return /* @__PURE__ */ react_default.createElement("section", { className: "flowcraft-auto-page", "aria-label": diagram.title, style: { minWidth: layout.width, height: layout.height, position: "relative", border: "1px solid var(--border-default)", borderRadius: "var(--radius-lg)", overflow: "clip", background: "var(--bg-canvas)", contentVisibility: "auto", containIntrinsicSize: `auto ${layout.width}px auto ${layout.height}px` } }, layout.lanes.map((lane, index) => /* @__PURE__ */ react_default.createElement("div", { key: lane.id, style: { position: "absolute", insetInline: 0, top: layout.padding + index * layout.laneHeight, height: layout.laneHeight - 8, background: LANE_BG[lane.type] || "var(--surface-sunken)", borderBlock: "1px solid var(--border-default)" } }, /* @__PURE__ */ react_default.createElement("div", { style: { position: "sticky", left: 0, width: layout.laneHeader - 16, height: "100%", display: "grid", alignContent: "center", paddingInline: 20, boxSizing: "border-box", borderInlineEnd: "1px solid var(--border-default)", fontSize: "var(--text-body-sm)", fontWeight: 700, color: "var(--text-secondary)" } }, lane.label))), /* @__PURE__ */ react_default.createElement("svg", { "aria-hidden": "true", width: layout.width, height: layout.height, style: { position: "absolute", inset: 0, overflow: "visible" } }, /* @__PURE__ */ react_default.createElement("defs", null, /* @__PURE__ */ react_default.createElement("marker", { id: marker, markerWidth: "8", markerHeight: "8", refX: "7", refY: "4", orient: "auto" }, /* @__PURE__ */ react_default.createElement("path", { d: "M0,0 L8,4 L0,8 Z", fill: "context-stroke" }))), layout.edges.map((edge) => /* @__PURE__ */ react_default.createElement("g", { key: edge.id }, /* @__PURE__ */ react_default.createElement("path", { d: pathFromPoints(edge.points), fill: "none", stroke: edge.tone === "danger" ? "var(--accent-danger)" : edge.tone === "success" ? "var(--accent-success)" : edge.handoff ? "var(--text-tertiary)" : "var(--connector-color)", strokeWidth: "1.6", strokeDasharray: edge.style === "dashed" ? "6 5" : void 0, markerEnd: `url(#${marker})` }), edge.label && edge.points[1] && /* @__PURE__ */ react_default.createElement("text", { x: edge.points[1].x + 5, y: (edge.points[1].y + edge.points[2].y) / 2 - 5, fill: "var(--text-secondary)", fontFamily: "var(--font-diagram)", fontSize: "11" }, edge.label)))), layout.nodes.map((node) => {
+    return /* @__PURE__ */ react_default.createElement("section", { className: "flowcraft-auto-page flowcraft-formal-flow", "aria-label": diagram.title, style: { minWidth: layout.width, height: layout.height, position: "relative", overflow: "clip", background: "#fff", contentVisibility: "auto", containIntrinsicSize: `auto ${layout.width}px auto ${layout.height}px` } }, /* @__PURE__ */ react_default.createElement("header", { className: "flowcraft-section-title", style: { position: "absolute", left: layout.padding, right: layout.padding, top: layout.padding, height: layout.titleHeight, minHeight: 0, boxSizing: "border-box" } }, diagram.title), layout.lanes.map((lane) => /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-formal-lane", "data-lane": lane.type, key: lane.id, style: { position: "absolute", left: layout.padding, right: layout.padding, top: lane.y, height: lane.height } }, /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-lane-heading", style: { position: "absolute", left: 14, top: 14 } }, /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-lane-index" }, lane.index), /* @__PURE__ */ react_default.createElement("span", null, lane.label)))), /* @__PURE__ */ react_default.createElement("svg", { "aria-hidden": "true", width: layout.width, height: layout.height, style: { position: "absolute", inset: 0, overflow: "visible" } }, /* @__PURE__ */ react_default.createElement("defs", null, /* @__PURE__ */ react_default.createElement("marker", { id: marker, markerWidth: "8", markerHeight: "8", refX: "7", refY: "4", orient: "auto" }, /* @__PURE__ */ react_default.createElement("path", { d: "M0,0 L8,4 L0,8 Z", fill: "context-stroke" }))), layout.edges.map((edge) => {
+      const semanticTone = edge.tone === "danger" ? "danger" : edge.tone === "success" ? "success" : "neutral";
+      const stroke = semanticTone === "danger" ? "var(--flow-formal-danger)" : semanticTone === "success" ? "var(--flow-formal-success)" : edge.handoff ? "#8b8b8b" : "var(--flow-formal-line)";
+      const labelPoint = edge.points[2] || edge.points[1];
+      return /* @__PURE__ */ react_default.createElement("g", { key: edge.id }, /* @__PURE__ */ react_default.createElement("path", { d: pathFromPoints(edge.points), fill: "none", stroke, strokeWidth: "1.25", strokeDasharray: edge.recovery || edge.style === "dashed" ? "6 5" : void 0, markerEnd: `url(#${marker})` }), edge.label && labelPoint && /* @__PURE__ */ react_default.createElement("text", { className: "flowcraft-branch-label", "data-tone": semanticTone, x: labelPoint.x + 7, y: labelPoint.y - 7 }, edge.label));
+    })), layout.nodes.map((node) => {
       const [background, border, color] = TONES2[node.tone] || TONES2.neutral;
       const decision = node.kind === "decision" || node.shape === "decision";
-      return /* @__PURE__ */ react_default.createElement("div", { key: node.id, role: "listitem", "data-node-kind": node.kind, style: { position: "absolute", left: node.x, top: node.y, width: node.width, height: node.height, boxSizing: "border-box", display: "grid", placeItems: "center", padding: decision ? "12px 34px" : "12px 16px", textAlign: "center", background, border: `1.5px solid ${border}`, color, borderRadius: decision ? 999 : "var(--radius-md)", boxShadow: "var(--shadow-card)", fontSize: "var(--text-body-sm)", fontWeight: 650, lineHeight: "var(--leading-tight)", overflowWrap: "anywhere" } }, node.label);
+      if (decision) return /* @__PURE__ */ react_default.createElement("div", { key: node.id, role: "listitem", "data-node-kind": node.kind, className: "flowcraft-decision-diamond", style: { position: "absolute", left: node.x, top: node.y, width: node.width, height: node.height } }, /* @__PURE__ */ react_default.createElement("span", null, node.label));
+      const userRole = node.laneType === "user" || layout.lanes[node.laneIndex]?.type === "user";
+      return /* @__PURE__ */ react_default.createElement("div", { key: node.id, role: "listitem", "data-node-kind": node.kind, "data-role": userRole ? "user" : "system", "data-tone": node.tone, className: "flowcraft-formal-node", style: { position: "absolute", left: node.x, top: node.y, width: node.width, height: node.height, background, borderColor: userRole ? "var(--flow-formal-blue-line)" : border, color: userRole ? "var(--flow-formal-blue-line)" : color } }, node.label);
     }));
   }
   function AutoFlowDiagram({ diagram, maxNodesPerPage = 18, showLegend = true }) {
     const pages = react_default.useMemo(() => partitionDiagram(diagram, maxNodesPerPage), [diagram, maxNodesPerPage]);
-    return /* @__PURE__ */ react_default.createElement("section", { "data-flow-document": true, style: { fontFamily: "var(--font-diagram)", color: "var(--text-primary)" } }, /* @__PURE__ */ react_default.createElement("header", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 20, marginBlockEnd: 14 } }, /* @__PURE__ */ react_default.createElement("div", null, /* @__PURE__ */ react_default.createElement("h2", { style: { margin: 0, fontSize: "var(--text-h2)" } }, diagram.title), /* @__PURE__ */ react_default.createElement("div", { style: { marginBlockStart: 4, color: "var(--text-secondary)", fontSize: "var(--text-caption)" } }, diagram.nodes.length, " nodes \xB7 ", diagram.edges.filter((edge) => edge.style !== "alignment").length, " connections")), showLegend && /* @__PURE__ */ react_default.createElement("div", { style: { display: "flex", gap: 10, flexWrap: "wrap", fontSize: "var(--text-caption)", color: "var(--text-secondary)" } }, /* @__PURE__ */ react_default.createElement("span", null, "Blue \xB7 User"), /* @__PURE__ */ react_default.createElement("span", null, "Purple \xB7 System"), /* @__PURE__ */ react_default.createElement("span", null, "Green \xB7 Result"), /* @__PURE__ */ react_default.createElement("span", null, "Red \xB7 Recovery"))), /* @__PURE__ */ react_default.createElement("div", { style: { display: "grid", gap: 18, overflow: "auto", scrollbarGutter: "stable", overscrollBehavior: "contain" } }, pages.map((page) => /* @__PURE__ */ react_default.createElement(FlowPage, { key: page.id, diagram: page }))));
+    return /* @__PURE__ */ react_default.createElement("section", { "data-flow-document": true, className: "flowcraft-formal-flow", style: { fontFamily: "var(--font-diagram)", color: "var(--text-primary)" } }, showLegend && /* @__PURE__ */ react_default.createElement("header", { style: { display: "flex", justifyContent: "flex-end", gap: 14, marginBlockEnd: 10, flexWrap: "wrap", fontSize: "var(--text-caption)", color: "var(--text-secondary)" } }, /* @__PURE__ */ react_default.createElement("span", null, "Blue \xB7 User action"), /* @__PURE__ */ react_default.createElement("span", null, "Gray \xB7 System automation"), /* @__PURE__ */ react_default.createElement("span", { style: { color: "var(--flow-formal-success)" } }, "Green \xB7 Success"), /* @__PURE__ */ react_default.createElement("span", { style: { color: "var(--flow-formal-danger)" } }, "Red dashed \xB7 Failure / recovery")), /* @__PURE__ */ react_default.createElement("div", { style: { display: "grid", gap: 18, overflow: "auto", scrollbarGutter: "stable", overscrollBehavior: "contain" } }, pages.map((page) => /* @__PURE__ */ react_default.createElement(FlowPage, { key: page.id, diagram: page }))));
   }
 
   // components/flow/BranchConnector.jsx
@@ -221,7 +269,7 @@
     return /* @__PURE__ */ react_default.createElement("svg", { role: "img", "aria-label": `${direction} connector with ${count} branches`, width, height, viewBox: `0 0 ${width} ${height}`, style: { overflow: "visible", flexShrink: 0 } }, /* @__PURE__ */ react_default.createElement("defs", null, /* @__PURE__ */ react_default.createElement("marker", { id: markerId, markerWidth: "7", markerHeight: "7", refX: "6", refY: "3.5", orient: "auto" }, /* @__PURE__ */ react_default.createElement("path", { d: "M0,0 L7,3.5 L0,7 Z", fill: color }))), points.map((point, i) => {
       const start = direction === "split" ? horizontal ? [0, height / 2] : [width / 2, 0] : horizontal ? [0, point] : [point, 0];
       const end = direction === "split" ? horizontal ? [width, point] : [point, height] : horizontal ? [width, height / 2] : [width / 2, height];
-      const d = horizontal ? `M${start[0]},${start[1]} C${width * 0.45},${start[1]} ${width * 0.55},${end[1]} ${end[0]},${end[1]}` : `M${start[0]},${start[1]} C${start[0]},${height * 0.45} ${end[0]},${height * 0.55} ${end[0]},${end[1]}`;
+      const d = horizontal ? `M${start[0]},${start[1]} H${width / 2} V${end[1]} H${end[0]}` : `M${start[0]},${start[1]} V${height / 2} H${end[0]} V${end[1]}`;
       return /* @__PURE__ */ react_default.createElement("g", { key: i }, /* @__PURE__ */ react_default.createElement("path", { d, fill: "none", stroke: color, strokeWidth: "var(--connector-thickness)", markerEnd: `url(#${markerId})` }), labels[i] && /* @__PURE__ */ react_default.createElement("text", { x: horizontal ? width * 0.55 : point + 7, y: horizontal ? point - 6 : height * 0.55, fill: "var(--text-secondary)", fontSize: "11", fontFamily: "var(--font-diagram)" }, labels[i]));
     }));
   }
@@ -294,8 +342,9 @@
     primary: { bg: "var(--accent-primary-soft)", fg: "var(--accent-primary-ink)", border: "var(--accent-primary)" },
     category: { bg: "var(--accent-category-soft)", fg: "var(--accent-category-ink)", border: "var(--accent-category)" }
   };
-  function DecisionNode({ label, tone = "primary", width = 220 }) {
+  function DecisionNode({ label, tone = "neutral", width = 112, shape = "diamond" }) {
     const t = TONES3[tone] || TONES3.primary;
+    if (shape === "diamond") return /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-decision-diamond", style: { width, height: width } }, /* @__PURE__ */ react_default.createElement("span", null, label));
     return /* @__PURE__ */ react_default.createElement("div", { style: {
       width,
       flexShrink: 0,
@@ -317,12 +366,12 @@
   }
 
   // components/flow/FlowCanvas.jsx
-  function FlowCanvas({ children, theme = "light", density = "comfortable", locale = "zh-TW", direction = "horizontal", showGrid = false, title, subtitle, style }) {
+  function FlowCanvas({ children, theme = "light", density = "comfortable", locale = "zh-TW", direction = "horizontal", showGrid = false, title, subtitle, variant = "formal", style }) {
     const grid = showGrid ? {
       backgroundImage: "radial-gradient(var(--bg-canvas-dot) 1px, transparent 1px)",
       backgroundSize: "20px 20px"
     } : {};
-    return /* @__PURE__ */ react_default.createElement("section", { className: "flowcraft-responsive", "data-theme": theme, "data-density": density, "data-locale": locale, "data-direction": direction, style: {
+    return /* @__PURE__ */ react_default.createElement("section", { className: `flowcraft-responsive ${variant === "formal" ? "flowcraft-formal-flow" : ""}`, "data-theme": theme, "data-density": density, "data-locale": locale, "data-direction": direction, "data-flow-variant": variant, style: {
       minHeight: "var(--flow-canvas-min-height)",
       padding: "var(--space-6)",
       borderRadius: "var(--radius-lg)",
@@ -334,7 +383,7 @@
       boxSizing: "border-box",
       ...grid,
       ...style
-    } }, title && /* @__PURE__ */ react_default.createElement("div", { style: { fontSize: "var(--text-h2)", fontWeight: 700 } }, title), subtitle && /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: 6, color: "var(--text-secondary)", fontSize: "var(--text-body-sm)" } }, subtitle), /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: title || subtitle ? "var(--space-5)" : 0 } }, children));
+    } }, title && (variant === "formal" ? /* @__PURE__ */ react_default.createElement("header", { className: "flowcraft-section-title" }, title) : /* @__PURE__ */ react_default.createElement("div", { style: { fontSize: "var(--text-h2)", fontWeight: 700 } }, title)), subtitle && /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: 6, color: "var(--text-secondary)", fontSize: "var(--text-body-sm)" } }, subtitle), /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: title || subtitle ? "var(--space-5)" : 0 } }, children));
   }
 
   // components/flow/FlowConnector.jsx
@@ -345,7 +394,7 @@
     danger: "var(--accent-danger)",
     category: "var(--accent-category)"
   };
-  function FlowConnector({ orientation = "horizontal", tone = "neutral", dashed = false, label, length = 56 }) {
+  function FlowConnector({ orientation = "horizontal", tone = "neutral", dashed = false, recovery = false, label, length = 56 }) {
     const color = TONE_COLORS[tone] || TONE_COLORS.neutral;
     const isH = orientation === "horizontal";
     return /* @__PURE__ */ react_default.createElement("div", { style: {
@@ -365,7 +414,8 @@
       whiteSpace: "nowrap",
       fontFamily: "var(--font-body)",
       fontSize: "var(--text-caption)",
-      color: "var(--text-secondary)"
+      fontWeight: tone === "success" || tone === "danger" ? 700 : 400,
+      color
     } }, label), /* @__PURE__ */ react_default.createElement("svg", { width: isH ? length : 10, height: isH ? 10 : length, style: { overflow: "visible" } }, /* @__PURE__ */ react_default.createElement(
       "line",
       {
@@ -375,7 +425,7 @@
         y2: isH ? 5 : length - 8,
         stroke: color,
         strokeWidth: "1.5",
-        strokeDasharray: dashed ? "4 3" : void 0
+        strokeDasharray: dashed || recovery ? "6 5" : void 0
       }
     ), /* @__PURE__ */ react_default.createElement(
       "polygon",
@@ -408,9 +458,14 @@
     variant = "card",
     active = false,
     width = 240,
-    wrap = true
+    wrap = true,
+    role,
+    visualStyle = "formal"
   }) {
     const t = TONES5[tone] || TONES5.neutral;
+    if (visualStyle === "formal" && variant !== "solid") {
+      return /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-formal-node", "data-tone": tone, "data-role": role, style: { width, flexShrink: 0 } }, /* @__PURE__ */ react_default.createElement("span", null, label), sublabel && /* @__PURE__ */ react_default.createElement("small", { style: { display: "block", marginTop: 4, fontWeight: 400 } }, sublabel));
+    }
     if (variant === "solid") {
       return /* @__PURE__ */ react_default.createElement("div", { style: {
         width,
@@ -448,6 +503,11 @@
       fontWeight: 700,
       fontFamily: "var(--font-body)"
     } }, index), /* @__PURE__ */ react_default.createElement("span", { style: { fontSize: "var(--text-body-lg)", fontWeight: 600, color: "var(--text-primary)", whiteSpace: wrap ? "normal" : "nowrap", overflow: "hidden", textOverflow: wrap ? void 0 : "ellipsis", lineHeight: "var(--leading-tight)" } }, label)), sublabel && /* @__PURE__ */ react_default.createElement(react_default.Fragment, null, /* @__PURE__ */ react_default.createElement("div", { style: { height: 1, background: "var(--border-default)", margin: "var(--space-3) 0" } }), /* @__PURE__ */ react_default.createElement("div", { style: { fontSize: "var(--text-body-sm)", color: "var(--text-secondary)" } }, sublabel)));
+  }
+
+  // components/flow/FlowSectionHeader.jsx
+  function FlowSectionHeader({ children, label, style }) {
+    return /* @__PURE__ */ react_default.createElement("header", { className: "flowcraft-section-title", style }, children ?? label);
   }
 
   // components/flow/PhaseHeader.jsx
@@ -507,7 +567,8 @@
 
   // components/flow/Swimlane.jsx
   var TONES7 = { user: "var(--surface-sunken)", system: "var(--accent-primary-soft)", evidence: "var(--accent-success-soft)", error: "var(--accent-danger-soft)" };
-  function Swimlane({ label, description, tone = "user", children, minHeight, style }) {
+  function Swimlane({ label, description, tone = "user", index, variant = "formal", children, minHeight, style }) {
+    if (variant === "formal") return /* @__PURE__ */ react_default.createElement("section", { className: "flowcraft-formal-lane", "data-lane": tone, style: { minHeight: minHeight || (tone === "user" ? 185 : 207), padding: "14px 24px 28px", boxSizing: "border-box", ...style } }, /* @__PURE__ */ react_default.createElement("header", { className: "flowcraft-lane-heading" }, index !== void 0 && /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-lane-index" }, index), /* @__PURE__ */ react_default.createElement("span", null, label), description && /* @__PURE__ */ react_default.createElement("small", { style: { color: "var(--text-secondary)", fontSize: "var(--text-caption)", fontWeight: 400, letterSpacing: 0 } }, description)), /* @__PURE__ */ react_default.createElement("div", { "data-flow-row": true, style: { display: "flex", alignItems: "center", gap: "var(--flow-gap-x)", padding: "28px 24px 0", overflowX: "auto" } }, children));
     return /* @__PURE__ */ react_default.createElement("section", { "data-lane": tone, style: { display: "grid", gridTemplateColumns: "144px minmax(0,1fr)", minHeight: minHeight || "var(--density-lane-height)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-md)", overflow: "hidden", background: "var(--surface-card)", ...style } }, /* @__PURE__ */ react_default.createElement("header", { style: { padding: "var(--space-4)", background: TONES7[tone] || TONES7.user, borderRight: "1px solid var(--border-default)" } }, /* @__PURE__ */ react_default.createElement("div", { style: { fontWeight: 700, fontSize: "var(--text-body)" } }, label), description && /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: 5, color: "var(--text-secondary)", fontSize: "var(--text-caption)", lineHeight: "var(--leading-normal)" } }, description)), /* @__PURE__ */ react_default.createElement("div", { "data-flow-row": true, style: { display: "flex", alignItems: "center", gap: "var(--flow-gap-x)", padding: "var(--space-5)", overflowX: "auto" } }, children));
   }
 
@@ -827,7 +888,7 @@
       const from = nodeMap.get(edge.from);
       const to = nodeMap.get(edge.to);
       edge.handoff = from.lane !== to.lane;
-      edge.recovery = edge.style === "dashed" && (from.kind === "error" || to.kind === "user-action");
+      edge.recovery = edge.style === "dashed" && (from.kind === "error" || from.kind === "fallback" || /retry|back|again|重試|返回|重新/i.test(edge.label));
       edge.tone = from.kind === "error" ? "danger" : to.tone === "success" ? "success" : edge.handoff ? "neutral" : from.tone;
     }
     if (!lanes.length) lanes.push({ id: "main", label: metadata.kind === "system-reference" ? "System flow" : "Main flow", type: metadata.kind === "system-reference" ? "system" : "user", order: 0 });
@@ -886,20 +947,23 @@
     };
   }
   function suggestWireframeComponent(label, kind) {
+    if (/不顯示.*trigger|no trigger/i.test(label)) return "BrowserFrame with absent trigger state";
+    if (/trigger/i.test(label)) return "FloatingTrigger anchored to SelectionHighlight";
     if (kind === "error") return "WireModal or inline error state";
     if (/選取|反白|selection/i.test(label)) return "SelectionHighlight + FloatingTrigger";
     if (/輸入|問題|submit|送出/i.test(label)) return "ChatPanel + WireInput + WireButton";
     if (/閱讀|顯示|回答|說明/i.test(label)) return "ChatPanel + MessageBubble";
-    if (/開啟|頁|panel|AIA/i.test(label)) return "BrowserFrame + SidePanel";
+    if (/AIA|assistant|panel/i.test(label)) return "BrowserFrame + SidePanel";
+    if (/開啟|產品頁|網站|page/i.test(label)) return "BrowserFrame";
     return kind === "user-action" ? "WireButton or contextual control" : "WireBlock + WireText";
   }
 
   // lib/wireframe-plan.js
   function surfaceFor(touchpoint, previous = "host-page") {
     const hint = touchpoint.suggestedComponent || "";
+    if (/BrowserFrame|SelectionHighlight|FloatingTrigger/.test(hint)) return "host-page";
     if (/SidePanel|ChatPanel|MessageBubble|WireInput/.test(hint)) return "assistant-panel";
     if (/Modal/.test(hint)) return "modal-or-inline-error";
-    if (/BrowserFrame|SelectionHighlight|FloatingTrigger/.test(hint)) return "host-page";
     return previous;
   }
   function createWireframePlan(flowDocument) {
@@ -921,7 +985,7 @@
         for (let index = 1; index < flow.touchpoints.length; index += 1) {
           transitions.push({ from: flow.touchpoints[index - 1].id, to: flow.touchpoints[index].id, trigger: flow.touchpoints[index - 1].type === "interaction" ? "user action" : "system feedback", requiresReview: true });
         }
-        return { flowId: flow.flowId, title: flow.title, surfaces: ordered, transitions, excludedBackgroundBehavior: flow.backgroundNodes, qualityGate: [...flow.qualityGate, "A designer confirms where one screen ends and another begins", "Loading, empty, error, and success states are represented when applicable"] };
+        return { flowId: flow.flowId, title: flow.title, surfaces: ordered, transitions, excludedBackgroundBehavior: flow.backgroundNodes, qualityGate: [...flow.qualityGate, "A designer confirms where one screen ends and another begins", "All required states are shown directly in review output rather than hidden behind tabs", "Contextual actions are anchored to the content that triggered them", "A stable edge is reserved for later assistant-panel expansion", "Loading, empty, error, and success states are represented when applicable"] };
       })
     };
   }

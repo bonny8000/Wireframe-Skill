@@ -15,7 +15,9 @@ export function BranchConnector({ branches = 2, direction = 'split', orientation
     {points.map((point, i) => {
       const start = direction === 'split' ? (horizontal ? [0, height/2] : [width/2, 0]) : (horizontal ? [0, point] : [point, 0]);
       const end = direction === 'split' ? (horizontal ? [width, point] : [point, height]) : (horizontal ? [width, height/2] : [width/2, height]);
-      const d = horizontal ? `M${start[0]},${start[1]} C${width*.45},${start[1]} ${width*.55},${end[1]} ${end[0]},${end[1]}` : `M${start[0]},${start[1]} C${start[0]},${height*.45} ${end[0]},${height*.55} ${end[0]},${end[1]}`;
+      const d = horizontal
+        ? `M${start[0]},${start[1]} H${width/2} V${end[1]} H${end[0]}`
+        : `M${start[0]},${start[1]} V${height/2} H${end[0]} V${end[1]}`;
       return <g key={i}><path d={d} fill="none" stroke={color} strokeWidth="var(--connector-thickness)" markerEnd={`url(#${markerId})`}/>{labels[i] && <text x={horizontal ? width*.55 : point+7} y={horizontal ? point-6 : height*.55} fill="var(--text-secondary)" fontSize="11" fontFamily="var(--font-diagram)">{labels[i]}</text>}</g>;
     })}
   </svg>;

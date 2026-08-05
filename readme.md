@@ -2,7 +2,14 @@
 
 Flowcraft is a reusable visual system for readable user flows, system/evidence swimlanes, screenshot redlines, and low/mid-fi wireframes. It supports HTML/React output and provides the specifications needed to recreate the same components natively in Figma.
 
-## What changed in v0.3
+## What changed in v0.4
+
+- Formal flow output now follows a documented review-ready visual contract: framed title, numbered responsibility lanes, 66 px nodes, diamond decisions, semantic outcome outlines, orthogonal handoffs, and dashed recovery routes.
+- User and system lanes are separate rounded cards, and cross-lane handoffs remain in the same visual column.
+- Static HTML, React components, templates, Figma specifications, and flow-to-wireframe guidance now use the same visual hierarchy.
+- Wireframe reviews show all required states directly, keep contextual actions anchored to their source content, and reserve a stable assistant-panel expansion edge.
+
+## Earlier v0.3 pipeline
 
 - Added Flowcraft IR as a shared semantic model between Mermaid, React, HTML, wireframe planning, and Figma.
 - Added a deterministic compiler for `$user-flow` Markdown and Mermaid output.
@@ -38,7 +45,7 @@ Remote font loading has been removed. The default diagram stack is Inter → Not
 
 ## Component inventory
 
-Flow: `FlowCanvas`, `FlowGroup`, `Swimlane`, `PhaseHeader`, `StartEndNode`, `FlowNode`, `StepCard`, `DecisionNode`, `FlowConnector`, `BranchConnector`, `ChecklistGroup`, `CompareCard`, `VSBadge`, `CodePanel`, `SourceTag`, `AnnotationTag`, `SpecCallout`, `CalloutLeader`.
+Flow: `FlowCanvas`, `FlowSectionHeader`, `FlowGroup`, `Swimlane`, `PhaseHeader`, `StartEndNode`, `FlowNode`, `StepCard`, `DecisionNode`, `FlowConnector`, `BranchConnector`, `ChecklistGroup`, `CompareCard`, `VSBadge`, `CodePanel`, `SourceTag`, `AnnotationTag`, `SpecCallout`, `CalloutLeader`.
 
 Wireframe: `BrowserFrame`, `SidePanel`, `WireModal`, `ChatPanel`, `MessageBubble`, `SuggestionChip`, `SelectionHighlight`, `FloatingTrigger`, `AnnotationOverlay`, `WireBlock`, `WireText`, `WireButton`, `WireInput`, `WireAvatar`, `WireNavBar`.
 
@@ -71,6 +78,8 @@ The local importer in `figma/plugin/` converts the same Flowcraft IR into editab
 5. Use the React renderer, static HTML, Flowcraft wireframe components, or the Figma importer.
 
 Detailed rules are in `references/pipeline.md` and `references/flow-ir.md`.
+
+The default review-ready composition is specified in `references/formal-flow-visual-spec.md`.
 
 ## Repository commands
 
