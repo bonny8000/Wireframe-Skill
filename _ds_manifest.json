@@ -1,0 +1,1186 @@
+{
+  "namespace": "FlowcraftDesignSystem_584d80",
+  "components": [
+    {
+      "name": "AnnotationTag",
+      "sourcePath": "components/flow/AnnotationTag.jsx"
+    },
+    {
+      "name": "AutoFlowDiagram",
+      "sourcePath": "components/flow/AutoFlowDiagram.jsx"
+    },
+    {
+      "name": "BranchConnector",
+      "sourcePath": "components/flow/BranchConnector.jsx"
+    },
+    {
+      "name": "CalloutLeader",
+      "sourcePath": "components/flow/CalloutLeader.jsx"
+    },
+    {
+      "name": "ChecklistGroup",
+      "sourcePath": "components/flow/ChecklistGroup.jsx"
+    },
+    {
+      "name": "CodePanel",
+      "sourcePath": "components/flow/CodePanel.jsx"
+    },
+    {
+      "name": "CompareCard",
+      "sourcePath": "components/flow/CompareCard.jsx"
+    },
+    {
+      "name": "DecisionNode",
+      "sourcePath": "components/flow/DecisionNode.jsx"
+    },
+    {
+      "name": "FlowCanvas",
+      "sourcePath": "components/flow/FlowCanvas.jsx"
+    },
+    {
+      "name": "FlowConnector",
+      "sourcePath": "components/flow/FlowConnector.jsx"
+    },
+    {
+      "name": "FlowGroup",
+      "sourcePath": "components/flow/FlowGroup.jsx"
+    },
+    {
+      "name": "FlowNode",
+      "sourcePath": "components/flow/FlowNode.jsx"
+    },
+    {
+      "name": "PhaseHeader",
+      "sourcePath": "components/flow/PhaseHeader.jsx"
+    },
+    {
+      "name": "SourceTag",
+      "sourcePath": "components/flow/SourceTag.jsx"
+    },
+    {
+      "name": "SpecCallout",
+      "sourcePath": "components/flow/SpecCallout.jsx"
+    },
+    {
+      "name": "StartEndNode",
+      "sourcePath": "components/flow/StartEndNode.jsx"
+    },
+    {
+      "name": "StepCard",
+      "sourcePath": "components/flow/StepCard.jsx"
+    },
+    {
+      "name": "Swimlane",
+      "sourcePath": "components/flow/Swimlane.jsx"
+    },
+    {
+      "name": "VSBadge",
+      "sourcePath": "components/flow/VSBadge.jsx"
+    },
+    {
+      "name": "DeviceFrame",
+      "sourcePath": "components/frames/DeviceFrame.jsx"
+    },
+    {
+      "name": "AnnotationOverlay",
+      "sourcePath": "components/wireframe/AnnotationOverlay.jsx"
+    },
+    {
+      "name": "BrowserFrame",
+      "sourcePath": "components/wireframe/BrowserFrame.jsx"
+    },
+    {
+      "name": "ChatPanel",
+      "sourcePath": "components/wireframe/ChatPanel.jsx"
+    },
+    {
+      "name": "FloatingTrigger",
+      "sourcePath": "components/wireframe/FloatingTrigger.jsx"
+    },
+    {
+      "name": "MessageBubble",
+      "sourcePath": "components/wireframe/MessageBubble.jsx"
+    },
+    {
+      "name": "SelectionHighlight",
+      "sourcePath": "components/wireframe/SelectionHighlight.jsx"
+    },
+    {
+      "name": "SidePanel",
+      "sourcePath": "components/wireframe/SidePanel.jsx"
+    },
+    {
+      "name": "SuggestionChip",
+      "sourcePath": "components/wireframe/SuggestionChip.jsx"
+    },
+    {
+      "name": "WireAvatar",
+      "sourcePath": "components/wireframe/WireAvatar.jsx"
+    },
+    {
+      "name": "WireBlock",
+      "sourcePath": "components/wireframe/WireBlock.jsx"
+    },
+    {
+      "name": "WireButton",
+      "sourcePath": "components/wireframe/WireButton.jsx"
+    },
+    {
+      "name": "WireInput",
+      "sourcePath": "components/wireframe/WireInput.jsx"
+    },
+    {
+      "name": "WireModal",
+      "sourcePath": "components/wireframe/WireModal.jsx"
+    },
+    {
+      "name": "WireNavBar",
+      "sourcePath": "components/wireframe/WireNavBar.jsx"
+    },
+    {
+      "name": "WireText",
+      "sourcePath": "components/wireframe/WireText.jsx"
+    }
+  ],
+  "startingPoints": [
+    {
+      "name": "Choose a flow pattern",
+      "path": "templates/README.md"
+    },
+    {
+      "name": "Flow canvas component",
+      "path": "components/flow/FlowCanvas.jsx"
+    },
+    {
+      "name": "Figma authoring specs",
+      "path": "figma/README.md"
+    },
+    {
+      "name": "User flow conversion pipeline",
+      "path": "references/pipeline.md"
+    }
+  ],
+  "cards": [
+    {
+      "path": "guidelines/canvas-theme.html",
+      "group": "Brand",
+      "viewport": "700x220",
+      "subtitle": "Dot-grid backdrop a flow diagram or wireframe sits on",
+      "name": "Canvas — Light vs Dark"
+    },
+    {
+      "path": "guidelines/color-accents.html",
+      "group": "Colors",
+      "viewport": "700x150",
+      "subtitle": "Primary / success / danger / category — reserved for key points, not decoration",
+      "name": "Touchpoint Accents"
+    },
+    {
+      "path": "guidelines/color-annotation.html",
+      "group": "Colors",
+      "viewport": "700x150",
+      "subtitle": "Content / Interaction / UX Note — screenshot callout kinds",
+      "name": "Redline Annotation Colors"
+    },
+    {
+      "path": "guidelines/color-highlight.html",
+      "group": "Colors",
+      "viewport": "700x150",
+      "subtitle": "Lime — the one accent that owns dark-mode emphasis",
+      "name": "Signature Highlight"
+    },
+    {
+      "path": "guidelines/color-neutrals-dark.html",
+      "group": "Colors",
+      "viewport": "700x150",
+      "name": "Neutrals & Surfaces — Dark"
+    },
+    {
+      "path": "guidelines/color-neutrals-light.html",
+      "group": "Colors",
+      "viewport": "700x150",
+      "name": "Neutrals & Surfaces — Light"
+    },
+    {
+      "path": "guidelines/color-wireframe-fill.html",
+      "group": "Colors",
+      "viewport": "700x170",
+      "subtitle": "The only grays used inside a wireframe screen itself",
+      "name": "Wireframe Fill"
+    },
+    {
+      "path": "components/flow/flow.card.html",
+      "group": "Components",
+      "viewport": "700x780",
+      "subtitle": "Nodes, connectors, decisions, tags, comparisons, spec callouts",
+      "name": "Flow"
+    },
+    {
+      "path": "components/frames/frames.card.html",
+      "group": "Components",
+      "viewport": "700x620",
+      "subtitle": "Mobile / tablet / Mac window bezels, light + dark",
+      "name": "Frames"
+    },
+    {
+      "path": "components/wireframe/wireframe.card.html",
+      "group": "Components",
+      "viewport": "700x520",
+      "subtitle": "Neutral placeholders: blocks, text, buttons, inputs, nav",
+      "name": "Wireframe"
+    },
+    {
+      "path": "ui_kits/flow-canvas/index.html",
+      "group": "Flow & Wireframe Kit",
+      "viewport": "1280x760",
+      "subtitle": "Sample user-flow diagram + clickable wireframe screen, light/dark",
+      "name": "Flow Canvas"
+    },
+    {
+      "path": "guidelines/radius-shadow.html",
+      "group": "Spacing",
+      "viewport": "700x190",
+      "name": "Corner Radii & Shadow"
+    },
+    {
+      "path": "guidelines/spacing-scale.html",
+      "group": "Spacing",
+      "viewport": "700x180",
+      "name": "Spacing Scale"
+    },
+    {
+      "path": "guidelines/type-body.html",
+      "group": "Type",
+      "viewport": "700x220",
+      "subtitle": "Reading text; 繁體中文 falls back to Noto Sans TC",
+      "name": "Body — TeX Gyre Pagella"
+    },
+    {
+      "path": "guidelines/type-display.html",
+      "group": "Type",
+      "viewport": "700x220",
+      "subtitle": "Headlines; Traditional Chinese falls back to Noto Serif TC",
+      "name": "Display — Queens"
+    },
+    {
+      "path": "guidelines/type-scale.html",
+      "group": "Type",
+      "viewport": "700x300",
+      "name": "Type Scale"
+    },
+    {
+      "path": "templates/patterns.card.html",
+      "group": "Patterns",
+      "viewport": "1440x1050",
+      "subtitle": "Separated user, system and evidence lanes plus website + AI wireframe",
+      "name": "Flowcraft v0.2 patterns"
+    }
+  ],
+  "templates": [
+    {
+      "name": "Linear Flow",
+      "path": "templates/linear-flow.json"
+    },
+    {
+      "name": "Branching Flow",
+      "path": "templates/branching-flow.json"
+    },
+    {
+      "name": "Swimlane Flow",
+      "path": "templates/swimlane-flow.json"
+    },
+    {
+      "name": "Vertical Pipeline",
+      "path": "templates/vertical-pipeline.json"
+    },
+    {
+      "name": "Comparison Flow",
+      "path": "templates/comparison-flow.json"
+    },
+    {
+      "name": "Screenshot Redline",
+      "path": "templates/screenshot-redline.json"
+    },
+    {
+      "name": "Desktop + AI Side Panel",
+      "path": "templates/desktop-ai-panel.json"
+    }
+  ],
+  "hasThumbnailHtml": true,
+  "globalCssPaths": [
+    "styles.css"
+  ],
+  "tokens": [
+    {
+      "name": "--bg-canvas",
+      "value": "#ffffff",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--bg-canvas-dot",
+      "value": "#e4e4e7",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--surface-card",
+      "value": "#ffffff",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--surface-sunken",
+      "value": "#f4f4f5",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--surface-overlay",
+      "value": "#ffffff",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--border-default",
+      "value": "#e4e4e7",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--border-strong",
+      "value": "#d4d4d8",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--text-primary",
+      "value": "#18181b",
+      "kind": "font",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--text-secondary",
+      "value": "#71717a",
+      "kind": "font",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--text-tertiary",
+      "value": "#a1a1aa",
+      "kind": "font",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--text-on-accent",
+      "value": "#ffffff",
+      "kind": "font",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--wire-block",
+      "value": "#d9d9de",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--wire-block-strong",
+      "value": "#bfc0c6",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--wire-line",
+      "value": "#c7c7cd",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--wire-frame-bezel",
+      "value": "#e4e4e7",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--frame-bezel",
+      "value": "#2a2a2e",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--frame-bezel-detail",
+      "value": "#1c1c1f",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-primary",
+      "value": "#3a6ff0",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-primary-soft",
+      "value": "#eaf1fe",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-primary-ink",
+      "value": "#1d3f9e",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-success",
+      "value": "#16a34a",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-success-soft",
+      "value": "#eaf7ee",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-success-ink",
+      "value": "#0d6b32",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-danger",
+      "value": "#e23d3d",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-danger-soft",
+      "value": "#fceaea",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-danger-ink",
+      "value": "#a12424",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-category",
+      "value": "#7c5cfc",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-category-soft",
+      "value": "#f1edfe",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-category-ink",
+      "value": "#4d2fc9",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-highlight",
+      "value": "#e3ff5b",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--accent-highlight-ink",
+      "value": "#2b2e0a",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--shadow-card",
+      "value": "0 1px 2px rgba(24,24,27,.05),0 4px 14px rgba(24,24,27,.06)",
+      "kind": "shadow",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--shadow-elevated",
+      "value": "0 12px 32px rgba(24,24,27,.14)",
+      "kind": "shadow",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--shadow-inset-wire",
+      "value": "inset 0 0 0 1px rgba(24,24,27,.04)",
+      "kind": "shadow",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--annotation-content",
+      "value": "#023657",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--annotation-content-soft",
+      "value": "#e6edf2",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--annotation-content-ink",
+      "value": "#023657",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--annotation-interaction",
+      "value": "#ff5c34",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--annotation-interaction-soft",
+      "value": "#ffece5",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--annotation-interaction-ink",
+      "value": "#c73f1f",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--annotation-note",
+      "value": "#5748e5",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--annotation-note-soft",
+      "value": "#eeecfd",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--annotation-note-ink",
+      "value": "#4636c9",
+      "kind": "color",
+      "definedIn": "tokens/colors.css"
+    },
+    {
+      "name": "--bg-canvas",
+      "value": "#161616",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--bg-canvas-dot",
+      "value": "#333333",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--surface-card",
+      "value": "#202020",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--surface-sunken",
+      "value": "#2a2a2a",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--surface-overlay",
+      "value": "#262626",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--border-default",
+      "value": "#333333",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--border-strong",
+      "value": "#454545",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--text-primary",
+      "value": "#f4f4f5",
+      "kind": "font",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--text-secondary",
+      "value": "#a8a8ac",
+      "kind": "font",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--text-tertiary",
+      "value": "#77777c",
+      "kind": "font",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--text-on-accent",
+      "value": "#161616",
+      "kind": "font",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--wire-block",
+      "value": "#3a3a3a",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--wire-block-strong",
+      "value": "#4b4b4b",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--wire-line",
+      "value": "#4f4f4f",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--wire-frame-bezel",
+      "value": "#000000",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-primary",
+      "value": "#6e93f5",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-primary-soft",
+      "value": "#1e2a4a",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-primary-ink",
+      "value": "#c7d7fd",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-success",
+      "value": "#57d98a",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-success-soft",
+      "value": "#163527",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-success-ink",
+      "value": "#a4eec2",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-danger",
+      "value": "#f87171",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-danger-soft",
+      "value": "#3a1e1e",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-danger-ink",
+      "value": "#fbc7c7",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-category",
+      "value": "#a78bfa",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-category-soft",
+      "value": "#2a2350",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-category-ink",
+      "value": "#dccffc",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-highlight",
+      "value": "#e3ff5b",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--accent-highlight-ink",
+      "value": "#1a1d05",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--shadow-card",
+      "value": "0 1px 2px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.55)",
+      "kind": "shadow",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--shadow-elevated",
+      "value": "0 16px 40px rgba(0,0,0,.6)",
+      "kind": "shadow",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--shadow-inset-wire",
+      "value": "inset 0 0 0 1px rgba(255,255,255,.05)",
+      "kind": "shadow",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--annotation-content",
+      "value": "#5b8cb0",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--annotation-content-soft",
+      "value": "#1b2f3c",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--annotation-content-ink",
+      "value": "#bcd7e8",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--annotation-interaction",
+      "value": "#ff8a63",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--annotation-interaction-soft",
+      "value": "#3a241c",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--annotation-interaction-ink",
+      "value": "#ffc3ac",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--annotation-note",
+      "value": "#8b7ff5",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--annotation-note-soft",
+      "value": "#241f4a",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--annotation-note-ink",
+      "value": "#cac3fb",
+      "kind": "color",
+      "definedIn": "tokens/colors.css",
+      "scope": "[data-theme=\"dark\"]"
+    },
+    {
+      "name": "--font-display",
+      "value": "'Queens','Noto Serif TC',Georgia,serif",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--font-body",
+      "value": "'TeX Gyre Pagella',Georgia,'Palatino Linotype','Noto Sans TC',serif",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--font-cjk-display",
+      "value": "'Noto Serif TC',serif",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--font-cjk-body",
+      "value": "'Noto Sans TC',sans-serif",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--font-mono",
+      "value": "ui-monospace,'SF Mono',Menlo,Consolas,monospace",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--font-ui",
+      "value": "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC',sans-serif",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--text-display-1",
+      "value": "56px",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--text-display-2",
+      "value": "36px",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--text-h1",
+      "value": "28px",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--text-h2",
+      "value": "22px",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--text-h3",
+      "value": "18px",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--text-body-lg",
+      "value": "17px",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--text-body",
+      "value": "15px",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--text-body-sm",
+      "value": "13px",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--text-caption",
+      "value": "12px",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--leading-tight",
+      "value": "1.2",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--leading-normal",
+      "value": "1.6",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--leading-loose",
+      "value": "1.7",
+      "kind": "font",
+      "definedIn": "tokens/typography.css"
+    },
+    {
+      "name": "--space-1",
+      "value": "4px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--space-2",
+      "value": "8px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--space-3",
+      "value": "12px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--space-4",
+      "value": "16px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--space-5",
+      "value": "24px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--space-6",
+      "value": "32px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--space-7",
+      "value": "48px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--space-8",
+      "value": "64px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--space-9",
+      "value": "96px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--flow-gap-x",
+      "value": "64px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--flow-gap-y",
+      "value": "40px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--connector-thickness",
+      "value": "1.5px",
+      "kind": "spacing",
+      "definedIn": "tokens/spacing.css"
+    },
+    {
+      "name": "--radius-sm",
+      "value": "8px",
+      "kind": "radius",
+      "definedIn": "tokens/effects.css"
+    },
+    {
+      "name": "--radius-md",
+      "value": "12px",
+      "kind": "radius",
+      "definedIn": "tokens/effects.css"
+    },
+    {
+      "name": "--radius-lg",
+      "value": "20px",
+      "kind": "radius",
+      "definedIn": "tokens/effects.css"
+    },
+    {
+      "name": "--radius-pill",
+      "value": "999px",
+      "kind": "radius",
+      "definedIn": "tokens/effects.css"
+    },
+    {
+      "name": "--radius-device",
+      "value": "44px",
+      "kind": "radius",
+      "definedIn": "tokens/effects.css"
+    },
+    {
+      "name": "--border-width",
+      "value": "1px",
+      "kind": "spacing",
+      "definedIn": "tokens/effects.css"
+    },
+    {
+      "name": "--ease-standard",
+      "value": "cubic-bezier(.4,0,.2,1)",
+      "kind": "other",
+      "definedIn": "tokens/effects.css",
+      "annotation": "other"
+    },
+    {
+      "name": "--duration-fast",
+      "value": "120ms",
+      "kind": "other",
+      "definedIn": "tokens/effects.css",
+      "annotation": "other"
+    },
+    {
+      "name": "--duration-base",
+      "value": "200ms",
+      "kind": "other",
+      "definedIn": "tokens/effects.css",
+      "annotation": "other"
+    }
+  ],
+  "themes": [
+    {
+      "selector": "[data-theme=\"dark\"]",
+      "label": "Dark"
+    }
+  ],
+  "fonts": [
+    {
+      "family": "Queens",
+      "weight": "400",
+      "style": "normal",
+      "cssPath": "tokens/typography.css",
+      "files": [
+        "assets/fonts/QUEENS__.TTF"
+      ]
+    },
+    {
+      "family": "Queens",
+      "weight": "400",
+      "style": "italic",
+      "cssPath": "tokens/typography.css",
+      "files": [
+        "assets/fonts/QUEENS_I.TTF"
+      ]
+    },
+    {
+      "family": "TeX Gyre Pagella",
+      "weight": "400",
+      "style": "normal",
+      "cssPath": "tokens/typography.css",
+      "files": [
+        "assets/fonts/texgyrepagella-regular.otf"
+      ]
+    },
+    {
+      "family": "TeX Gyre Pagella",
+      "weight": "700",
+      "style": "normal",
+      "cssPath": "tokens/typography.css",
+      "files": [
+        "assets/fonts/texgyrepagella-bold.otf"
+      ]
+    },
+    {
+      "family": "TeX Gyre Pagella",
+      "weight": "700",
+      "style": "italic",
+      "cssPath": "tokens/typography.css",
+      "files": [
+        "assets/fonts/texgyrepagella-bolditalic.otf"
+      ]
+    }
+  ],
+  "brandFonts": [
+    {
+      "family": "Queens",
+      "status": "ok",
+      "tokens": [
+        "--font-display"
+      ],
+      "path": "tokens/typography.css"
+    },
+    {
+      "family": "TeX Gyre Pagella",
+      "status": "ok",
+      "tokens": [
+        "--font-body"
+      ],
+      "path": "tokens/typography.css"
+    },
+    {
+      "family": "Noto Serif TC",
+      "status": "ok",
+      "tokens": [
+        "--font-cjk-display"
+      ],
+      "path": "tokens/typography.css"
+    },
+    {
+      "family": "Noto Sans TC",
+      "status": "ok",
+      "tokens": [
+        "--font-cjk-body",
+        "--font-ui"
+      ],
+      "path": "tokens/typography.css"
+    }
+  ],
+  "source": "spa"
+}

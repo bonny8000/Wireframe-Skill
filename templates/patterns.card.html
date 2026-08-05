@@ -1,0 +1,33 @@
+<!-- @dsCard group="Patterns" viewport="1440x1050" name="Flowcraft v0.2 patterns" subtitle="Separated user, system and evidence lanes plus website + AI wireframe" -->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="../_ds_bundle.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+body{margin:0;padding:28px;background:#f5f6f8;font-family:var(--font-ui);color:var(--text-primary)}
+.page{max-width:1380px;margin:auto;display:grid;gap:24px}.label{font-size:12px;font-weight:700;color:var(--text-secondary);letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}.lanes{display:grid;gap:10px}.wire{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:480px}.site{padding:36px}.specs{display:grid;gap:13px;margin-top:24px}.spec{height:24px;background:var(--wire-block);border-radius:6px}.spec:nth-child(2){width:84%}.spec:nth-child(3){width:72%}.selected{width:78%;padding:8px;background:var(--accent-primary-soft);box-shadow:0 0 0 1px var(--accent-primary);border-radius:5px;font-size:13px}.trigger{display:flex;justify-content:flex-end;margin-top:8px}
+</style></head><body><div id="root"></div>
+<script type="text/babel">
+const {FlowCanvas,Swimlane,FlowNode,FlowConnector,DecisionNode,CodePanel,SourceTag,BrowserFrame,SidePanel,ChatPanel,MessageBubble,FloatingTrigger}=window.FlowcraftDesignSystem_584d80;
+function App(){return <main className="page">
+  <section><div className="label">Pattern 01 · Separated flow lanes</div><FlowCanvas title="Selection-to-AIA" subtitle="使用者看見的操作與背景處理分開呈現" locale="zh-TW" density="compact">
+    <div className="lanes">
+      <Swimlane label="User flow" description="使用者操作與可見回饋" tone="user">
+        <FlowNode index="1" label="選取產品規格" width={190}/><FlowConnector/><FlowNode index="2" label="按下快速提問" tone="primary" active width={190}/><FlowConnector/><FlowNode index="3" label="閱讀可信回答" tone="success" width={190}/>
+      </Swimlane>
+      <Swimlane label="System flow" description="自動執行，使用者無須操作" tone="system">
+        <FlowNode label="解析產品、SKU 與規格" width={210}/><FlowConnector tone="primary"/><DecisionNode label="判斷問題意圖" width={190}/><FlowConnector tone="primary"/><FlowNode label="組裝回答情境" width={190}/>
+      </Swimlane>
+      <Swimlane label="Evidence flow" description="官方資料與信心驗證" tone="evidence">
+        <SourceTag label="Official product data"/><FlowConnector tone="success"/><CodePanel title="Evidence Gate" language="policy" code={'產品事實 → 必須有官方證據\n延伸推論 → 降低肯定程度\n無法確認 → 清楚揭露限制'} tone="success"/>
+      </Swimlane>
+    </div>
+  </FlowCanvas></section>
+  <section><div className="label">Pattern 02 · Website + contextual AI panel</div><BrowserFrame url="https://rog.asus.com/tw/laptops/rog-zephyrus-series/" width="100%" height={480}>
+    <div className="wire"><div className="site"><div style={{height:180,background:'var(--wire-block)',borderRadius:16}}/><div className="specs"><div className="selected">NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片</div><div className="spec"/><div className="spec"/></div><div className="trigger"><FloatingTrigger/></div></div>
+    <SidePanel title="AIA" dark width={360}><ChatPanel title="AI 智慧助理" contextLabel="RTX 5070 Ti 筆記型電腦顯示晶片" suggestions={['這張顯示卡適合玩 3A 大作嗎？','它與 5070 有什麼差異？']}><MessageBubble>已收到你選取的產品規格。你可以直接提問，或選擇下方建議。</MessageBubble></ChatPanel></SidePanel></div>
+  </BrowserFrame></section>
+</main>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>

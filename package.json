@@ -1,0 +1,20 @@
+{
+  "name": "flowcraft-design-system",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["components", "lib", "tokens", "templates", "figma", "scripts", "styles.css", "index.js", "index.d.ts", "SKILL.md"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "compile:flow": "node scripts/compile-user-flow.mjs",
+    "render:flow": "node scripts/render-flow.mjs",
+    "plan:wireframes": "node scripts/plan-wireframes.mjs",
+    "sync:manifest": "node scripts/sync-manifest.mjs",
+    "validate": "node scripts/validate.mjs",
+    "test": "node scripts/test-flow.mjs"
+  },
+  "peerDependencies": { "react": ">=18", "react-dom": ">=18" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

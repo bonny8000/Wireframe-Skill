@@ -1,0 +1,20 @@
+{
+  "defaults":{"layout":"Auto Layout","textResize":"height","clipContent":false,"font":"diagram","labelWrap":true},
+  "components":{
+    "AutoFlowDiagram":{"source":"Flowcraft IR","maxNodesPerPage":18,"layout":"layered ranks + semantic lanes","routing":"orthogonal with offset channels"},
+    "FlowCanvas":{"direction":["horizontal","vertical"],"density":["compact","comfortable","spacious"],"locale":["zh-TW","en","bilingual"],"theme":["light","dark"],"grid":"boolean"},
+    "Swimlane":{"tone":["user","system","evidence","error"],"label":"text","description":"text","contentWidth":"fill"},
+    "FlowNode":{"tone":["neutral","primary","success","danger","category"],"variant":["card","solid"],"active":"boolean","index":"text","label":"text","sublabel":"text"},
+    "StepCard":{"tone":["neutral","primary","success","danger"],"index":"text","title":"text","subtitle":"text","steps":"slot","status":"text"},
+    "DecisionNode":{"tone":["primary","success","danger","category"],"label":"text"},
+    "FlowConnector":{"orientation":["horizontal","vertical"],"tone":["neutral","primary","success","danger"],"dashed":"boolean","label":"text"},
+    "BranchConnector":{"direction":["split","merge"],"orientation":["horizontal","vertical"],"branches":[2,3,4,5,6],"labels":"slot"},
+    "BrowserFrame":{"url":"text","viewport":"slot"},
+    "SidePanel":{"position":["left","right"],"theme":["light","dark"],"header":"boolean","content":"slot"},
+    "ChatPanel":{"context":"boolean","suggestions":"slot","messages":"slot","composer":"slot"},
+    "SelectionHighlight":{"active":"boolean","tone":["primary","highlight"]},
+    "FloatingTrigger":{"expanded":"boolean","label":"text","icon":"instance swap"},
+    "AnnotationOverlay":{"tone":["content","interaction","note"],"label":"text"}
+  },
+  "constraints":["Connectors attach to named left/right/top/bottom anchors","Text wraps by default","User and system lanes remain visually distinct","Responsive frames may stack below 760px","Generated native layers require designer review before publishing as a library"]
+}

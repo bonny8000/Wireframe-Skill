@@ -1,0 +1,1 @@
+{"name":"Branching Flow","canvas":{"direction":"horizontal","density":"comfortable","locale":"zh-TW"},"components":["FlowNode","DecisionNode","BranchConnector","StartEndNode"],"structure":"step > decision > two-to-six branches > merge or terminal","rules":["Label each branch condition","Use red only for failure or blocked states","Show recovery path when one exists"]}

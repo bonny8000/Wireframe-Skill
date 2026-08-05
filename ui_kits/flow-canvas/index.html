@@ -1,0 +1,102 @@
+<!-- @dsCard group="Flow & Wireframe Kit" viewport="1280x760" name="Flow Canvas" subtitle="Sample user-flow diagram + clickable wireframe screen, light/dark" -->
+<html><head>
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+body{margin:0;font-family:var(--font-body);background:var(--bg-canvas);transition:background .2s}
+.wrap{padding:32px 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.h{font-family:var(--font-display);font-size:28px;color:var(--text-primary);margin:0}
+.sub{font-size:13px;color:var(--text-secondary);margin-top:4px}
+.toggle{border:1px solid var(--border-strong);background:var(--surface-card);color:var(--text-primary);padding:8px 16px;border-radius:var(--radius-pill);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer}
+.toggle:hover{background:var(--surface-sunken)}
+.canvas{border-radius:var(--radius-lg);border:1px solid var(--border-default);background-image:radial-gradient(var(--bg-canvas-dot) 1px,transparent 1px);background-size:20px 20px;padding:40px 36px;display:flex;align-items:center;gap:20px;overflow-x:auto}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary);margin:36px 0 14px}
+.kit-row{display:flex;gap:40px;align-items:flex-start}
+a{color:var(--accent-primary)}a:hover{color:var(--accent-primary-ink)}
+</style>
+</head><body>
+<div id="root"></div>
+<script type="text/babel">
+
+const { FlowNode, FlowConnector, DecisionNode, AnnotationTag, DeviceFrame, WireNavBar, WireBlock, WireText, WireButton, WireInput } = window.FlowcraftDesignSystem_584d80;
+
+function Flow() {
+  return (
+    <div className="canvas">
+      <FlowNode variant="solid" tone="neutral" label="Memo in" sublabel="自然語備忘" width={170} />
+      <FlowConnector length={64} />
+      <FlowNode index={1} label="Structure draft" sublabel="結構化初稿 · 提取" tone="primary" active width={230} />
+      <FlowConnector length={72} label="review" />
+      <FlowNode index={2} label="Human check" sublabel="人工檢查後儲存" width={200} />
+      <FlowConnector length={64} />
+      <DecisionNode label="Different intent?" width={230} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 32, marginLeft: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <FlowConnector length={40} tone="success" />
+          <FlowNode label="Direct answer" sublabel="直接回答" tone="success" width={180} />
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <FlowConnector length={40} tone="category" dashed />
+          <FlowNode label="Ask to clarify" sublabel="請求澄清" tone="category" width={180} />
+        </div>
+      </div>
+    </div>);
+
+}
+
+function Screen({ step, setStep }) {
+  return (
+    <DeviceFrame variant="mobile">
+      {step === 0 ?
+      <div>
+          <WireNavBar title="Product info" trailing />
+          <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <WireBlock aspect="wide" />
+            <WireText size="heading" lines={1} lastLineWidth={65} />
+            <WireText lines={3} lastLineWidth={40} />
+            <WireInput placeholder="Ask a question · 提出問題" />
+            <WireButton label="View answer · 查看回答" tone="primary" onClick={() => setStep(1)} />
+          </div>
+        </div> :
+
+      <div>
+          <WireNavBar title="Answer · 回答" trailing={false} />
+          <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <WireText lines={4} lastLineWidth={55} />
+            <AnnotationTag label="Cited evidence · 引用來源" tone="highlight" />
+            <WireButton label="Back · 返回" onClick={() => setStep(0)} />
+          </div>
+        </div>
+      }
+    </DeviceFrame>);
+
+}
+
+function App() {
+  const [dark, setDark] = React.useState(false);
+  const [step, setStep] = React.useState(0);
+  return (
+    <div data-theme={dark ? 'dark' : undefined} className="wrap">
+      <div className="topbar">
+        <div>
+          <h1 className="h">Flow Canvas</h1>
+          <div className="sub">Sample user flow + clickable wireframe screen · 使用者流程與線框範例</div>
+        </div>
+        <button className="toggle" onClick={() => setDark(!dark)}>{dark ? 'Light mode' : 'Dark mode'}</button>
+      </div>
+      <div className="section-label">User flow</div>
+      <Flow />
+      <div className="section-label">Wireframe screen — click a button to advance</div>
+      <div className="kit-row">
+        <Screen step={step} setStep={setStep} />
+      </div>
+    </div>);
+
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body></html>

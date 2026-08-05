@@ -1,0 +1,38 @@
+<!-- @dsCard group="Components" viewport="700x520" name="Wireframe" subtitle="Neutral placeholders: blocks, text, buttons, inputs, nav" -->
+<html><head><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>body{margin:0;padding:24px;background:var(--bg-canvas);font-family:var(--font-body)}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}.lbl{font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}.cell{display:flex;flex-direction:column;gap:14px}</style>
+</head><body>
+<div id="root"></div>
+<script type="text/babel">
+
+const { WireBlock, WireText, WireButton, WireInput, WireAvatar, WireNavBar } = window.FlowcraftDesignSystem_584d80;
+function App() {
+  return (
+    <div>
+      <div className="lbl">Blocks &amp; text</div>
+      <div className="grid" style={{ marginBottom: 28 }}>
+        <div className="cell"><WireBlock aspect="wide" /><WireText size="heading" lines={1} lastLineWidth={70} /><WireText lines={2} lastLineWidth={50} /></div>
+        <div className="cell"><WireBlock aspect="square" strong /><div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><WireAvatar size={28} /><WireText lines={2} lastLineWidth={40} /></div></div>
+        <div className="cell"><WireBlock shape="circle" style={{ width: 64, height: 64 }} aspect="full" /><WireText lines={3} lastLineWidth={35} /></div>
+      </div>
+      <div className="lbl" style={{ marginTop: 4 }}>Buttons &amp; inputs</div>
+      <div className="grid" style={{ marginBottom: 32 }}>
+        <div className="cell"><WireInput placeholder="Email address" /><WireInput /></div>
+        <div className="cell"><WireButton /><WireButton label="Open account" tone="primary" /></div>
+        <div className="cell"><WireButton label="Cancel" /><WireButton label="Confirm" tone="primary" /></div>
+      </div>
+      <div className="lbl">Nav bar</div>
+      <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', overflow: 'hidden', width: 320 }}>
+        <WireNavBar title="Product info" trailing />
+        <div style={{ padding: 16 }}><WireBlock aspect="wide" /></div>
+      </div>
+    </div>);
+
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body></html>

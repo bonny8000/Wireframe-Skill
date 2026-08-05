@@ -1,0 +1,1 @@
+{"name":"Linear Flow","canvas":{"direction":"horizontal","density":"comfortable","locale":"zh-TW"},"components":["StartEndNode","FlowNode","FlowConnector"],"structure":"start > step > step > end","rules":["Use one reading direction","Keep labels action-oriented","Move background automation to a separate lane"]}

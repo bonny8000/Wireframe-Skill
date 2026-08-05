@@ -1,0 +1,382 @@
+{
+  "plugins": [
+    "react",
+    "import"
+  ],
+  "rules": {
+    "react/forbid-elements": [
+      "warn",
+      {
+        "forbid": []
+      }
+    ],
+    "no-restricted-imports": [
+      "warn",
+      {
+        "patterns": [
+          {
+            "group": [
+              "components/flow/**",
+              "components/frames/**",
+              "components/wireframe/**"
+            ],
+            "message": "Import design-system components from 'index.js', not component internals."
+          }
+        ]
+      }
+    ],
+    "no-restricted-syntax": [
+      "warn",
+      {
+        "selector": "Literal[value=/#[0-9a-fA-F]{3,8}\\b/]",
+        "message": "Raw hex color — use a design-system color token via var()."
+      },
+      {
+        "selector": "Literal[value=/\\b\\d+px\\b/]",
+        "message": "Raw px value — use a design-system spacing token via var()."
+      },
+      {
+        "selector": "Literal[value=/font-family\\s*:\\s*(?!['\\\"]?(?:Queens|TeX Gyre Pagella|Noto Sans TC|Noto Serif TC))/i]",
+        "message": "Font not provided by the design system. Available: Queens, TeX Gyre Pagella, Noto Sans TC, Noto Serif TC."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='AnnotationTag'] > JSXAttribute > JSXIdentifier[name!=/^(?:label|tone|dotOnly|key|ref|className|style|children)$/]",
+        "message": "<AnnotationTag> doesn't accept that prop. Declared props: label, tone, dotOnly."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='AnnotationTag'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:neutral|primary|success|danger|category|highlight)$/]",
+        "message": "<AnnotationTag> tone must be one of 'neutral' | 'primary' | 'success' | 'danger' | 'category' | 'highlight'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='CalloutLeader'] > JSXAttribute > JSXIdentifier[name!=/^(?:tone|length|dashed|key|ref|className|style|children)$/]",
+        "message": "<CalloutLeader> doesn't accept that prop. Declared props: tone, length, dashed."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='CalloutLeader'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:content|interaction|note)$/]",
+        "message": "<CalloutLeader> tone must be one of 'content' | 'interaction' | 'note'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='CompareCardItem'] > JSXAttribute > JSXIdentifier[name!=/^(?:text|positive|key|ref|className|style|children)$/]",
+        "message": "<CompareCardItem> doesn't accept that prop. Declared props: text, positive."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='DecisionNode'] > JSXAttribute > JSXIdentifier[name!=/^(?:label|tone|width|key|ref|className|style|children)$/]",
+        "message": "<DecisionNode> doesn't accept that prop. Declared props: label, tone, width."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='DecisionNode'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:neutral|primary|category)$/]",
+        "message": "<DecisionNode> tone must be one of 'neutral' | 'primary' | 'category'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='DeviceFrame'] > JSXAttribute > JSXIdentifier[name!=/^(?:variant|children|width|key|ref|className|style|children)$/]",
+        "message": "<DeviceFrame> doesn't accept that prop. Declared props: variant, children, width."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='DeviceFrame'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:mobile|tablet|desktop|mac)$/]",
+        "message": "<DeviceFrame> variant must be one of 'mobile' | 'tablet' | 'desktop' | 'mac'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FlowConnector'] > JSXAttribute > JSXIdentifier[name!=/^(?:orientation|tone|dashed|label|length|key|ref|className|style|children)$/]",
+        "message": "<FlowConnector> doesn't accept that prop. Declared props: orientation, tone, dashed, label, length."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FlowConnector'] > JSXAttribute[name.name='orientation'] > Literal[value!=/^(?:horizontal|vertical)$/]",
+        "message": "<FlowConnector> orientation must be one of 'horizontal' | 'vertical'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FlowConnector'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:neutral|primary|success|danger|category)$/]",
+        "message": "<FlowConnector> tone must be one of 'neutral' | 'primary' | 'success' | 'danger' | 'category'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FlowNode'] > JSXAttribute > JSXIdentifier[name!=/^(?:index|label|sublabel|tone|variant|active|width|key|ref|className|style|children)$/]",
+        "message": "<FlowNode> doesn't accept that prop. Declared props: index, label, sublabel, tone, variant, active, width."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FlowNode'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:neutral|primary|success|danger|category)$/]",
+        "message": "<FlowNode> tone must be one of 'neutral' | 'primary' | 'success' | 'danger' | 'category'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FlowNode'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:card|solid)$/]",
+        "message": "<FlowNode> variant must be one of 'card' | 'solid'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='SpecCallout'] > JSXAttribute > JSXIdentifier[name!=/^(?:kind|label|children|collapsed|width|key|ref|className|style|children)$/]",
+        "message": "<SpecCallout> doesn't accept that prop. Declared props: kind, label, children, collapsed, width."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='SpecCallout'] > JSXAttribute[name.name='kind'] > Literal[value!=/^(?:content|interaction|note)$/]",
+        "message": "<SpecCallout> kind must be one of 'content' | 'interaction' | 'note'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WireAvatar'] > JSXAttribute > JSXIdentifier[name!=/^(?:size|key|ref|className|style|children)$/]",
+        "message": "<WireAvatar> doesn't accept that prop. Declared props: size."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WireBlock'] > JSXAttribute > JSXIdentifier[name!=/^(?:shape|strong|aspect|style|key|ref|className|style|children)$/]",
+        "message": "<WireBlock> doesn't accept that prop. Declared props: shape, strong, aspect, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WireBlock'] > JSXAttribute[name.name='shape'] > Literal[value!=/^(?:rect|rounded|circle)$/]",
+        "message": "<WireBlock> shape must be one of 'rect' | 'rounded' | 'circle'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WireBlock'] > JSXAttribute[name.name='aspect'] > Literal[value!=/^(?:square|wide|tall|full)$/]",
+        "message": "<WireBlock> aspect must be one of 'square' | 'wide' | 'tall' | 'full'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WireButton'] > JSXAttribute > JSXIdentifier[name!=/^(?:label|tone|full|onClick|key|ref|className|style|children)$/]",
+        "message": "<WireButton> doesn't accept that prop. Declared props: label, tone, full, onClick."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WireButton'] > JSXAttribute[name.name='tone'] > Literal[value!=/^(?:neutral|primary)$/]",
+        "message": "<WireButton> tone must be one of 'neutral' | 'primary'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WireInput'] > JSXAttribute > JSXIdentifier[name!=/^(?:placeholder|filled|key|ref|className|style|children)$/]",
+        "message": "<WireInput> doesn't accept that prop. Declared props: placeholder, filled."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WireNavBar'] > JSXAttribute > JSXIdentifier[name!=/^(?:title|showBack|trailing|key|ref|className|style|children)$/]",
+        "message": "<WireNavBar> doesn't accept that prop. Declared props: title, showBack, trailing."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WireText'] > JSXAttribute > JSXIdentifier[name!=/^(?:lines|lastLineWidth|size|key|ref|className|style|children)$/]",
+        "message": "<WireText> doesn't accept that prop. Declared props: lines, lastLineWidth, size."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='WireText'] > JSXAttribute[name.name='size'] > Literal[value!=/^(?:body|heading)$/]",
+        "message": "<WireText> size must be one of 'body' | 'heading'."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/index.js"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
+  "x-omelette": {
+    "components": {
+      "AnnotationTag": {
+        "replaces": []
+      },
+      "CalloutLeader": {
+        "replaces": []
+      },
+      "CompareCardItem": {
+        "replaces": []
+      },
+      "DecisionNode": {
+        "replaces": []
+      },
+      "DeviceFrame": {
+        "replaces": []
+      },
+      "FlowConnector": {
+        "replaces": []
+      },
+      "FlowNode": {
+        "replaces": []
+      },
+      "SpecCallout": {
+        "replaces": []
+      },
+      "WireAvatar": {
+        "replaces": []
+      },
+      "WireBlock": {
+        "replaces": []
+      },
+      "WireButton": {
+        "replaces": []
+      },
+      "WireInput": {
+        "replaces": []
+      },
+      "WireNavBar": {
+        "replaces": []
+      },
+      "WireText": {
+        "replaces": []
+      }
+    },
+    "tokens": [
+      "--accent-category",
+      "--accent-category-ink",
+      "--accent-category-soft",
+      "--accent-danger",
+      "--accent-danger-ink",
+      "--accent-danger-soft",
+      "--accent-highlight",
+      "--accent-highlight-ink",
+      "--accent-primary",
+      "--accent-primary-ink",
+      "--accent-primary-soft",
+      "--accent-success",
+      "--accent-success-ink",
+      "--accent-success-soft",
+      "--annotation-content",
+      "--annotation-content-ink",
+      "--annotation-content-soft",
+      "--annotation-interaction",
+      "--annotation-interaction-ink",
+      "--annotation-interaction-soft",
+      "--annotation-note",
+      "--annotation-note-ink",
+      "--annotation-note-soft",
+      "--bg-canvas",
+      "--bg-canvas-dot",
+      "--border-default",
+      "--border-strong",
+      "--border-width",
+      "--connector-thickness",
+      "--duration-base",
+      "--duration-fast",
+      "--ease-standard",
+      "--flow-gap-x",
+      "--flow-gap-y",
+      "--font-body",
+      "--font-cjk-body",
+      "--font-cjk-display",
+      "--font-display",
+      "--font-mono",
+      "--font-ui",
+      "--frame-bezel",
+      "--frame-bezel-detail",
+      "--leading-loose",
+      "--leading-normal",
+      "--leading-tight",
+      "--radius-device",
+      "--radius-lg",
+      "--radius-md",
+      "--radius-pill",
+      "--radius-sm",
+      "--shadow-card",
+      "--shadow-elevated",
+      "--shadow-inset-wire",
+      "--space-1",
+      "--space-2",
+      "--space-3",
+      "--space-4",
+      "--space-5",
+      "--space-6",
+      "--space-7",
+      "--space-8",
+      "--space-9",
+      "--surface-card",
+      "--surface-overlay",
+      "--surface-sunken",
+      "--text-body",
+      "--text-body-lg",
+      "--text-body-sm",
+      "--text-caption",
+      "--text-display-1",
+      "--text-display-2",
+      "--text-h1",
+      "--text-h2",
+      "--text-h3",
+      "--text-on-accent",
+      "--text-primary",
+      "--text-secondary",
+      "--text-tertiary",
+      "--wire-block",
+      "--wire-block-strong",
+      "--wire-frame-bezel",
+      "--wire-line"
+    ],
+    "tokenKinds": {
+      "--bg-canvas": "color",
+      "--bg-canvas-dot": "color",
+      "--surface-card": "color",
+      "--surface-sunken": "color",
+      "--surface-overlay": "color",
+      "--border-default": "color",
+      "--border-strong": "color",
+      "--text-primary": "font",
+      "--text-secondary": "font",
+      "--text-tertiary": "font",
+      "--text-on-accent": "font",
+      "--wire-block": "color",
+      "--wire-block-strong": "color",
+      "--wire-line": "color",
+      "--wire-frame-bezel": "color",
+      "--frame-bezel": "color",
+      "--frame-bezel-detail": "color",
+      "--accent-primary": "color",
+      "--accent-primary-soft": "color",
+      "--accent-primary-ink": "color",
+      "--accent-success": "color",
+      "--accent-success-soft": "color",
+      "--accent-success-ink": "color",
+      "--accent-danger": "color",
+      "--accent-danger-soft": "color",
+      "--accent-danger-ink": "color",
+      "--accent-category": "color",
+      "--accent-category-soft": "color",
+      "--accent-category-ink": "color",
+      "--accent-highlight": "color",
+      "--accent-highlight-ink": "color",
+      "--shadow-card": "shadow",
+      "--shadow-elevated": "shadow",
+      "--shadow-inset-wire": "shadow",
+      "--annotation-content": "color",
+      "--annotation-content-soft": "color",
+      "--annotation-content-ink": "color",
+      "--annotation-interaction": "color",
+      "--annotation-interaction-soft": "color",
+      "--annotation-interaction-ink": "color",
+      "--annotation-note": "color",
+      "--annotation-note-soft": "color",
+      "--annotation-note-ink": "color",
+      "--font-display": "font",
+      "--font-body": "font",
+      "--font-cjk-display": "font",
+      "--font-cjk-body": "font",
+      "--font-mono": "font",
+      "--font-ui": "font",
+      "--text-display-1": "font",
+      "--text-display-2": "font",
+      "--text-h1": "font",
+      "--text-h2": "font",
+      "--text-h3": "font",
+      "--text-body-lg": "font",
+      "--text-body": "font",
+      "--text-body-sm": "font",
+      "--text-caption": "font",
+      "--leading-tight": "font",
+      "--leading-normal": "font",
+      "--leading-loose": "font",
+      "--space-1": "spacing",
+      "--space-2": "spacing",
+      "--space-3": "spacing",
+      "--space-4": "spacing",
+      "--space-5": "spacing",
+      "--space-6": "spacing",
+      "--space-7": "spacing",
+      "--space-8": "spacing",
+      "--space-9": "spacing",
+      "--flow-gap-x": "spacing",
+      "--flow-gap-y": "spacing",
+      "--connector-thickness": "spacing",
+      "--radius-sm": "radius",
+      "--radius-md": "radius",
+      "--radius-lg": "radius",
+      "--radius-pill": "radius",
+      "--radius-device": "radius",
+      "--border-width": "spacing",
+      "--ease-standard": "other",
+      "--duration-fast": "other",
+      "--duration-base": "other"
+    },
+    "fontFamilies": [
+      "Noto Sans TC",
+      "Noto Serif TC",
+      "Queens",
+      "TeX Gyre Pagella"
+    ]
+  }
+}

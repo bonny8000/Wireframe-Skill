@@ -1,0 +1,1 @@
+{"name":"Comparison Flow","canvas":{"direction":"horizontal","density":"spacious","locale":"zh-TW"},"components":["CompareCard","VSBadge","ChecklistGroup","SourceTag"],"structure":"option A + VS + option B > criteria > decision","rules":["Use matched criteria","Separate facts from recommendation","Show uncertainty or missing evidence"]}

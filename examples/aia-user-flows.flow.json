@@ -1,0 +1,1675 @@
+{
+  "version": "1.0",
+  "source": "user-flows.md",
+  "generatedAt": "2026-08-05T04:09:17.604Z",
+  "diagrams": [
+    {
+      "version": "1.0",
+      "id": "功能總覽地圖-function-map-1",
+      "title": "功能總覽地圖 Function Map",
+      "kind": "function-map",
+      "direction": "LR",
+      "lanes": [
+        {
+          "id": "main",
+          "label": "Main flow",
+          "type": "user",
+          "order": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "P",
+          "label": "Selection-to-AIA",
+          "shape": "action",
+          "className": "root",
+          "kind": "root",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F1",
+          "label": "選取規格",
+          "shape": "action",
+          "className": "area",
+          "kind": "group",
+          "tone": "primary",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F2",
+          "label": "Explain this",
+          "shape": "action",
+          "className": "area",
+          "kind": "group",
+          "tone": "primary",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F3",
+          "label": "Ask about this",
+          "shape": "action",
+          "className": "area",
+          "kind": "group",
+          "tone": "primary",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F4",
+          "label": "Grounded Answer",
+          "shape": "action",
+          "className": "area",
+          "kind": "group",
+          "tone": "primary",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A1",
+          "label": "解析 exact SKU",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A2",
+          "label": "驗證 1–5 units／same SKU",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A3",
+          "label": "建立預設 question contract",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A4",
+          "label": "Suggestion／free-form question",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A5",
+          "label": "送出後 Intent Router",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A6",
+          "label": "Source binding",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A7",
+          "label": "S1–S3 Claims",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A8",
+          "label": "Fail-closed validation",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "P",
+          "to": "F1",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e2",
+          "from": "P",
+          "to": "F2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e3",
+          "from": "P",
+          "to": "F3",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e4",
+          "from": "P",
+          "to": "F4",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e5",
+          "from": "F1",
+          "to": "A1",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e6",
+          "from": "F1",
+          "to": "A2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e7",
+          "from": "F2",
+          "to": "A3",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e8",
+          "from": "F3",
+          "to": "A4",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e9",
+          "from": "F3",
+          "to": "A5",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e10",
+          "from": "F4",
+          "to": "A6",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e11",
+          "from": "F4",
+          "to": "A7",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e12",
+          "from": "F4",
+          "to": "A8",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "id": "flow-1-選取規格並取得-selection-trigger-2",
+      "title": "Flow 1：選取規格並取得 Selection Trigger",
+      "kind": "user-flow",
+      "direction": "BT",
+      "lanes": [
+        {
+          "id": "USER",
+          "label": "LINE 1 — USER ACTION｜只放使用者主動操作",
+          "type": "user",
+          "order": 0
+        },
+        {
+          "id": "SYSTEM",
+          "label": "LINE 2 — SYSTEM FLOW｜Automatic／Background／UI",
+          "type": "system",
+          "order": 1
+        }
+      ],
+      "nodes": [
+        {
+          "id": "U1",
+          "label": "開啟產品頁",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U2",
+          "label": "反白 1–5 項規格",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U3",
+          "label": "點擊 Explain／Ask",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S1",
+          "label": "讀取 Selection Range",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "S2",
+          "label": "解析 exact SKU 與 content units",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "S3",
+          "label": "符合 Selection 規則？",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "S4",
+          "label": "建立 Context 並顯示 Trigger",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X1",
+          "label": "不建立 Context／不顯示 Trigger",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "U1",
+          "to": "U2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e2",
+          "from": "U2",
+          "to": "U3",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e3",
+          "from": "S1",
+          "to": "S2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e4",
+          "from": "S2",
+          "to": "S3",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e5",
+          "from": "S3",
+          "to": "S4",
+          "label": "Yes",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e6",
+          "from": "S3",
+          "to": "X1",
+          "label": "No",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e7",
+          "from": "U2",
+          "to": "S1",
+          "label": "① Selection",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e8",
+          "from": "S4",
+          "to": "U3",
+          "label": "② Trigger ready",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "neutral"
+        },
+        {
+          "id": "e9",
+          "from": "X1",
+          "to": "U2",
+          "label": "Reselect",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "id": "flow-2-使用-explain-this-取得說明-3",
+      "title": "Flow 2：使用 Explain this 取得說明",
+      "kind": "user-flow",
+      "direction": "BT",
+      "lanes": [
+        {
+          "id": "USER",
+          "label": "LINE 1 — USER ACTION｜只放使用者主動操作",
+          "type": "user",
+          "order": 0
+        },
+        {
+          "id": "SYSTEM",
+          "label": "LINE 2 — SYSTEM FLOW｜Automatic／Background／UI",
+          "type": "system",
+          "order": 1
+        }
+      ],
+      "nodes": [
+        {
+          "id": "U1",
+          "label": "點擊 Explain this",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U2",
+          "label": "閱讀回答／限制",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U3",
+          "label": "重新選取或重試",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S1",
+          "label": "驗證 Context＋建立 Explain contract",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "D1",
+          "label": "Context 仍有效？",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "S2",
+          "label": "開啟 AIA＋執行 Grounded Answer",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "X1",
+          "label": "Context 失效",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "D2",
+          "label": "回答 outcome？",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "R1",
+          "label": "顯示可信說明",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "R2",
+          "label": "顯示可確認內容＋查證步驟",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X2",
+          "label": "暫時無法回答",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "U1",
+          "to": "U2",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e2",
+          "from": "U2",
+          "to": "U3",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e3",
+          "from": "S1",
+          "to": "D1",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e4",
+          "from": "D1",
+          "to": "S2",
+          "label": "Yes",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e5",
+          "from": "D1",
+          "to": "X1",
+          "label": "No",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e6",
+          "from": "S2",
+          "to": "D2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e7",
+          "from": "D2",
+          "to": "R1",
+          "label": "Validated",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e8",
+          "from": "D2",
+          "to": "R2",
+          "label": "Limited evidence",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e9",
+          "from": "D2",
+          "to": "X2",
+          "label": "Service failure",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e10",
+          "from": "U1",
+          "to": "S1",
+          "label": "① Explain",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e11",
+          "from": "R1",
+          "to": "U2",
+          "label": "② Answer",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "neutral"
+        },
+        {
+          "id": "e12",
+          "from": "R2",
+          "to": "U2",
+          "label": "② Limited answer",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "neutral"
+        },
+        {
+          "id": "e13",
+          "from": "X1",
+          "to": "U3",
+          "label": "③ Reselect",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        },
+        {
+          "id": "e14",
+          "from": "X2",
+          "to": "U3",
+          "label": "③ Retry",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "id": "flow-3-使用-ask-about-this-提出問題-4",
+      "title": "Flow 3：使用 Ask about this 提出問題",
+      "kind": "user-flow",
+      "direction": "BT",
+      "lanes": [
+        {
+          "id": "USER",
+          "label": "LINE 1 — USER ACTION｜只放使用者主動操作",
+          "type": "user",
+          "order": 0
+        },
+        {
+          "id": "SYSTEM",
+          "label": "LINE 2 — SYSTEM FLOW｜Automatic／Background／UI",
+          "type": "system",
+          "order": 1
+        }
+      ],
+      "nodes": [
+        {
+          "id": "U1",
+          "label": "點擊 Ask about this",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U2",
+          "label": "選擇 suggestion／輸入問題",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U3",
+          "label": "送出問題",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U4",
+          "label": "閱讀回答",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U5",
+          "label": "補充澄清資訊",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U6",
+          "label": "繼續比較／推薦／其他旅程",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S1",
+          "label": "開啟 AIA＋顯示 Context／suggestions／input",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S2",
+          "label": "接收＋驗證 user question",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "D1",
+          "label": "Intent Router？",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "R1",
+          "label": "執行 Grounded Answer＋顯示回答",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "R2",
+          "label": "攜帶 Context 交給既有流程",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "R3",
+          "label": "顯示一個最小澄清問題",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X1",
+          "label": "不送出或保留輸入",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "U1",
+          "to": "U2",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e2",
+          "from": "U2",
+          "to": "U3",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e3",
+          "from": "U3",
+          "to": "U4",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e4",
+          "from": "U4",
+          "to": "U5",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e5",
+          "from": "U5",
+          "to": "U6",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e6",
+          "from": "S1",
+          "to": "S2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e7",
+          "from": "S2",
+          "to": "D1",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e8",
+          "from": "D1",
+          "to": "R1",
+          "label": "Specification",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e9",
+          "from": "D1",
+          "to": "R2",
+          "label": "Other clear intent",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e10",
+          "from": "D1",
+          "to": "R3",
+          "label": "Unclear",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e11",
+          "from": "S2",
+          "to": "X1",
+          "label": "Invalid／error",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e12",
+          "from": "U1",
+          "to": "S1",
+          "label": "① Ask",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e13",
+          "from": "S1",
+          "to": "U2",
+          "label": "② Input ready",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "neutral"
+        },
+        {
+          "id": "e14",
+          "from": "U3",
+          "to": "S2",
+          "label": "③ Submit",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e15",
+          "from": "R1",
+          "to": "U4",
+          "label": "④ Answer",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "neutral"
+        },
+        {
+          "id": "e16",
+          "from": "R3",
+          "to": "U5",
+          "label": "④ Clarify",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "neutral"
+        },
+        {
+          "id": "e17",
+          "from": "U5",
+          "to": "S2",
+          "label": "⑤ Resubmit",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e18",
+          "from": "R2",
+          "to": "U6",
+          "label": "④ Handoff",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "neutral"
+        },
+        {
+          "id": "e19",
+          "from": "X1",
+          "to": "U2",
+          "label": "Retry input",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "id": "system-reference-grounded-answer-5",
+      "title": "System Reference：Grounded Answer",
+      "kind": "system-reference",
+      "direction": "LR",
+      "lanes": [
+        {
+          "id": "SYSTEM",
+          "label": "SYSTEM REFERENCE ONLY｜沒有新的 User Action",
+          "type": "user",
+          "order": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "S1",
+          "label": "Context＋question contract＋source bindings",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "D1",
+          "label": "必要 Facts 可綁定？",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "S2",
+          "label": "Facts／Claims plan＋S1–S3",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F1",
+          "label": "只保留 source-bound Facts",
+          "shape": "action",
+          "className": "fallback",
+          "kind": "fallback",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "S3",
+          "label": "Source-bound generation／hydration",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "D2",
+          "label": "Deterministic validation？",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "user",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "R1",
+          "label": "顯示可信回答",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "R2",
+          "label": "顯示可確認內容＋依變條件＋查證步驟",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X1",
+          "label": "暫時無法回答；保留 Context",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "S1",
+          "to": "D1",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e2",
+          "from": "D1",
+          "to": "S2",
+          "label": "Yes",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e3",
+          "from": "D1",
+          "to": "F1",
+          "label": "No／Partial",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e4",
+          "from": "S2",
+          "to": "S3",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e5",
+          "from": "S3",
+          "to": "D2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e6",
+          "from": "D2",
+          "to": "R1",
+          "label": "Pass",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e7",
+          "from": "D2",
+          "to": "F1",
+          "label": "Fail",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e8",
+          "from": "F1",
+          "to": "R2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e9",
+          "from": "S1",
+          "to": "X1",
+          "label": "Timeout／service error",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        }
+      ]
+    }
+  ],
+  "wireframeMapping": {
+    "version": "1.0",
+    "source": "user-flows.md",
+    "flows": [
+      {
+        "flowId": "flow-1-選取規格並取得-selection-trigger-2",
+        "title": "Flow 1：選取規格並取得 Selection Trigger",
+        "touchpoints": [
+          {
+            "id": "flow-1-選取規格並取得-selection-trigger-2-ui-1",
+            "sourceNodeId": "U1",
+            "label": "開啟產品頁",
+            "type": "interaction",
+            "suggestedComponent": "BrowserFrame + SidePanel",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-選取規格並取得-selection-trigger-2-ui-2",
+            "sourceNodeId": "U2",
+            "label": "反白 1–5 項規格",
+            "type": "interaction",
+            "suggestedComponent": "SelectionHighlight + FloatingTrigger",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-選取規格並取得-selection-trigger-2-ui-3",
+            "sourceNodeId": "U3",
+            "label": "點擊 Explain／Ask",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-選取規格並取得-selection-trigger-2-ui-4",
+            "sourceNodeId": "S4",
+            "label": "建立 Context 並顯示 Trigger",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-選取規格並取得-selection-trigger-2-ui-5",
+            "sourceNodeId": "X1",
+            "label": "不建立 Context／不顯示 Trigger",
+            "type": "error-state",
+            "suggestedComponent": "WireModal or inline error state",
+            "reviewRequired": true
+          }
+        ],
+        "backgroundNodes": [
+          {
+            "id": "S1",
+            "label": "讀取 Selection Range",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "S2",
+            "label": "解析 exact SKU 與 content units",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "S3",
+            "label": "符合 Selection 規則？",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          }
+        ],
+        "qualityGate": [
+          "Every user action has a visible affordance",
+          "Every response/error has a UI state",
+          "Background nodes remain outside the wireframe",
+          "Screen boundaries are confirmed by a designer"
+        ]
+      },
+      {
+        "flowId": "flow-2-使用-explain-this-取得說明-3",
+        "title": "Flow 2：使用 Explain this 取得說明",
+        "touchpoints": [
+          {
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-1",
+            "sourceNodeId": "U1",
+            "label": "點擊 Explain this",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-2",
+            "sourceNodeId": "U2",
+            "label": "閱讀回答／限制",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
+            "sourceNodeId": "U3",
+            "label": "重新選取或重試",
+            "type": "interaction",
+            "suggestedComponent": "SelectionHighlight + FloatingTrigger",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
+            "sourceNodeId": "X1",
+            "label": "Context 失效",
+            "type": "error-state",
+            "suggestedComponent": "WireModal or inline error state",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
+            "sourceNodeId": "R1",
+            "label": "顯示可信說明",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
+            "sourceNodeId": "R2",
+            "label": "顯示可確認內容＋查證步驟",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-7",
+            "sourceNodeId": "X2",
+            "label": "暫時無法回答",
+            "type": "error-state",
+            "suggestedComponent": "WireModal or inline error state",
+            "reviewRequired": true
+          }
+        ],
+        "backgroundNodes": [
+          {
+            "id": "S1",
+            "label": "驗證 Context＋建立 Explain contract",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "D1",
+            "label": "Context 仍有效？",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "S2",
+            "label": "開啟 AIA＋執行 Grounded Answer",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "D2",
+            "label": "回答 outcome？",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          }
+        ],
+        "qualityGate": [
+          "Every user action has a visible affordance",
+          "Every response/error has a UI state",
+          "Background nodes remain outside the wireframe",
+          "Screen boundaries are confirmed by a designer"
+        ]
+      },
+      {
+        "flowId": "flow-3-使用-ask-about-this-提出問題-4",
+        "title": "Flow 3：使用 Ask about this 提出問題",
+        "touchpoints": [
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-1",
+            "sourceNodeId": "U1",
+            "label": "點擊 Ask about this",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-2",
+            "sourceNodeId": "U2",
+            "label": "選擇 suggestion／輸入問題",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + WireInput + WireButton",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-3",
+            "sourceNodeId": "U3",
+            "label": "送出問題",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + WireInput + WireButton",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-4",
+            "sourceNodeId": "U4",
+            "label": "閱讀回答",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-5",
+            "sourceNodeId": "U5",
+            "label": "補充澄清資訊",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-6",
+            "sourceNodeId": "U6",
+            "label": "繼續比較／推薦／其他旅程",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-7",
+            "sourceNodeId": "S1",
+            "label": "開啟 AIA＋顯示 Context／suggestions／input",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
+            "sourceNodeId": "R1",
+            "label": "執行 Grounded Answer＋顯示回答",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-9",
+            "sourceNodeId": "R2",
+            "label": "攜帶 Context 交給既有流程",
+            "type": "feedback-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-10",
+            "sourceNodeId": "R3",
+            "label": "顯示一個最小澄清問題",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + WireInput + WireButton",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-11",
+            "sourceNodeId": "X1",
+            "label": "不送出或保留輸入",
+            "type": "error-state",
+            "suggestedComponent": "WireModal or inline error state",
+            "reviewRequired": true
+          }
+        ],
+        "backgroundNodes": [
+          {
+            "id": "S2",
+            "label": "接收＋驗證 user question",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "D1",
+            "label": "Intent Router？",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          }
+        ],
+        "qualityGate": [
+          "Every user action has a visible affordance",
+          "Every response/error has a UI state",
+          "Background nodes remain outside the wireframe",
+          "Screen boundaries are confirmed by a designer"
+        ]
+      }
+    ]
+  }
+}

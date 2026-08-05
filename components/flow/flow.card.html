@@ -1,0 +1,63 @@
+<!-- @dsCard group="Components" viewport="700x780" name="Flow" subtitle="Nodes, connectors, decisions, tags, comparisons, spec callouts" -->
+<html><head><link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>body{margin:0;padding:24px;background:var(--bg-canvas);font-family:var(--font-body)}.row{display:flex;align-items:center;margin-bottom:28px;gap:6px}.lbl{font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}</style>
+</head><body>
+<div id="root"></div>
+<script type="text/babel">
+
+const { FlowNode, FlowConnector, DecisionNode, AnnotationTag, CompareCard, SpecCallout, CalloutLeader } = window.FlowcraftDesignSystem_584d80;
+function App() {
+  return (
+    <div>
+      <div className="lbl">Nodes + connectors</div>
+      <div className="row" style={{ gap: 18 }}>
+        <FlowNode variant="solid" tone="neutral" label="Question in" width={150} />
+        <FlowConnector length={64} />
+        <FlowNode index={1} label="Intent routing" sublabel="service_query" active tone="primary" width={170} />
+        <FlowConnector length={72} dashed label="if unclear" />
+        <FlowNode index={2} label="Hybrid search" sublabel="text + graph" width={170} />
+        <FlowConnector length={64} />
+        <FlowNode variant="solid" tone="success" label="Answer" width={130} />
+      </div>
+      <div className="lbl">Decision branch</div>
+      <div className="row" style={{ gap: 18 }}>
+        <DecisionNode label="Different customer?" />
+        <FlowConnector length={48} />
+        <FlowNode label="Compares directly" width={170} />
+        <div style={{ width: 8 }} />
+        <FlowConnector length={48} />
+        <FlowNode label="Waits for a recommendation" width={190} />
+      </div>
+      <div className="lbl">Annotation tags</div>
+      <div className="row" style={{ gap: 10 }}>
+        <AnnotationTag label="Condition" tone="category" />
+        <AnnotationTag label="Action" tone="primary" />
+        <AnnotationTag label="Result" tone="success" />
+        <AnnotationTag label="Key touchpoint" tone="highlight" />
+      </div>
+      <div className="lbl">Compare cards</div>
+      <div className="row" style={{ gap: 20, alignItems: 'stretch' }}>
+        <CompareCard title="Similarity search" badgeLabel="Vector RAG" items={[{ text: 'Hard to trace what is evidence', positive: false }, { text: 'Same question can answer differently', positive: false }]} />
+        <CompareCard title="Structural matching" badgeLabel="Insight graph" items={[{ text: 'Every claim carries its source', positive: true }, { text: 'Same question converges on one answer', positive: true }]} />
+      </div>
+      <div className="lbl">Spec callouts — screenshot redlines</div>
+      <div className="row" style={{ gap: 24, alignItems: 'flex-start' }}>
+        <SpecCallout kind="content">請文案或是 PM 再將內容更正成更合適的文案</SpecCallout>
+        <SpecCallout kind="interaction">互動方式的說明</SpecCallout>
+        <SpecCallout kind="note">紀錄設計的原因跟改動要特別注意的部分</SpecCallout>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
+          <div style={{ width: 80, height: 60, background: 'var(--wire-block)', borderRadius: 'var(--radius-sm)' }} />
+          <CalloutLeader tone="note" length={40} />
+          <SpecCallout kind="note" collapsed />
+        </div>
+      </div>
+    </div>);
+
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body></html>
