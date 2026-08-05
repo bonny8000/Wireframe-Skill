@@ -1,8 +1,10 @@
 export interface DecisionNodeProps {
   /** The question/branch text, e.g. "Different customer type?" */
   label: string;
-  /** Tint tone for the pill */
+  /** Semantic tone; formal decisions normally remain neutral */
   tone?: 'neutral' | 'primary' | 'category';
-  /** Pill width in px */
+  /** Diamond size or legacy pill width in px */
   width?: number;
+  /** Formal flows use a diamond; pill remains available for legacy output */
+  shape?: 'diamond' | 'pill';
 }

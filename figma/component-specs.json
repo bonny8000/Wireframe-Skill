@@ -2,11 +2,12 @@
   "defaults":{"layout":"Auto Layout","textResize":"height","clipContent":false,"font":"diagram","labelWrap":true},
   "components":{
     "AutoFlowDiagram":{"source":"Flowcraft IR","maxNodesPerPage":18,"layout":"layered ranks + semantic lanes","routing":"orthogonal with offset channels"},
-    "FlowCanvas":{"direction":["horizontal","vertical"],"density":["compact","comfortable","spacious"],"locale":["zh-TW","en","bilingual"],"theme":["light","dark"],"grid":"boolean"},
-    "Swimlane":{"tone":["user","system","evidence","error"],"label":"text","description":"text","contentWidth":"fill"},
-    "FlowNode":{"tone":["neutral","primary","success","danger","category"],"variant":["card","solid"],"active":"boolean","index":"text","label":"text","sublabel":"text"},
+    "FlowCanvas":{"direction":["horizontal","vertical"],"density":["compact","comfortable","spacious"],"locale":["zh-TW","en","bilingual"],"theme":["light","dark"],"variant":["formal","legacy"],"grid":"boolean"},
+    "FlowSectionHeader":{"label":"text","minHeight":78,"radius":10,"alignment":"center"},
+    "Swimlane":{"tone":["user","system","evidence","error"],"index":"text","label":"text","description":"text","contentWidth":"fill","formalRadius":20},
+    "FlowNode":{"tone":["neutral","primary","success","danger","category"],"role":["user","system"],"variant":["card","solid"],"visualStyle":["formal","legacy"],"active":"boolean","index":"text","label":"text","sublabel":"text","formalMinHeight":66},
     "StepCard":{"tone":["neutral","primary","success","danger"],"index":"text","title":"text","subtitle":"text","steps":"slot","status":"text"},
-    "DecisionNode":{"tone":["primary","success","danger","category"],"label":"text"},
+    "DecisionNode":{"tone":["neutral","primary","success","danger","category"],"shape":["diamond","pill"],"label":"text","formalSize":112},
     "FlowConnector":{"orientation":["horizontal","vertical"],"tone":["neutral","primary","success","danger"],"dashed":"boolean","label":"text"},
     "BranchConnector":{"direction":["split","merge"],"orientation":["horizontal","vertical"],"branches":[2,3,4,5,6],"labels":"slot"},
     "BrowserFrame":{"url":"text","viewport":"slot"},
@@ -16,5 +17,5 @@
     "FloatingTrigger":{"expanded":"boolean","label":"text","icon":"instance swap"},
     "AnnotationOverlay":{"tone":["content","interaction","note"],"label":"text"}
   },
-  "constraints":["Connectors attach to named left/right/top/bottom anchors","Text wraps by default","User and system lanes remain visually distinct","Responsive frames may stack below 760px","Generated native layers require designer review before publishing as a library"]
+  "constraints":["Connectors attach to named left/right/top/bottom anchors","Text wraps by default","User and system lanes are separate rounded cards","Cross-lane handoffs align to the same visual column","Decision nodes use a real diamond in formal flows","Success and failure use semantic outlines on a neutral fill","Recovery routes outside the node field with a dashed line","Responsive frames scroll instead of shrinking labels below 760px","Generated native layers require designer review before publishing as a library"]
 }

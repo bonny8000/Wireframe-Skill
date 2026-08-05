@@ -23,8 +23,17 @@ export function FlowNode({
   active = false,
   width = 240,
   wrap = true,
+  role,
+  visualStyle = 'formal',
 }) {
   const t = TONES[tone] || TONES.neutral;
+
+  if (visualStyle === 'formal' && variant !== 'solid') {
+    return <div className="flowcraft-formal-node" data-tone={tone} data-role={role} style={{ width, flexShrink: 0 }}>
+      <span>{label}</span>
+      {sublabel && <small style={{ display: 'block', marginTop: 4, fontWeight: 400 }}>{sublabel}</small>}
+    </div>;
+  }
 
   if (variant === 'solid') {
     return (

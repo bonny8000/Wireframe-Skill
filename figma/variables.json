@@ -1,9 +1,9 @@
 {
   "collections": [
-    {"name":"Color","modes":["Light","Dark"],"source":"tokens/colors.css","groups":["Canvas","Surface","Border","Text","Wireframe","Accent","Annotation"]},
+    {"name":"Color","modes":["Light","Dark"],"source":"tokens/colors.css","groups":["Canvas","Surface","Border","Text","Wireframe","Accent","Annotation","Formal Flow"]},
     {"name":"Spacing","modes":["Default"],"source":"tokens/spacing.css","scale":[4,8,12,16,24,32,48,64,96]},
     {"name":"Typography","modes":["Default"],"source":"tokens/typography.css","families":{"diagram":"Inter / Noto Sans TC / system sans","editorial":"Queens / TeX Gyre Pagella"}},
-    {"name":"Layout","modes":["Compact","Comfortable","Spacious"],"source":"tokens/layout.css","variables":["node-padding","group-gap","lane-height","flow-gap-x","flow-gap-y"]}
+    {"name":"Layout","modes":["Compact","Comfortable","Spacious"],"source":"tokens/layout.css","variables":["node-padding","group-gap","lane-height","flow-gap-x","flow-gap-y","flow-formal-title-height","flow-formal-node-height","flow-formal-decision-size","flow-formal-lane-radius","flow-formal-lane-gap"]}
   ],
   "locales":["zh-TW","en","bilingual"],
   "note":"Keep locale as a component property, not a color variable. Use separate primary and secondary text layers for bilingual copy."

@@ -7,17 +7,18 @@ export interface FlowEdgeModel { id:string; from:string; to:string; label:string
 export interface FlowDiagramModel { version:string; id:string; title:string; kind:string; direction:string; lanes:Array<{id:string;label:string;type:string;order:number}>; nodes:FlowNodeModel[]; edges:FlowEdgeModel[]; }
 export interface FlowDocumentModel { version:string; source:string; generatedAt:string; diagrams:FlowDiagramModel[]; wireframeMapping?:unknown; }
 export interface BaseProps { children?: ReactNode; style?: CSSProperties; }
-export function FlowCanvas(props: BaseProps & { theme?: 'light'|'dark'; density?: Density; locale?: Locale; direction?: 'horizontal'|'vertical'; showGrid?: boolean; title?: ReactNode; subtitle?: ReactNode }): JSX.Element;
+export function FlowCanvas(props: BaseProps & { theme?: 'light'|'dark'; density?: Density; locale?: Locale; direction?: 'horizontal'|'vertical'; showGrid?: boolean; title?: ReactNode; subtitle?: ReactNode; variant?: 'formal'|'legacy' }): JSX.Element;
+export function FlowSectionHeader(props: BaseProps & { label?: ReactNode }): JSX.Element;
 export function AutoFlowDiagram(props:{diagram:FlowDiagramModel;maxNodesPerPage?:number;showLegend?:boolean}):JSX.Element;
 export function FlowGroup(props: BaseProps & { title?: ReactNode; subtitle?: ReactNode; tone?: Tone; direction?: 'horizontal'|'vertical' }): JSX.Element;
-export function Swimlane(props: BaseProps & { label: ReactNode; description?: ReactNode; tone?: 'user'|'system'|'evidence'|'error'; minHeight?: number|string }): JSX.Element;
+export function Swimlane(props: BaseProps & { label: ReactNode; description?: ReactNode; tone?: 'user'|'system'|'evidence'|'error'; index?: ReactNode; variant?: 'formal'|'legacy'; minHeight?: number|string }): JSX.Element;
 export function PhaseHeader(props: { index?: ReactNode; label: ReactNode; sublabel?: ReactNode; active?: boolean }): JSX.Element;
 export function StartEndNode(props: { label: ReactNode; type?: 'start'|'end'; sublabel?: ReactNode }): JSX.Element;
 export function StepCard(props: { index?: ReactNode; title: ReactNode; subtitle?: ReactNode; steps?: ReactNode[]; tone?: Tone; status?: ReactNode; width?: number|string }): JSX.Element;
 export function BranchConnector(props: { branches?: number; direction?: 'split'|'merge'; orientation?: 'horizontal'|'vertical'; length?: number; spread?: number; tone?: Tone; labels?: string[] }): JSX.Element;
-export function FlowNode(props: { index?: ReactNode; label: ReactNode; sublabel?: ReactNode; tone?: Tone; variant?: 'card'|'solid'; active?: boolean; width?: number|string; wrap?: boolean }): JSX.Element;
-export function FlowConnector(props: { orientation?: 'horizontal'|'vertical'; tone?: Tone; dashed?: boolean; label?: ReactNode; length?: number }): JSX.Element;
-export function DecisionNode(props: { label: ReactNode; tone?: Tone; width?: number|string }): JSX.Element;
+export function FlowNode(props: { index?: ReactNode; label: ReactNode; sublabel?: ReactNode; tone?: Tone; variant?: 'card'|'solid'; active?: boolean; width?: number|string; wrap?: boolean; role?: 'user'|'system'; visualStyle?: 'formal'|'legacy' }): JSX.Element;
+export function FlowConnector(props: { orientation?: 'horizontal'|'vertical'; tone?: Tone; dashed?: boolean; recovery?: boolean; label?: ReactNode; length?: number }): JSX.Element;
+export function DecisionNode(props: { label: ReactNode; tone?: Tone; width?: number|string; shape?: 'diamond'|'pill' }): JSX.Element;
 export function ChecklistGroup(props: { title?: ReactNode; items?: ReactNode[]; mode?: 'include'|'exclude' }): JSX.Element;
 export function CodePanel(props: BaseProps & { title?: ReactNode; language?: string; code?: string; tone?: Tone }): JSX.Element;
 export function CompareCard(props: { title: ReactNode; badgeLabel?: ReactNode; badgeTone?: Tone; items?: ReactNode[]; width?: number|string }): JSX.Element;

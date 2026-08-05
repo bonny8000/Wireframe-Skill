@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- Added a formal flow visual contract derived from the supplied review reference.
+- Added framed section titles and numbered, independently bordered responsibility lanes.
+- Changed formal user/system nodes, decision diamonds, semantic outcomes, handoffs, and recovery routing to a consistent visual grammar.
+- Aligned cross-lane handoffs in the same rank and added dynamic lane heights for branches.
+- Added flow-to-wireframe continuity rules for directly visible states, contextual trigger placement, and future assistant-panel expansion.
+- Updated React, static HTML, Figma specifications, templates, and pipeline tests to share the same rules.
+
 ## 0.3.0
 
 - Added Flowcraft IR and a `$user-flow` Markdown/Mermaid compiler.

@@ -6,6 +6,11 @@
 --connector-active:var(--accent-primary);
 --connector-error:var(--accent-danger);
 --connector-radius:12px;
+--flow-formal-title-height:78px;
+--flow-formal-node-height:66px;
+--flow-formal-decision-size:112px;
+--flow-formal-lane-radius:20px;
+--flow-formal-lane-gap:36px;
 }
 
 [data-density='compact']{

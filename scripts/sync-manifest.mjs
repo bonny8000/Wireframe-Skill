@@ -6,11 +6,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manifestPath = resolve(root, '_ds_manifest.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 const componentNames = [
-  'AnnotationTag','AutoFlowDiagram','BranchConnector','CalloutLeader','ChecklistGroup','CodePanel','CompareCard','DecisionNode','FlowCanvas','FlowConnector','FlowGroup','FlowNode','PhaseHeader','SourceTag','SpecCallout','StartEndNode','StepCard','Swimlane','VSBadge',
+  'AnnotationTag','AutoFlowDiagram','BranchConnector','CalloutLeader','ChecklistGroup','CodePanel','CompareCard','DecisionNode','FlowCanvas','FlowConnector','FlowGroup','FlowNode','FlowSectionHeader','PhaseHeader','SourceTag','SpecCallout','StartEndNode','StepCard','Swimlane','VSBadge',
   'DeviceFrame','AnnotationOverlay','BrowserFrame','ChatPanel','FloatingTrigger','MessageBubble','SelectionHighlight','SidePanel','SuggestionChip','WireAvatar','WireBlock','WireButton','WireInput','WireModal','WireNavBar','WireText'
 ];
 const frameNames = new Set(['DeviceFrame']);
-const flowNames = new Set(componentNames.slice(0,19));
+const flowNames = new Set(componentNames.slice(0,20));
 manifest.components = componentNames.map(name => ({ name, sourcePath: `components/${frameNames.has(name) ? 'frames' : flowNames.has(name) ? 'flow' : 'wireframe'}/${name}.jsx` }));
 manifest.templates = [
   { name:'Linear Flow', path:'templates/linear-flow.json' },
