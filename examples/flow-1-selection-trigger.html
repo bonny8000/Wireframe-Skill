@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flow 1 · Selection Trigger｜Flowcraft</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    :root{color-scheme:light;--page:#f4f5f7;--ink:#18181b;--muted:#71717a;--blue:#2563eb;--blue-soft:#eaf3ff;--purple:#7c3aed;--purple-soft:#f1edff;--green:#16a34a;--green-soft:#e8f8ee;--red:#dc2626;--red-soft:#fde8e8;--amber:#d97706;--amber-soft:#fff4d6}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font-ui);font-size:14px;line-height:1.55}
+    button{font:inherit}
+    button:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 35%,transparent);outline-offset:3px}
+    .page-header{padding:56px clamp(20px,5vw,72px) 34px;background:#111214;color:#fff}
+    .header-inner,.page-main{max-width:1440px;margin-inline:auto}
+    .eyebrow{margin:0 0 14px;color:#aeb6c4;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    h1{max-width:760px;margin:0;font-size:clamp(32px,5vw,60px);line-height:1.08;letter-spacing:-.04em;text-wrap:balance}
+    .lede{max-width:820px;margin:18px 0 0;color:#c8cdd5;font-size:16px;text-wrap:pretty}
+    .summary-list{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0;padding:0;list-style:none}
+    .summary-list li{padding:7px 11px;border:1px solid #3a3d43;border-radius:999px;color:#e7e9ed;font-size:12px}
+    .page-main{display:grid;gap:28px;padding:32px clamp(16px,4vw,56px) 72px}
+    .section-card{background:#fff;border:1px solid #e4e4e7;border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 1px 2px rgb(24 24 27/.04),0 14px 34px rgb(24 24 27/.05)}
+    .section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-block-end:22px}
+    .section-heading h2{margin:0;font-size:clamp(22px,3vw,30px);letter-spacing:-.025em;text-wrap:balance}
+    .section-heading p{max-width:620px;margin:6px 0 0;color:var(--muted);text-wrap:pretty}
+    .section-index{flex:0 0 auto;padding:6px 10px;border-radius:999px;background:#f4f4f5;color:#52525b;font-size:11px;font-weight:700;letter-spacing:.04em}
+    .legend{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 16px;padding:0;list-style:none;color:#52525b;font-size:12px}
+    .legend span{display:inline-block;width:9px;height:9px;margin-inline-end:6px;border-radius:50%}
+    .legend .user{background:var(--blue)}.legend .system{background:var(--purple)}.legend .pass{background:var(--green)}.legend .fail{background:var(--red)}.legend .handoff{background:#64748b}
+    .flow-scroll{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;border:1px solid #dfe2e7;border-radius:16px;background:#fff}
+    .flow-board{position:relative;width:1080px;height:490px;overflow:clip;background-image:radial-gradient(#e5e7eb 1px,transparent 1px);background-size:20px 20px}
+    .lane{position:absolute;inset-inline:16px;border:1px solid;border-radius:14px}
+    .lane-user{top:18px;height:176px;background:#f5f9ff;border-color:#bfdbfe}
+    .lane-system{top:208px;height:262px;background:#faf8ff;border-color:#ddd6fe}
+    .lane-title{position:absolute;inset-block:0;left:0;display:grid;width:118px;padding:14px;border-inline-end:1px solid;align-content:center}
+    .lane-user .lane-title{border-color:#bfdbfe}.lane-system .lane-title{border-color:#ddd6fe}
+    .lane-title strong{font-size:13px}.lane-title span{margin-top:4px;color:#6b7280;font-size:11px;line-height:1.4}
+    .flow-lines{position:absolute;inset:0;z-index:1;overflow:visible}
+    .flow-lines path{fill:none;stroke-width:2}.line-user{stroke:var(--blue)}.line-system{stroke:var(--purple)}.line-pass{stroke:var(--green)}.line-fail{stroke:var(--red);stroke-dasharray:6 5}.line-handoff{stroke:#64748b;stroke-dasharray:5 5}
+    .flow-lines text{font:600 11px var(--font-ui);fill:#52525b}
+    .flow-node{position:absolute;z-index:2;display:grid;place-items:center;width:150px;min-height:66px;padding:11px 12px;border:2px solid;border-radius:12px;text-align:center;font-size:12px;font-weight:700;line-height:1.35;box-shadow:0 4px 12px rgb(24 24 27/.07)}
+    .node-user{background:var(--blue-soft);border-color:var(--blue);color:#12396b}.node-system{background:var(--purple-soft);border-color:var(--purple);color:#3b1e73}.node-decision{width:150px;border-radius:999px;background:var(--amber-soft);border-color:var(--amber);color:#7c3a03}.node-pass{background:var(--green-soft);border-color:var(--green);color:#14532d}.node-fail{background:var(--red-soft);border-color:var(--red);color:#7a1f1c}
+    .u1{left:140px;top:72px}.u2{left:330px;top:72px}.u3{left:890px;top:72px}.s1{left:330px;top:282px}.s2{left:515px;top:282px}.s3{left:700px;top:282px}.s4{left:885px;top:242px}.x1{left:885px;top:374px}
+    .flow-caption{margin:12px 2px 0;color:var(--muted);font-size:12px}
+    .demo-shell{container:demo/inline-size}
+    .state-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-block-end:16px}
+    .state-button{border:1px solid #d4d4d8;border-radius:999px;background:#fff;padding:8px 12px;color:#52525b;cursor:pointer}
+    .state-button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:#12396b;font-weight:700}
+    .demo-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:stretch}
+    .browser{min-width:0;border:1px solid #cfd2d8;border-radius:18px;background:#fff;box-shadow:0 14px 34px rgb(24 24 27/.1);overflow:clip}
+    .browser-bar{display:flex;align-items:center;gap:7px;height:48px;padding-inline:14px;background:#f1f2f4;border-block-end:1px solid #dfe1e5}
+    .browser-dot{width:9px;height:9px;border-radius:50%;background:#c7c9ce}.browser-dot:first-child{background:#ef6b66}.browser-dot:nth-child(2){background:#f0bd4e}.browser-dot:nth-child(3){background:#5bc77a}
+    .address{min-width:0;flex:1;margin-inline-start:8px;padding:6px 12px;border-radius:999px;background:#fff;color:#a1a1aa;font-size:11px;white-space:nowrap;overflow:clip;text-overflow:ellipsis}
+    .product-page{position:relative;min-height:560px;padding:28px;background:#fbfbfc}
+    .product-nav{display:flex;justify-content:space-between;align-items:center;padding-block-end:18px;border-block-end:1px solid #e5e7eb}
+    .wordmark{font-weight:900;letter-spacing:.06em}.product-nav span:last-child{color:#9ca3af;font-size:12px}
+    .product-layout{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(320px,1.28fr);gap:28px;padding-block-start:30px}
+    .product-image{display:grid;min-height:360px;border-radius:14px;background:#eceef1;place-items:center}
+    .laptop{position:relative;width:70%;aspect-ratio:1.5;border:8px solid #bfc3ca;border-radius:10px 10px 5px 5px;background:linear-gradient(135deg,#d9e8ff,#d9c7ff)}
+    .laptop::after{content:"";position:absolute;left:-12%;right:-12%;bottom:-18px;height:12px;border-radius:3px 3px 9px 9px;background:#9ca3af}
+    .product-copy h3{margin:0;font-size:24px;line-height:1.2;text-wrap:balance}.sku{margin:7px 0 18px;color:#71717a;font:12px var(--font-mono)}
+    .spec-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+    .spec{position:relative;padding:9px 11px;border:1px solid transparent;border-radius:7px;color:#52525b;transition:background .16s,border-color .16s,opacity .16s}
+    .spec.is-selected{background:#dbeafe;border-color:#60a5fa;color:#1e3a5f}.spec.is-invalid{background:#fee2e2;border-color:#f87171}.spec.is-stale{background:#f4f4f5;border-color:#a1a1aa;color:#71717a;text-decoration:line-through;opacity:.72}
+    .trigger-anchor{position:relative;min-height:74px;margin-block-start:12px}
+    .selection-trigger{position:absolute;right:4px;top:4px;display:none;align-items:center;gap:8px;border:1px solid #303238;border-radius:999px;background:#1b1c1f;color:#fff;padding:10px 14px;box-shadow:0 12px 30px rgb(0 0 0/.24);cursor:pointer}
+    .selection-trigger.is-visible{display:inline-flex}.selection-trigger .spark{color:#9db8ff}
+    .action-menu{position:absolute;right:4px;top:52px;z-index:3;display:grid;min-width:210px;padding:6px;border:1px solid #d4d4d8;border-radius:12px;background:#fff;box-shadow:0 16px 34px rgb(24 24 27/.18)}
+    .action-menu[hidden]{display:none}.action-menu button{border:0;border-radius:8px;background:transparent;padding:10px 12px;text-align:left;cursor:pointer}.action-menu button:hover{background:#f4f4f5}.action-menu small{display:block;margin-top:2px;color:#8a8a92}
+    .system-panel{display:flex;flex-direction:column;border:1px solid #e4e4e7;border-radius:16px;background:#17181a;color:#f4f4f5;overflow:clip}
+    .system-panel header{padding:18px;border-block-end:1px solid #303136}.system-panel h3{margin:0;font-size:15px}.system-panel header p{margin:5px 0 0;color:#a9acb3;font-size:11px}
+    .system-status{display:grid;gap:14px;padding:18px}.status-chip{width:max-content;padding:5px 8px;border-radius:999px;background:#2b2d31;color:#d5d7db;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.status-chip.pass{background:#173825;color:#86efac}.status-chip.fail{background:#432020;color:#fecaca}.status-chip.stale{background:#3c3520;color:#fde68a}
+    .system-status dl{display:grid;gap:10px;margin:0}.system-status div{display:grid;gap:2px}.system-status dt{color:#858991;font-size:10px;text-transform:uppercase;letter-spacing:.05em}.system-status dd{margin:0;color:#f4f4f5;font-size:13px;text-wrap:pretty}.boundary-note{margin:auto 18px 18px;padding:12px;border:1px dashed #484a50;border-radius:10px;color:#aeb1b8;font-size:11px}
+    .completion{display:none;margin-block-start:14px;padding:11px 13px;border:1px solid #86efac;border-radius:10px;background:#f0fdf4;color:#166534}.completion.is-visible{display:block}
+    details.validation{border:1px solid #e4e4e7;border-radius:14px;background:#fff;overflow:clip}
+    details.validation summary{padding:15px 18px;font-weight:700;cursor:pointer}details.validation[open] summary{border-block-end:1px solid #e4e4e7}
+    .validation-table-wrap{overflow:auto;scrollbar-gutter:stable}.validation table{width:100%;border-collapse:collapse;min-width:840px}.validation th,.validation td{padding:12px 16px;border-block-end:1px solid #eeeef0;text-align:left;vertical-align:top}.validation th{background:#fafafa;color:#52525b;font-size:11px}.validation td{font-size:12px}.validation tr:last-child td{border-block-end:0}
+    .mapping{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mapping article{padding:16px;border:1px solid #e4e4e7;border-radius:14px;background:#fafafa}.mapping h3{margin:0 0 7px;font-size:14px}.mapping p{margin:0;color:var(--muted);font-size:12px;text-wrap:pretty}
+    @container demo (max-width:900px){.demo-grid{grid-template-columns:1fr}.system-panel{min-height:300px}.product-layout{grid-template-columns:1fr}.product-image{min-height:260px}}
+    @media(max-width:720px){.page-header{padding-block-start:38px}.section-heading{align-items:flex-start;flex-direction:column}.mapping{grid-template-columns:1fr}.product-page{padding:18px}.section-card{border-radius:16px}.summary-list{display:grid}.summary-list li{width:max-content;max-width:100%}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spec{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <div class="header-inner">
+      <p class="eyebrow">Flowcraft · Selection-to-AIA MVP</p>
+      <h1>Flow 1：選取規格並取得 Selection Trigger</h1>
+      <p class="lede">使用者在支援的 ASUS／ROG 產品頁反白 1–5 項規格；系統於背景解析 Selection Range、exact SKU 與 content units，只有通過規則時才顯示 Explain／Ask 入口。</p>
+      <ul class="summary-list" aria-label="Flow summary">
+        <li>Entry · 支援的 L3／L4 產品頁</li>
+        <li>User action · 反白 1–5 項規格</li>
+        <li>System result · Eligible selection 才顯示 Trigger</li>
+        <li>Recovery · 重新選取同一 SKU</li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="section-card" aria-labelledby="flow-title">
+      <div class="section-heading">
+        <div><h2 id="flow-title">Formal visualised flow</h2><p>User Action 與自動 System Flow 分成兩條線；灰色虛線只表示兩條線之間的觸發與回傳。</p></div>
+        <span class="section-index">01 · FLOW</span>
+      </div>
+      <ul class="legend" aria-label="Flow legend">
+        <li><span class="user"></span>User action</li><li><span class="system"></span>System processing</li><li><span class="pass"></span>Passed response</li><li><span class="fail"></span>Failed／recovery</li><li><span class="handoff"></span>Cross-line handoff</li>
+      </ul>
+      <figure>
+        <div class="flow-scroll" tabindex="0" aria-label="Flow 1 diagram; scroll horizontally when necessary">
+          <div class="flow-board">
+            <div class="lane lane-user"><div class="lane-title"><strong>LINE 1 · USER ACTION</strong><span>只放使用者主動操作</span></div></div>
+            <div class="lane lane-system"><div class="lane-title"><strong>LINE 2 · SYSTEM FLOW</strong><span>Automatic／Background／UI response</span></div></div>
+            <svg class="flow-lines" viewBox="0 0 1080 490" aria-hidden="true">
+              <defs><marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker><marker id="arrow-purple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7c3aed"/></marker><marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#16a34a"/></marker><marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#dc2626"/></marker><marker id="arrow-gray" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs>
+              <path class="line-user" d="M290 105H330" marker-end="url(#arrow-blue)"/>
+              <path class="line-handoff" d="M405 138V282" marker-end="url(#arrow-gray)"/><text x="415" y="213">① Selection</text>
+              <path class="line-system" d="M480 315H515" marker-end="url(#arrow-purple)"/>
+              <path class="line-system" d="M665 315H700" marker-end="url(#arrow-purple)"/>
+              <path class="line-pass" d="M850 304H868V275H885" marker-end="url(#arrow-green)"/><text x="854" y="291">Yes</text>
+              <path class="line-fail" d="M850 326H868V407H885" marker-end="url(#arrow-red)"/><text x="854" y="359">No</text>
+              <path class="line-pass" d="M960 242V138" marker-end="url(#arrow-green)"/><text x="970" y="194">② Trigger ready</text>
+              <path class="line-fail" d="M885 428H305V146H330" marker-end="url(#arrow-red)"/><text x="540" y="448">Reselect same SKU · 1–5 units</text>
+            </svg>
+            <div class="flow-node node-user u1">開啟產品頁</div><div class="flow-node node-user u2">反白 1–5 項規格</div><div class="flow-node node-user u3">點擊 Explain／Ask</div>
+            <div class="flow-node node-system s1">讀取 Selection Range</div><div class="flow-node node-system s2">解析 exact SKU 與 content units</div><div class="flow-node node-decision s3">符合 Selection 規則？</div><div class="flow-node node-pass s4">建立 Context 並顯示 Trigger</div><div class="flow-node node-fail x1">不建立 Context／不顯示 Trigger</div>
+          </div>
+        </div>
+        <figcaption class="flow-caption">Flow 1 的業務結果是「只有合法選取才取得 Trigger」；AIA 回答流程屬於後續 Explain／Ask flow，不在這張 wireframe 展開。</figcaption>
+      </figure>
+    </section>
+
+    <section class="section-card demo-shell" aria-labelledby="wireframe-title">
+      <div class="section-heading">
+        <div><h2 id="wireframe-title">Flow-to-wireframe prototype</h2><p>切換狀態查看同一產品頁在未選取、合法選取、超過 5 units 與 context 失效時的表現。畫面內只呈現使用者真正看得到的 UI。</p></div>
+        <span class="section-index">02 · WIREFRAME</span>
+      </div>
+      <nav class="state-toolbar" aria-label="Wireframe state controls">
+        <button class="state-button" type="button" data-state="initial" aria-pressed="true">初始狀態</button>
+        <button class="state-button" type="button" data-state="valid" aria-pressed="false">合法選取 · 2 specs</button>
+        <button class="state-button" type="button" data-state="too-many" aria-pressed="false">不合法 · 6 specs</button>
+        <button class="state-button" type="button" data-state="stale" aria-pressed="false">頁面更新 · Context 失效</button>
+      </nav>
+      <div class="demo-grid">
+        <section class="browser" aria-label="ROG product page wireframe">
+          <div class="browser-bar"><i class="browser-dot"></i><i class="browser-dot"></i><i class="browser-dot"></i><div class="address">rog.asus.com/tw/laptops/rog-zephyrus/rog-zephyrus-g14-2026-gu405/</div></div>
+          <div class="product-page">
+            <div class="product-nav"><strong class="wordmark">ROG</strong><span>LAPTOPS · PRODUCTS · SUPPORT</span></div>
+            <div class="product-layout">
+              <div class="product-image"><div class="laptop" aria-label="Laptop image placeholder"></div></div>
+              <div class="product-copy">
+                <h3>ROG Zephyrus G14 (2026) GU405</h3><p class="sku">GU405AR-0028H386H-NBLO</p>
+                <ul class="spec-list">
+                  <li class="spec" data-spec="os">Windows 11 Home</li><li class="spec" data-spec="gpu">NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片</li><li class="spec" data-spec="cpu">Intel® Core™ Ultra 9 Processor 386H</li><li class="spec" data-spec="display">14吋 3K (2880 × 1800) 16:10 120Hz OLED</li><li class="spec" data-spec="panel">ROG Nebula HDR Display</li><li class="spec" data-spec="storage">2TB M.2 NVMe™ PCIe® 4.0 SSD 儲存空間</li>
+                </ul>
+                <div class="trigger-anchor">
+                  <button class="selection-trigger" id="selection-trigger" type="button" aria-expanded="false" aria-controls="action-menu"><span class="spark">✦</span>選取文字以了解更多</button>
+                  <div class="action-menu" id="action-menu" hidden>
+                    <button type="button" data-action="explain">解釋這段<small>直接取得所選規格的基本說明</small></button>
+                    <button type="button" data-action="ask">快速提問<small>帶著 Selection Context 前往 AIA</small></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <aside class="system-panel" aria-labelledby="system-status-title">
+          <header><h3 id="system-status-title">System-only annotation</h3><p>這一欄用於設計／工程 review，不屬於產品頁 UI。</p></header>
+          <div class="system-status"><span class="status-chip" id="status-chip">Waiting</span><dl><div><dt>Selection Range</dt><dd id="range-status">尚未建立</dd></div><div><dt>Product／SKU</dt><dd id="sku-status">等待選取</dd></div><div><dt>Content units</dt><dd id="unit-status">0</dd></div><div><dt>System outcome</dt><dd id="outcome-status">不執行解析</dd></div></dl></div>
+          <p class="boundary-note" id="boundary-note">初始頁面不應主動顯示教學彈窗；只有使用者完成反白後才判斷 Trigger eligibility。</p>
+        </aside>
+      </div>
+      <p class="completion" id="completion" role="status">Flow 1 到此完成：使用者已選擇入口。下一步才進入 Explain this 或 Ask about this flow。</p>
+    </section>
+
+    <details class="validation section-card" open>
+      <summary>System validation details · Flow 1 驗收條件</summary>
+      <div class="validation-table-wrap">
+        <table><thead><tr><th>Validation group</th><th>條件</th><th>System outcome</th><th>Recovery</th></tr></thead><tbody>
+          <tr><td>Product resolution</td><td>exact product／SKU 無法解析</td><td>靜默不顯示 Trigger</td><td>重新選取</td></tr><tr><td>Unit resolution</td><td>unit 無法唯一對應 specKey</td><td>不建立錯誤 Context</td><td>縮小或改選其他規格</td></tr><tr><td>Unit count</td><td>0 或 6 個以上 units</td><td>靜默不顯示 Trigger</td><td>重新選取 1–5 項</td></tr><tr><td>Product boundary</td><td>selection 跨 product／SKU</td><td>靜默不顯示 Trigger</td><td>改選同一 SKU</td></tr><tr><td>Page state</td><td>DOM 重繪、換頁或 SKU 改變</td><td>舊 Context 失效</td><td>在最新頁面重新選取</td></tr><tr><td>Page integration</td><td>metadata 讀取失敗</td><td>不建立錯誤 Context</td><td>重新整理後再選取</td></tr>
+        </tbody></table>
+      </div>
+    </details>
+
+    <section class="section-card" aria-labelledby="mapping-title">
+      <div class="section-heading"><div><h2 id="mapping-title">What became UI—and what did not</h2><p>這是 flow 轉成 wireframe 時最重要的邊界。</p></div><span class="section-index">03 · MAPPING</span></div>
+      <div class="mapping"><article><h3>User-visible UI</h3><p>產品頁、反白範圍、合法時出現的 Selection Trigger，以及 Explain／Ask 選項。</p></article><article><h3>Background only</h3><p>Selection Range 讀取、SKU／unit 解析與 eligibility decision 不放進 User Action line，也不偽裝成操作步驟。</p></article><article><h3>Explicitly out of Flow 1</h3><p>AIA panel、suggestion bubbles、Intent Router 與 grounded answer 都屬於後續流程。</p></article></div>
+    </section>
+  </main>
+
+  <script>
+    const stateButtons=[...document.querySelectorAll('[data-state]')];
+    const specs=[...document.querySelectorAll('[data-spec]')];
+    const trigger=document.querySelector('#selection-trigger');
+    const menu=document.querySelector('#action-menu');
+    const completion=document.querySelector('#completion');
+    const fields={chip:document.querySelector('#status-chip'),range:document.querySelector('#range-status'),sku:document.querySelector('#sku-status'),units:document.querySelector('#unit-status'),outcome:document.querySelector('#outcome-status'),note:document.querySelector('#boundary-note')};
+    const states={
+      initial:{selected:[],className:'',trigger:false,chip:'Waiting',chipClass:'',range:'尚未建立',sku:'等待選取',units:'0',outcome:'不執行解析',note:'初始頁面不應主動顯示教學彈窗；只有使用者完成反白後才判斷 Trigger eligibility。'},
+      valid:{selected:['gpu','cpu'],className:'is-selected',trigger:true,chip:'Eligible',chipClass:'pass',range:'已讀取連續 Selection Range',sku:'GU405AR-0028H386H-NBLO · exact match',units:'2 · GPU spec／CPU spec',outcome:'建立 Selection Context 並顯示 Trigger',note:'通過條件：同一 exact SKU、可解析 specKey、1–5 units。Trigger 是產品頁唯一新增的可見 UI。'},
+      'too-many':{selected:['os','gpu','cpu','display','panel','storage'],className:'is-invalid',trigger:false,chip:'Ineligible',chipClass:'fail',range:'已讀取，但超過允許範圍',sku:'同一 SKU',units:'6 · 超過 MVP 上限',outcome:'靜默不顯示 Trigger',note:'產品頁不顯示錯誤訊息。使用者可縮小選取範圍後再次觸發解析。'},
+      stale:{selected:['gpu','cpu'],className:'is-stale',trigger:false,chip:'Expired',chipClass:'stale',range:'舊 Selection Range 已失效',sku:'SKU 或 DOM 已更新',units:'不再使用舊 units',outcome:'移除舊 Context 與 Trigger',note:'換 SKU、重新排序或 DOM 重繪後，系統不得沿用舊的 Selection Context。'}
+    };
+    function applyState(name){
+      const state=states[name];stateButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.state===name)));specs.forEach(spec=>{spec.classList.remove('is-selected','is-invalid','is-stale');if(state.selected.includes(spec.dataset.spec))spec.classList.add(state.className)});trigger.classList.toggle('is-visible',state.trigger);trigger.setAttribute('aria-expanded','false');menu.hidden=true;completion.classList.remove('is-visible');fields.chip.className=`status-chip ${state.chipClass}`.trim();fields.chip.textContent=state.chip;fields.range.textContent=state.range;fields.sku.textContent=state.sku;fields.units.textContent=state.units;fields.outcome.textContent=state.outcome;fields.note.textContent=state.note;
+    }
+    stateButtons.forEach(button=>button.addEventListener('click',()=>applyState(button.dataset.state)));
+    trigger.addEventListener('click',()=>{const open=trigger.getAttribute('aria-expanded')==='true';trigger.setAttribute('aria-expanded',String(!open));menu.hidden=open});
+    menu.addEventListener('click',event=>{const action=event.target.closest('[data-action]');if(!action)return;completion.textContent=`Flow 1 到此完成：使用者已選擇「${action.dataset.action==='explain'?'解釋這段':'快速提問'}」。下一步才進入對應的 AIA flow。`;completion.classList.add('is-visible');menu.hidden=true;trigger.setAttribute('aria-expanded','false')});
+  </script>
+</body>
+</html>
