@@ -134,6 +134,24 @@ for (const exampleDiagram of example.diagrams) {
   }
 }
 
+// Surface classification in the shipped example is fully derived. An `assumed`
+// state is the planner guessing, and each one is a question a designer has
+// already answered — so a new one appearing means a rule is missing, not that
+// the flow is unusual.
+example.wireframeMapping = createWireframeMapping(example);
+const examplePlan = createWireframePlan(example);
+const assumed = examplePlan.flows.flatMap(flow => flow.sequence.filter(state => state.surfaceConfidence === 'assumed').map(state => `${flow.flowId}:${state.label}`));
+assert.deepEqual(assumed, [], `unclassified wireframe surfaces: ${assumed.join(', ')}`);
+
+// A contextual action is clicked where it is anchored — on the host page beside
+// the selection — not in the panel the click goes on to open.
+const explainClick = examplePlan.flows.flatMap(flow => flow.sequence).find(state => state.label === '點擊 Explain this');
+assert.equal(explainClick.surface, 'host-page');
+
+// A handoff leaves the flow; it is not a state of either surface.
+const journeyExit = examplePlan.flows.flatMap(flow => flow.sequence).find(state => state.label.includes('交給既有流程'));
+assert.equal(journeyExit.surface, 'downstream-journey');
+
 // A function map is an inventory of capabilities, not a record of user actions,
 // so it must not inherit the user lane and its blue treatment.
 const functionMap = example.diagrams.find(item => item.kind === 'function-map');

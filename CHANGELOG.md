@@ -13,6 +13,8 @@
 - Fixed decision diamonds sized smaller than their own labels, and lane heights that ignored the nodes actually placed in them.
 - Fixed `laneType` reading "User Action" inside a system lane label as a user lane, and function maps inheriting the user-action treatment.
 - Fixed wireframe plans that lost flow order; plans now emit a `sequence`, distinguish `blocked-state` from `error-state`, and record whether each surface was derived or assumed.
+- Added anchored annotations: each note names the element it describes, its card is placed at that element's height, and a leader runs from a dot on the target to the card's chip. Previously the leader rules were styled but never emitted.
+- Added the `downstream-journey` surface and rules for contextual-action clicks, clarification, and journey handoffs, so every state in the shipped example now classifies as `derived` rather than `assumed`.
 - Added layout invariants to `npm test` — canvas containment, connector/node collisions, lane containment, recovery placement — checked on the fixture and on every diagram in the shipped example.
 
 ## 0.4.0

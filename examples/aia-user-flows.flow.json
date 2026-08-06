@@ -1426,7 +1426,7 @@
             "sourceNodeId": "U3",
             "label": "點擊 Explain／Ask",
             "type": "interaction",
-            "suggestedComponent": "WireButton or contextual control",
+            "suggestedComponent": "FloatingTrigger anchored to SelectionHighlight",
             "reviewRequired": true
           },
           {
@@ -1482,7 +1482,7 @@
             "sourceNodeId": "U1",
             "label": "點擊 Explain this",
             "type": "interaction",
-            "suggestedComponent": "WireButton or contextual control",
+            "suggestedComponent": "FloatingTrigger anchored to SelectionHighlight",
             "reviewRequired": true
           },
           {
@@ -1579,7 +1579,7 @@
             "sourceNodeId": "U1",
             "label": "點擊 Ask about this",
             "type": "interaction",
-            "suggestedComponent": "WireButton or contextual control",
+            "suggestedComponent": "FloatingTrigger anchored to SelectionHighlight",
             "reviewRequired": true
           },
           {
@@ -1624,7 +1624,7 @@
             "sourceNodeId": "U5",
             "label": "補充澄清資訊",
             "type": "interaction",
-            "suggestedComponent": "WireButton or contextual control",
+            "suggestedComponent": "ChatPanel + WireInput + WireButton",
             "reviewRequired": true
           },
           {
@@ -1642,7 +1642,7 @@
             "sourceNodeId": "U6",
             "label": "繼續比較／推薦／其他旅程",
             "type": "interaction",
-            "suggestedComponent": "WireButton or contextual control",
+            "suggestedComponent": "Existing downstream journey — out of scope for this wireframe",
             "reviewRequired": true
           },
           {
@@ -1660,7 +1660,7 @@
             "sourceNodeId": "R2",
             "label": "攜帶 Context 交給既有流程",
             "type": "feedback-state",
-            "suggestedComponent": "WireBlock + WireText",
+            "suggestedComponent": "Existing downstream journey — out of scope for this wireframe",
             "reviewRequired": true
           },
           {

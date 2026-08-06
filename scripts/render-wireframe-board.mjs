@@ -65,13 +65,70 @@ function frame(state) {
   </div>`;
 }
 
-const states = board.states.map(state => `<article class="flowcraft-wire-state" data-source-node-id="${escape(state.sourceNodeId)}">
+const CARD_WIDTH = 260, GUTTER = 32, CARD_GAP = 18;
+// Vertical distance from a card's top edge to the centre of its owner chip.
+const CHIP_OFFSET = 28;
+const FRAME_WIDTH = 619, RAIL_X = FRAME_WIDTH + GUTTER;
+
+/** The point on the frame that a note is about, in frame coordinates. */
+function targetPoint(state, id) {
+  if (id === 'rail') return { x: FRAME_WIDTH - 22, y: 349 };
+  if (id === 'trigger') {
+    const anchor = board.page.bars.find(bar => bar.id === state.trigger?.anchor);
+    if (!anchor) return null;
+    return { x: anchor.x + anchor.width, y: state.trigger.expanded ? anchor.y - 26 : anchor.y - 7 };
+  }
+  const bar = board.page.bars.find(item => item.id === id);
+  if (bar) return { x: bar.x + bar.width / 2, y: bar.y + bar.height / 2 };
+  const band = board.page.bands.find(item => item.id === id);
+  if (band) return { x: band.x + band.width / 2, y: band.y + band.height / 2 };
+  return null;
+}
+
+// Cards are placed against the thing they describe rather than stacked in
+// arrival order, so the leader is exact by construction instead of estimated.
+// Height is approximated from the copy; the estimate only has to be generous
+// enough that two cards never collide, because a collision is the one failure
+// a reader would actually notice.
+function cardHeight(body) {
+  const perLine = 17;
+  const weight = [...body].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 1 : 0.55), 0);
+  return 28 + 24 + 14 + Math.max(1, Math.ceil(weight / perLine)) * 20;
+}
+
+function annotations(state) {
+  const notes = (state.annotations || []).map(note => ({ ...note, point: targetPoint(state, note.target), height: cardHeight(note.body) }));
+  // Anchored notes lead; unanchored commentary falls to the bottom.
+  notes.sort((a, b) => (a.point ? a.point.y : Infinity) - (b.point ? b.point.y : Infinity));
+  // The leader enters at the chip, not at the card's midline: the card's top is
+  // set explicitly here, so a chip-relative endpoint is exact, while a
+  // midline endpoint would inherit every error in the height estimate above.
+  let cursor = 0;
+  for (const note of notes) {
+    note.y = Math.max(cursor, note.point ? note.point.y - CHIP_OFFSET : cursor);
+    cursor = note.y + note.height + CARD_GAP;
+  }
+  const cards = notes.map(note => `<article class="flowcraft-annotation-card" data-kind="${escape(note.kind)}" style="position:absolute;left:${RAIL_X}px;top:${note.y}px"><span class="flowcraft-annotation-chip">${escape({ interaction: 'Interaction', content: 'Content', note: 'UX Note' }[note.kind])}</span><div><p>${escape(note.body)}</p></div></article>`).join('');
+  const leaders = notes.filter(note => note.point).map(note => {
+    const bendX = FRAME_WIDTH + 14;
+    const cardY = note.y + CHIP_OFFSET;
+    const path = `M${note.point.x},${note.point.y} L${bendX},${note.point.y} L${bendX},${cardY} L${RAIL_X},${cardY}`;
+    return `<g data-kind="${escape(note.kind)}"><circle cx="${note.point.x}" cy="${note.point.y}" r="3"/><path d="${path}" fill="none"/></g>`;
+  }).join('');
+  const height = Math.max(board.page.height || 698, cursor);
+  return { cards, leaders, height };
+}
+
+const states = board.states.map(state => {
+  const rail = annotations(state);
+  return `<article class="flowcraft-wire-state" data-source-node-id="${escape(state.sourceNodeId)}">
   <header class="flowcraft-wire-state-label" data-outcome="${escape(state.outcome)}">${escape(state.label)}</header>
-  <div class="flowcraft-wire-state-body">${frame(state)}<div class="flowcraft-annotation-rail">${
-    (state.annotations || []).map(note => `<article class="flowcraft-annotation-card" data-kind="${escape(note.kind)}"><span class="flowcraft-annotation-chip">${escape({ interaction: 'Interaction', content: 'Content', note: 'UX Note' }[note.kind])}</span><div><p>${escape(note.body)}</p></div></article>`).join('')
-  }</div></div>
+  <div class="flowcraft-wire-state-body" style="height:${rail.height}px">${frame(state)}
+    <svg class="flowcraft-annotation-leader" width="${RAIL_X}" height="${rail.height}" aria-hidden="true">${rail.leaders}</svg>
+    ${rail.cards}</div>
   <p class="state-source">Flow node · ${escape(state.sourceNodeId)}</p>
-</article>`).join('');
+</article>`;
+}).join('');
 
 const list = items => `<ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`;
 
@@ -89,6 +146,7 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 .section-card>p.hint{margin:0 0 20px;color:var(--flow-formal-label);max-width:720px;text-wrap:pretty}
 .board-scroll{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;border:1px solid #e4e4e7;border-radius:16px}
 .flowcraft-wire-board{width:max-content}
+.flowcraft-wire-state{width:calc(619px + 32px + 260px)}
 .state-source{margin:18px 0 0;color:var(--flow-formal-label);font-size:12px;letter-spacing:.04em}
 .diagram{border:1px solid #e4e4e7;border-radius:16px;padding:18px;margin:0}
 .mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}

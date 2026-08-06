@@ -41,11 +41,14 @@
   color:var(--wire-state-fail);
 }
 
+/* Notes are placed against the element they describe, so the body is a
+   positioned canvas holding the frame, the leaders, and the cards. */
 .flowcraft-wire-state-body{
-  display:flex;
-  align-items:flex-start;
-  gap:32px;
+  position:relative;
 }
+
+.flowcraft-wire-state-body>.flowcraft-wire-frame{position:absolute;left:0;top:0}
+.flowcraft-wire-state-body>.flowcraft-annotation-card{position:absolute}
 
 /* --- Frame ------------------------------------------------------------- */
 
@@ -205,10 +208,13 @@
    annotation, not a flow connector, so it has a dot and no arrowhead. */
 .flowcraft-annotation-leader{
   position:absolute;
+  left:0;
+  top:0;
   overflow:visible;
   pointer-events:none;
 }
 
+.flowcraft-annotation-leader path{stroke-width:1;fill:none}
 .flowcraft-annotation-leader line{stroke-width:1}
 .flowcraft-annotation-leader [data-kind='interaction']{stroke:var(--annotation-interaction);fill:var(--annotation-interaction)}
 .flowcraft-annotation-leader [data-kind='content']{stroke:var(--annotation-content);fill:var(--annotation-content)}

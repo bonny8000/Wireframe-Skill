@@ -37,8 +37,8 @@
           "label": "點擊 Explain／Ask",
           "type": "interaction",
           "surface": "host-page",
-          "surfaceConfidence": "assumed",
-          "component": "WireButton or contextual control",
+          "surfaceConfidence": "derived",
+          "component": "FloatingTrigger anchored to SelectionHighlight",
           "confidence": "suggested",
           "requiresDesignReview": true
         },
@@ -104,8 +104,8 @@
               "label": "點擊 Explain／Ask",
               "type": "interaction",
               "surface": "host-page",
-              "surfaceConfidence": "assumed",
-              "component": "WireButton or contextual control",
+              "surfaceConfidence": "derived",
+              "component": "FloatingTrigger anchored to SelectionHighlight",
               "confidence": "suggested",
               "requiresDesignReview": true
             },
@@ -202,8 +202,8 @@
           "label": "點擊 Explain this",
           "type": "interaction",
           "surface": "host-page",
-          "surfaceConfidence": "assumed",
-          "component": "WireButton or contextual control",
+          "surfaceConfidence": "derived",
+          "component": "FloatingTrigger anchored to SelectionHighlight",
           "confidence": "suggested",
           "requiresDesignReview": true
         },
@@ -293,8 +293,8 @@
               "label": "點擊 Explain this",
               "type": "interaction",
               "surface": "host-page",
-              "surfaceConfidence": "assumed",
-              "component": "WireButton or contextual control",
+              "surfaceConfidence": "derived",
+              "component": "FloatingTrigger anchored to SelectionHighlight",
               "confidence": "suggested",
               "requiresDesignReview": true
             },
@@ -470,8 +470,8 @@
           "label": "點擊 Ask about this",
           "type": "interaction",
           "surface": "host-page",
-          "surfaceConfidence": "assumed",
-          "component": "WireButton or contextual control",
+          "surfaceConfidence": "derived",
+          "component": "FloatingTrigger anchored to SelectionHighlight",
           "confidence": "suggested",
           "requiresDesignReview": true
         },
@@ -530,8 +530,8 @@
           "label": "補充澄清資訊",
           "type": "interaction",
           "surface": "assistant-panel",
-          "surfaceConfidence": "assumed",
-          "component": "WireButton or contextual control",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + WireInput + WireButton",
           "confidence": "suggested",
           "requiresDesignReview": true
         },
@@ -553,9 +553,9 @@
           "sourceNodeId": "U6",
           "label": "繼續比較／推薦／其他旅程",
           "type": "interaction",
-          "surface": "assistant-panel",
-          "surfaceConfidence": "assumed",
-          "component": "WireButton or contextual control",
+          "surface": "downstream-journey",
+          "surfaceConfidence": "derived",
+          "component": "Existing downstream journey — out of scope for this wireframe",
           "confidence": "suggested",
           "requiresDesignReview": true
         },
@@ -577,9 +577,9 @@
           "sourceNodeId": "R2",
           "label": "攜帶 Context 交給既有流程",
           "type": "feedback-state",
-          "surface": "assistant-panel",
-          "surfaceConfidence": "assumed",
-          "component": "WireBlock + WireText",
+          "surface": "downstream-journey",
+          "surfaceConfidence": "derived",
+          "component": "Existing downstream journey — out of scope for this wireframe",
           "confidence": "suggested",
           "requiresDesignReview": true
         },
@@ -609,8 +609,8 @@
               "label": "點擊 Ask about this",
               "type": "interaction",
               "surface": "host-page",
-              "surfaceConfidence": "assumed",
-              "component": "WireButton or contextual control",
+              "surfaceConfidence": "derived",
+              "component": "FloatingTrigger anchored to SelectionHighlight",
               "confidence": "suggested",
               "requiresDesignReview": true
             }
@@ -676,8 +676,8 @@
               "label": "補充澄清資訊",
               "type": "interaction",
               "surface": "assistant-panel",
-              "surfaceConfidence": "assumed",
-              "component": "WireButton or contextual control",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + WireInput + WireButton",
               "confidence": "suggested",
               "requiresDesignReview": true
             },
@@ -694,18 +694,6 @@
               "requiresDesignReview": true
             },
             {
-              "step": 8,
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
-              "sourceNodeId": "U6",
-              "label": "繼續比較／推薦／其他旅程",
-              "type": "interaction",
-              "surface": "assistant-panel",
-              "surfaceConfidence": "assumed",
-              "component": "WireButton or contextual control",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
               "step": 9,
               "id": "flow-3-使用-ask-about-this-提出問題-4-ui-9",
               "sourceNodeId": "R1",
@@ -718,18 +706,6 @@
               "requiresDesignReview": true
             },
             {
-              "step": 10,
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-10",
-              "sourceNodeId": "R2",
-              "label": "攜帶 Context 交給既有流程",
-              "type": "feedback-state",
-              "surface": "assistant-panel",
-              "surfaceConfidence": "assumed",
-              "component": "WireBlock + WireText",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
               "step": 11,
               "id": "flow-3-使用-ask-about-this-提出問題-4-ui-11",
               "sourceNodeId": "R3",
@@ -738,6 +714,37 @@
               "surface": "assistant-panel",
               "surfaceConfidence": "derived",
               "component": "ChatPanel + WireInput + WireButton",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        },
+        {
+          "id": "downstream-journey",
+          "name": "Existing downstream journey",
+          "frame": "Out of scope — existing screens",
+          "states": [
+            {
+              "step": 8,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
+              "sourceNodeId": "U6",
+              "label": "繼續比較／推薦／其他旅程",
+              "type": "interaction",
+              "surface": "downstream-journey",
+              "surfaceConfidence": "derived",
+              "component": "Existing downstream journey — out of scope for this wireframe",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 10,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-10",
+              "sourceNodeId": "R2",
+              "label": "攜帶 Context 交給既有流程",
+              "type": "feedback-state",
+              "surface": "downstream-journey",
+              "surfaceConfidence": "derived",
+              "component": "Existing downstream journey — out of scope for this wireframe",
               "confidence": "suggested",
               "requiresDesignReview": true
             }
@@ -836,44 +843,8 @@
     "findings": [
       {
         "severity": "warning",
-        "flowId": "flow-1-選取規格並取得-selection-trigger-2",
-        "stateId": "flow-1-選取規格並取得-selection-trigger-2-ui-3",
-        "message": "\"點擊 Explain／Ask\" was assumed to stay on host-page; confirm which surface it belongs to."
-      },
-      {
-        "severity": "warning",
         "flowId": "flow-2-使用-explain-this-取得說明-3",
         "message": "Some background nodes may contain visible UI feedback; review lane classification."
-      },
-      {
-        "severity": "warning",
-        "flowId": "flow-2-使用-explain-this-取得說明-3",
-        "stateId": "flow-2-使用-explain-this-取得說明-3-ui-1",
-        "message": "\"點擊 Explain this\" was assumed to stay on host-page; confirm which surface it belongs to."
-      },
-      {
-        "severity": "warning",
-        "flowId": "flow-3-使用-ask-about-this-提出問題-4",
-        "stateId": "flow-3-使用-ask-about-this-提出問題-4-ui-1",
-        "message": "\"點擊 Ask about this\" was assumed to stay on host-page; confirm which surface it belongs to."
-      },
-      {
-        "severity": "warning",
-        "flowId": "flow-3-使用-ask-about-this-提出問題-4",
-        "stateId": "flow-3-使用-ask-about-this-提出問題-4-ui-6",
-        "message": "\"補充澄清資訊\" was assumed to stay on assistant-panel; confirm which surface it belongs to."
-      },
-      {
-        "severity": "warning",
-        "flowId": "flow-3-使用-ask-about-this-提出問題-4",
-        "stateId": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
-        "message": "\"繼續比較／推薦／其他旅程\" was assumed to stay on assistant-panel; confirm which surface it belongs to."
-      },
-      {
-        "severity": "warning",
-        "flowId": "flow-3-使用-ask-about-this-提出問題-4",
-        "stateId": "flow-3-使用-ask-about-this-提出問題-4-ui-10",
-        "message": "\"攜帶 Context 交給既有流程\" was assumed to stay on assistant-panel; confirm which surface it belongs to."
       }
     ]
   }

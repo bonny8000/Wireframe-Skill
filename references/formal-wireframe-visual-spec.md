@@ -62,10 +62,15 @@ handed to engineering.
   - `UX Note` `#5748E5` — why a decision was made, so the next person does not
     quietly undo it.
 - A card with no chip is a note nobody owns. Do not ship one.
-- Cards sit in the gutter rail beside the frame. A leader line — dot, no
-  arrowhead, in the chip's colour — connects the card to the exact pixel it
-  describes. It is an annotation, not a flow connector; arrowheads belong to
-  flows.
+- Every note names the element it is about. The card is then placed at that
+  element's height in the gutter, and a leader — dot on the target, no
+  arrowhead, in the chip's colour — runs from it to the card's chip. It is an
+  annotation, not a flow connector; arrowheads belong to flows.
+- The leader enters at the chip rather than the card's midline, so the endpoint
+  stays exact no matter how long the note runs.
+- Notes with no target fall to the bottom of the rail as state-level
+  commentary. Cards never overlap: a later card is pushed down rather than
+  drawn over its neighbour.
 - Notes state the rule and its reason together. `不顯示 Trigger` is a
   screenshot caption; `選超過 5 項時不顯示 Trigger，避免產出的回答過長` is a
   specification.

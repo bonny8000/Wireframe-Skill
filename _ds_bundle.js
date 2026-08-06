@@ -1128,6 +1128,9 @@
   function suggestWireframeComponent(label, kind, type) {
     if (/不顯示.*trigger|no trigger/i.test(label)) return "BrowserFrame with absent trigger state";
     if (/trigger/i.test(label)) return "FloatingTrigger anchored to SelectionHighlight";
+    if (/點擊|click|tap/i.test(label) && /explain|ask|解釋|提問|問/i.test(label)) return "FloatingTrigger anchored to SelectionHighlight";
+    if (/交給|既有流程|其他旅程|handoff|hand off|existing flow|downstream/i.test(label)) return "Existing downstream journey \u2014 out of scope for this wireframe";
+    if (/澄清|補充|追問|clarif|follow[- ]?up/i.test(label)) return "ChatPanel + WireInput + WireButton";
     if (type === "blocked-state") return "Inline unchanged state on the originating surface";
     if (kind === "error") return "WireModal or inline error state";
     if (/選取|反白|selection/i.test(label)) return "SelectionHighlight + FloatingTrigger";
@@ -1142,11 +1145,16 @@
   var SURFACES = {
     "host-page": { name: "Host website", frame: "BrowserFrame" },
     "assistant-panel": { name: "AI assistant panel", frame: "SidePanel + ChatPanel" },
-    "modal-or-inline-error": { name: "Error presentation", frame: "WireModal or inline state" }
+    "modal-or-inline-error": { name: "Error presentation", frame: "WireModal or inline state" },
+    // Not a surface this wireframe draws. A handoff hands the context to screens
+    // that already exist and are owned by another flow; naming it keeps the exit
+    // visible without inventing states for it.
+    "downstream-journey": { name: "Existing downstream journey", frame: "Out of scope \u2014 existing screens" }
   };
   function surfaceFor(touchpoint, previous = "host-page") {
     const hint = touchpoint.suggestedComponent || "";
     if (touchpoint.type === "blocked-state") return { surface: previous, surfaceConfidence: "continues-previous" };
+    if (/downstream|out of scope/i.test(hint)) return { surface: "downstream-journey", surfaceConfidence: "derived" };
     if (/BrowserFrame|SelectionHighlight|FloatingTrigger/.test(hint)) return { surface: "host-page", surfaceConfidence: "derived" };
     if (/SidePanel|ChatPanel|MessageBubble|WireInput/.test(hint)) return { surface: "assistant-panel", surfaceConfidence: "derived" };
     if (/Modal/.test(hint)) return { surface: "modal-or-inline-error", surfaceConfidence: "derived" };
