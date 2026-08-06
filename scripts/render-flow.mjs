@@ -23,13 +23,13 @@ const SYSTEM_CSS = (await Promise.all([
 
 // Page chrome only: everything that draws a flow lives in formal-flow.css.
 const PAGE_CSS = `
-:root{font-family:var(--font-diagram);color:var(--flow-formal-ink);background:#f5f6f8}
+:root{font-family:var(--font-diagram);color:var(--flow-formal-ink);background:var(--page-canvas)}
 *{box-sizing:border-box}
 body{margin:0;padding:32px}
 main{max-width:1600px;margin:auto}
 h1{margin:0;font-size:30px}
 main>p{color:var(--flow-formal-label);margin:6px 0 28px}
-.diagram{background:#fff;border:1px solid #e4e4e7;border-radius:18px;padding:22px;margin-bottom:24px;content-visibility:auto;contain-intrinsic-size:auto 1200px auto 725px}
+.diagram{background:#fff;border:1px solid var(--page-border);border-radius:18px;padding:22px;margin-bottom:24px;content-visibility:auto;contain-intrinsic-size:auto 1200px auto 725px}
 .legend{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:10px;color:var(--flow-formal-label);font-size:12px}
 .legend .success-key{color:var(--flow-formal-success)}
 .legend .danger-key{color:var(--flow-formal-danger)}

@@ -7,7 +7,7 @@
   align-items:flex-start;
   gap:var(--wire-state-gap);
   padding:32px;
-  background:#fdfdfd;
+  background:var(--wire-board-canvas);
   font-family:var(--font-ui);
 }
 

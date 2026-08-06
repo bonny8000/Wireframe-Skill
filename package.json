@@ -9,6 +9,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:examples": "node scripts/build-examples.mjs",
+    "build:tokens": "node scripts/build-tokens.mjs",
     "compile:flow": "node scripts/compile-user-flow.mjs",
     "render:flow": "node scripts/render-flow.mjs",
     "plan:wireframes": "node scripts/plan-wireframes.mjs",

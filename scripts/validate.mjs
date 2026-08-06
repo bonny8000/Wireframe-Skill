@@ -1,8 +1,9 @@
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { access, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXAMPLES, buildExample } from './build-examples.mjs';
+import { readTokens } from './build-tokens.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(await readFile(resolve(root, '_ds_manifest.json'), 'utf8'));
@@ -18,6 +19,36 @@ for (const template of manifest.templates) {
 for (const file of ['styles.css','tokens/colors.css','tokens/typography.css','tokens/spacing.css','tokens/layout.css','lib/flow-ir.js','lib/flow-layout.js','lib/wireframe-plan.js','figma/variables.json','figma/component-specs.json','figma/plugin/manifest.json','figma/plugin/code.js','figma/plugin/ui.html']) {
   try { await access(resolve(root, file)); } catch { failures.push(`Missing foundation: ${file}`); }
 }
+
+// A token layer only holds if nothing bypasses it. Every styling defect fixed
+// in 0.5.0 was a colour restated somewhere the tokens could not reach, so the
+// rule is checked here rather than in a linter: `_adherence.oxlintrc.json` has
+// sat in this repository wired to nothing, and an unenforced rule is how the
+// drift happened in the first place.
+const HEX = /#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b/g;
+const NEUTRAL = /^#(?:fff|ffffff|000|000000)$/i;
+const SCANNED = ['components', 'lib', 'styles', 'scripts', 'figma/plugin/src'];
+const GENERATED = /tokens\.generated\.json|figma[\\/]variables\.json|figma[\\/]plugin[\\/]code\.js|_ds_bundle\.js/;
+async function scanForRawColor(directory) {
+  const entries = await readdir(resolve(root, directory), { withFileTypes: true, recursive: true });
+  for (const entry of entries) {
+    if (!entry.isFile() || !/\.(js|jsx|mjs|css)$/.test(entry.name)) continue;
+    const relativePath = `${entry.parentPath ?? entry.path}/${entry.name}`.replace(`${root}\\`, '').replace(`${root}/`, '').replace(/\\/g, '/');
+    if (GENERATED.test(relativePath)) continue;
+    const contents = await readFile(resolve(root, relativePath), 'utf8');
+    const found = [...new Set([...contents.matchAll(HEX)].map(match => match[0]))].filter(value => !NEUTRAL.test(value));
+    if (found.length) failures.push(`Raw color outside tokens/: ${relativePath} uses ${found.join(', ')} — add a token in tokens/ and reference it with var().`);
+  }
+}
+for (const directory of SCANNED) await scanForRawColor(directory);
+
+// Figma cannot read CSS, so its copy of the tokens is compiled. A compiled
+// copy is only as good as the guarantee that it was recompiled.
+const { light } = await readTokens();
+const committedTokens = JSON.parse(await readFile(resolve(root, 'figma/tokens.generated.json'), 'utf8').catch(() => '{"modes":{"light":{}}}'));
+const missing = Object.keys(light).filter(name => !(name in committedTokens.modes.light));
+const stale = Object.keys(light).filter(name => name in committedTokens.modes.light && !/^var\(/.test(light[name]) && committedTokens.modes.light[name] !== light[name]);
+if (missing.length || stale.length) failures.push(`figma/tokens.generated.json is out of date (${[...missing, ...stale].slice(0, 5).join(', ')}${missing.length + stale.length > 5 ? '…' : ''}) — run \`npm run build:tokens\``);
 
 // The committed examples are the only thing most readers ever look at. If they
 // no longer match what the current pipeline produces, the repository is

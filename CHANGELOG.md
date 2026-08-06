@@ -2,6 +2,10 @@
 
 ## 0.5.0
 
+- Added `npm run build:tokens`, compiling `tokens/*.css` into `figma/tokens.generated.json` and `figma/variables.json`. `figma/variables.json` was previously a hand-written description of which collections ought to exist, carrying no values.
+- Changed the Figma plugin to bundle from `figma/plugin/src/main.js` and import `lib/flow-layout.js`. It had carried its own fork of the layout engine, which had fallen behind: no cycle handling, no connector-corridor clamping, fixed-size decision diamonds, and recovery routes inside the lane — so anything imported into Figma reproduced every bug the other renderers had fixed. It also hardcoded 15 colors that were already tokens, two of which had drifted.
+- Changed `npm run validate` to fail on raw colors outside `tokens/` and on stale generated token artifacts. The rule lives in validate rather than `_adherence.oxlintrc.json`, which has sat in the repository wired to nothing.
+
 - Added a formal wireframe visual contract in `references/formal-wireframe-visual-spec.md`, derived from the production Selection-to-AIA board, plus `styles/formal-wireframe.css` and wireframe board tokens.
 - Added `WireStateBoard`, `WireState`, `AnnotationCard`, and `AnnotationRail`. UX specification notes now carry an owner chip (`Interaction`, `Content`, `UX Note`).
 - Changed `SelectionHighlight` and `FloatingTrigger` to the real selection/trigger language: bleeding selection fill, 13 px collapsed trigger dot anchored to the selection's upper-right, and joined actions expanding from the same anchor.

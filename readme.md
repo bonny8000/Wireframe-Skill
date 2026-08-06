@@ -4,6 +4,9 @@ Flowcraft is a reusable visual system for readable user flows, system/evidence s
 
 ## What changed in v0.5
 
+- `tokens/*.css` is now the single source for every tool. `npm run build:tokens` compiles it into `figma/tokens.generated.json` and `figma/variables.json`, and the Figma plugin is bundled from `lib/`, so Figma no longer keeps a hand-maintained copy of either the palette or the layout engine.
+- `npm run validate` enforces it: raw colors outside `tokens/` fail, and so do stale generated artifacts.
+
 - Wireframes now have a formal visual contract of their own in `references/formal-wireframe-visual-spec.md`, derived from the production Selection-to-AIA board: a left-to-right state board, state labels that reuse the flow's section-title anatomy, blue for the happy path and black for fail modes, a reserved assistant rail on every state, and selection-anchored contextual triggers.
 - UX specification is a first-class part of the system. `AnnotationCard` carries an owner chip — `Interaction`, `Content`, or `UX Note` — because the three are acted on by different people. A note with no owner does not get built.
 - `SelectionHighlight` and `FloatingTrigger` now match the real design language: a selection that bleeds past the bar it covers, a 13 px collapsed trigger dot at the selection's upper-right, and joined actions that expand from that same anchor.
@@ -75,7 +78,7 @@ For generated flows, compile `user-flows.md` and pass one `document.diagrams[]` 
 
 Follow `figma/README.md`. `figma/variables.json` defines collections and modes; `figma/component-specs.json` defines Auto Layout behavior and component properties. Real Code Connect mappings must wait until the native library has actual Figma component node IDs.
 
-The local importer in `figma/plugin/` converts the same Flowcraft IR into editable Figma frames, text, lane backgrounds, nodes, and connector segments. It is not a screenshot exporter.
+The local importer in `figma/plugin/` converts the same Flowcraft IR into editable Figma frames, text, lane backgrounds, nodes, and connector segments. It is not a screenshot exporter. It is bundled from `figma/plugin/src/main.js` and imports `lib/flow-layout.js`, so a diagram imported into Figma is laid out identically to the rendered page.
 
 ## User-flow conversion pipeline
 
@@ -93,9 +96,10 @@ The default review-ready compositions are specified in `references/formal-flow-v
 
 - `npm install` installs the local build tool.
 - `npm run build:examples` regenerates everything in `examples/` from its committed sources.
+- `npm run build:tokens` compiles `tokens/*.css` into the Figma-readable token artifacts.
 - `npm run sync:manifest` updates the component and template inventory.
 - `npm run build` rebuilds `_ds_bundle.js` for the HTML UI kit.
-- `npm run validate` checks files, exports, foundations, and manifest coverage.
+- `npm run validate` checks files, exports, foundations, manifest coverage, raw colors outside `tokens/`, and that every generated artifact still matches its source.
 - `npm test` validates parsing, lane/handoff/recovery semantics, canvas containment, connector/node collisions, lane containment, pagination, flow-ordered wireframe planning, and lane typing — on the fixture and on every diagram in the shipped example.
 
 ## Source and publishing notes

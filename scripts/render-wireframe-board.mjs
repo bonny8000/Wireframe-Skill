@@ -37,7 +37,7 @@ function frame(state) {
   const scroll = Array.from({ length: page.scrollbar.count }, (_value, index) => {
     const y = page.scrollbar.from + index * page.scrollbar.step;
     return index === page.scrollbar.activeIndex
-      ? `<span class="flowcraft-wire-scrollbar" style="left:${page.scrollbar.x}px;top:${y}px;background:transparent;border:.5px solid #979797"></span>`
+      ? `<span class="flowcraft-wire-scrollbar" style="left:${page.scrollbar.x}px;top:${y}px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span>`
       : `<span class="flowcraft-wire-scrollbar" style="left:${page.scrollbar.x}px;top:${y}px"></span>`;
   }).join('');
   const bands = page.bands.map(band => `<span class="flowcraft-wire-band" style="left:${band.x}px;top:${band.y}px;width:${band.width}px;height:${band.height}px"></span>`).join('');
@@ -133,26 +133,26 @@ const states = board.states.map(state => {
 const list = items => `<ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`;
 
 const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(board.title)}｜Flowcraft</title><style>${SYSTEM_CSS}
-:root{background:#f5f6f8;color:var(--flow-formal-ink);font-family:var(--font-ui)}
+:root{background:var(--page-canvas);color:var(--flow-formal-ink);font-family:var(--font-ui)}
 *{box-sizing:border-box}
 body{margin:0;padding:32px}
 main{max-width:1600px;margin:auto;display:grid;gap:28px}
 /* Wide content scrolls inside its own container; the page body never does. */
 main>*,.section-card{min-width:0}
 h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balance}
-.lede{max-width:820px;margin:14px 0 0;color:#52525b;font-size:16px;text-wrap:pretty}
-.section-card{background:#fff;border:1px solid #e4e4e7;border-radius:22px;padding:clamp(18px,3vw,32px)}
+.lede{max-width:820px;margin:14px 0 0;color:var(--page-ink-muted);font-size:16px;text-wrap:pretty}
+.section-card{background:#fff;border:1px solid var(--page-border);border-radius:22px;padding:clamp(18px,3vw,32px)}
 .section-card>h2{margin:0 0 6px;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em}
 .section-card>p.hint{margin:0 0 20px;color:var(--flow-formal-label);max-width:720px;text-wrap:pretty}
-.board-scroll{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;border:1px solid #e4e4e7;border-radius:16px}
+.board-scroll{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;border:1px solid var(--page-border);border-radius:16px}
 .flowcraft-wire-board{width:max-content}
 .flowcraft-wire-state{width:calc(619px + 32px + 260px)}
 .state-source{margin:18px 0 0;color:var(--flow-formal-label);font-size:12px;letter-spacing:.04em}
-.diagram{border:1px solid #e4e4e7;border-radius:16px;padding:18px;margin:0}
+.diagram{border:1px solid var(--page-border);border-radius:16px;padding:18px;margin:0}
 .mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
 .mapping h3{margin:0 0 8px;font-size:15px}
-.mapping ul{margin:0;padding-inline-start:18px;color:#3f3f46;font-size:13px;line-height:1.7}
-.legend{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 18px;padding:0;list-style:none;color:#52525b;font-size:12px}
+.mapping ul{margin:0;padding-inline-start:18px;color:var(--page-ink-strong);font-size:13px;line-height:1.7}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 18px;padding:0;list-style:none;color:var(--page-ink-muted);font-size:12px}
 .legend b{display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px;vertical-align:-1px}
 </style></head><body><main>
 <header><h1>${escape(board.title)}</h1><p class="lede">${escape(board.lede)}</p></header>
