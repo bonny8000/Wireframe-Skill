@@ -40,13 +40,7 @@ function frame(state) {
       ? `<span class="flowcraft-wire-scrollbar" style="left:${page.scrollbar.x}px;top:${y}px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span>`
       : `<span class="flowcraft-wire-scrollbar" style="left:${page.scrollbar.x}px;top:${y}px"></span>`;
   }).join('');
-  // The page column runs up to wherever the assistant edge starts. Authoring
-  // coordinates stop at the page width, so a full-bleed band left as authored
-  // stops short of the panel and leaves a pale notch through the footer —
-  // visible precisely because the strip behind it is lighter than the band.
-  const columnWidth = state.panel ? P.x : FRAME_WIDTH;
-  const bleed = width => (width >= PAGE_WIDTH ? columnWidth - 0 : width);
-  const bands = page.bands.map(band => `<span class="flowcraft-wire-band" style="left:${band.x}px;top:${band.y}px;width:${band.x === 0 ? bleed(band.width) : band.width}px;height:${band.height}px"></span>`).join('');
+  const bands = page.bands.map(band => `<span class="flowcraft-wire-band" style="left:${band.x}px;top:${band.y}px;width:${band.width}px;height:${band.height}px"></span>`).join('');
   const bars = page.bars.map(bar => `<span class="flowcraft-wire-bar" data-weight="${bar.weight || 'body'}" style="left:${bar.x}px;top:${bar.y}px;width:${bar.width}px;height:${bar.height}px"></span>`).join('');
   const selections = [...selected].map(id => {
     const bar = barById.get(id);
@@ -68,7 +62,7 @@ function frame(state) {
   const width = state.panel ? FRAME_WIDTH_EXPANDED : FRAME_WIDTH;
   const edge = state.panel ? panel(state.panel) : '<span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>';
   return `<div class="flowcraft-wire-frame" style="width:${width}px">
-    <span class="flowcraft-wire-band" style="left:0;top:0;width:${columnWidth}px;height:${board.page.height || 698}px;background:var(--wire-page)"></span>
+    <span class="flowcraft-wire-band" style="left:0;top:0;width:${PAGE_WIDTH}px;height:${board.page.height || 698}px;background:var(--wire-page)"></span>
     ${bands}<div class="flowcraft-wire-chrome" style="right:${width - PAGE_WIDTH + 15}px">${escape(page.url)}</div>
     <div class="flowcraft-wire-title">${escape(page.title)}</div>
     ${bars}${selections}${scroll}${trigger}

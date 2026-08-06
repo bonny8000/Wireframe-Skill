@@ -88,10 +88,11 @@ cheap; a frame carrying two moments at once is not readable.
 
 ## Expanded assistant panel
 
-- The page column runs right up to the panel. Page content is authored against
-  the page width, so a full-bleed band left at that width stops short of the
-  panel and leaves a pale strip cutting through it — most visible where the
-  band is darker than the surface behind it, such as the footer.
+- A white strip separates the page column from the assistant edge. The page
+  ends at its own width and the assistant edge begins 9 px later; the frame's
+  surface shows through between them, and that strip is the divider. It is the
+  one place inside the frame that is white, so it must stay white — tinting it
+  to match the page erases the boundary between the site and the assistant.
 - The panel opens onto the edge the collapsed rail reserves: 43 px becomes
   275 px, and the host page keeps **exactly** the pixels it had. This is not a
   detail — it is the reason a selection trigger can stay anchored to its

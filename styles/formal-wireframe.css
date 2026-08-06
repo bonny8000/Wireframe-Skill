@@ -88,7 +88,7 @@
   height:var(--wire-state-height);
   overflow:hidden;
   border-radius:var(--wire-frame-radius);
-  background:var(--wire-page);
+  background:var(--wire-frame-surface);
 }
 
 /* The frame edge is drawn over its contents, not under them. An inset outline
