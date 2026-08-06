@@ -227,6 +227,17 @@
     });
     const byId = new Map(nodes.map((node) => [node.id, node]));
     const routeUse = /* @__PURE__ */ new Map();
+    const verticalRuns = [];
+    const horizontalRuns = [];
+    const runIsFree = (x, y0, y1) => !verticalRuns.some((run) => Math.abs(run.x - x) < 6 && Math.min(y0, y1) < run.y1 - 4 && Math.max(y0, y1) > run.y0 + 4);
+    const bandIsFree = (y, x0, x1) => !horizontalRuns.some((run) => Math.abs(run.y - y) < 6 && Math.min(x0, x1) < run.x1 - 4 && Math.max(x0, x1) > run.x0 + 4);
+    const claimRun = (points2) => {
+      for (let index = 1; index < points2.length; index += 1) {
+        const a = points2[index - 1], b = points2[index];
+        if (Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) > 4) verticalRuns.push({ x: a.x, y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y) });
+        else if (Math.abs(a.y - b.y) < 0.5 && Math.abs(a.x - b.x) > 4) horizontalRuns.push({ y: a.y, x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x) });
+      }
+    };
     const lanesBottom = Math.max(padding, ...lanes.map((lane) => lane.y + lane.height));
     const recoveryChannels = recoveryIds;
     const recoveryTop = lanesBottom - recoveryGutter;
@@ -248,36 +259,47 @@
         const enterX = to.x - gutter;
         const start2 = { x: from.x, y: from.y + from.height / 2 };
         const end2 = { x: to.x, y: to.y + to.height / 2 };
-        return { ...edge, points: [
+        const recoveryPoints = [
           start2,
           { x: exitX, y: start2.y },
           { x: exitX, y: recoveryY },
           { x: enterX, y: recoveryY },
           { x: enterX, y: end2.y },
           end2
-        ] };
+        ];
+        claimRun(recoveryPoints);
+        return { ...edge, points: recoveryPoints };
       }
       if (edge.handoff) {
         const movingDown = to.y > from.y;
-        const start2 = { x: from.x + from.width / 2, y: movingDown ? from.y + from.height : from.y };
-        const end2 = { x: to.x + to.width / 2, y: movingDown ? to.y : to.y + to.height };
+        const siblings = diagram.edges.filter((other) => other.handoff && other.to === edge.to);
+        const arrival = Math.max(0, siblings.findIndex((other) => other.id === edge.id));
+        const spread2 = Math.min(to.width, from.width) / (siblings.length + 1);
+        const offset = siblings.length > 1 ? (arrival + 1) * spread2 - Math.min(to.width, from.width) / 2 : 0;
+        const start2 = { x: from.x + from.width / 2 + offset, y: movingDown ? from.y + from.height : from.y };
+        const end2 = { x: to.x + to.width / 2 + offset, y: movingDown ? to.y : to.y + to.height };
         const midY = (start2.y + end2.y) / 2;
         const direct = [start2, { x: start2.x, y: midY }, { x: end2.x, y: midY }, end2];
         if (!crossesNode(direct, nodes, [edge.from, edge.to])) return { ...edge, points: direct };
         const fromLane = lanes[from.laneIndex], toLane = lanes[to.laneIndex];
         const upper = fromLane.y <= toLane.y ? fromLane : toLane;
         const lower = fromLane.y <= toLane.y ? toLane : fromLane;
-        const bandY = upper === lower ? midY : (upper.y + upper.height + lower.y) / 2;
-        const exitX = from.x + from.width + rankGap / 2;
-        const enterX = to.x + to.width + rankGap / 2;
-        return { ...edge, points: [
+        let bandY = upper === lower ? midY : (upper.y + upper.height + lower.y) / 2;
+        for (let nudge = 0; nudge < 6 && !bandIsFree(bandY, from.x, to.x); nudge += 1) bandY += 7;
+        let exitX = from.x + from.width + rankGap / 2;
+        let enterX = to.x + to.width + rankGap / 2;
+        for (let nudge = 0; nudge < 8 && !runIsFree(exitX, from.y, bandY); nudge += 1) exitX += 11;
+        for (let nudge = 0; nudge < 8 && !runIsFree(enterX, bandY, to.y); nudge += 1) enterX += 11;
+        const detourPoints = [
           { x: from.x + from.width, y: from.y + from.height / 2 },
           { x: exitX, y: from.y + from.height / 2 },
           { x: exitX, y: bandY },
           { x: enterX, y: bandY },
           { x: enterX, y: to.y + to.height / 2 },
           { x: to.x + to.width, y: to.y + to.height / 2 }
-        ] };
+        ];
+        claimRun(detourPoints);
+        return { ...edge, points: detourPoints };
       }
       const reverse = to.x <= from.x;
       const start = { x: reverse ? from.x : from.x + from.width, y: from.y + from.height / 2 };
@@ -292,9 +314,13 @@
       const clamp = (value) => Math.min(Math.max(value, low), high);
       const candidates = [clamp(centre + spread)];
       for (let offset = 6; offset <= high - low; offset += 6) candidates.push(clamp(centre + spread - offset), clamp(centre + spread + offset));
-      const route = candidates.find((midX2) => !crossesNode([start, { x: midX2, y: start.y }, { x: midX2, y: end.y }, end], nodes, [edge.from, edge.to]));
-      if (route !== void 0) return { ...edge, points: [start, { x: route, y: start.y }, { x: route, y: end.y }, end] };
-      const detour = detourBands.map((band) => [
+      const route = candidates.find((midX2) => !crossesNode([start, { x: midX2, y: start.y }, { x: midX2, y: end.y }, end], nodes, [edge.from, edge.to]) && runIsFree(midX2, start.y, end.y));
+      if (route !== void 0) {
+        const points2 = [start, { x: route, y: start.y }, { x: route, y: end.y }, end];
+        claimRun(points2);
+        return { ...edge, points: points2 };
+      }
+      const detour = detourBands.filter((band) => bandIsFree(band, start.x, end.x)).map((band) => [
         start,
         { x: from.x + from.width + rankGap / 2, y: start.y },
         { x: from.x + from.width + rankGap / 2, y: band },
@@ -302,9 +328,14 @@
         { x: to.x - rankGap / 2, y: end.y },
         end
       ]).find((points2) => !crossesNode(points2, nodes, [edge.from, edge.to]));
-      if (detour) return { ...edge, points: detour };
+      if (detour) {
+        claimRun(detour);
+        return { ...edge, points: detour };
+      }
       const midX = clamp(centre + spread);
-      return { ...edge, points: [start, { x: midX, y: start.y }, { x: midX, y: end.y }, end] };
+      const fallback = [start, { x: midX, y: start.y }, { x: midX, y: end.y }, end];
+      claimRun(fallback);
+      return { ...edge, points: fallback };
     });
     const maxRank = Math.max(0, ...nodes.map((node) => node.rank));
     const points = edges.flatMap((edge) => edge.points || []);

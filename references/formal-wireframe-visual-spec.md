@@ -32,6 +32,10 @@ which button produced the second.
   belongs to. When a trigger holds two buttons, the arrow starts at the edge of
   the one that was pressed; starting at the pair says a group of buttons
   produced the next state without saying which.
+- It leaves the frame by whichever edge crosses the least. Going straight out
+  to the right drags the line over everything between the control and the frame
+  edge — with the assistant open, that is the entire conversation. Compare the
+  routes and take the clear one.
 - It ends with an arrowhead on the next state's frame. It is a flow arrow, not
   an annotation, so unlike a leader it keeps its arrowhead.
 - It is labelled with the action — `點擊「解釋這段」`, `在頁面改選其他內容`.

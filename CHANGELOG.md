@@ -2,6 +2,10 @@
 
 ## 0.5.0
 
+- Fixed connectors drawn on top of one another. Handoffs arriving at one node now offset their approach within its width, and every route reserves the vertical column and horizontal row it occupies so a later connector picks a free one. A `npm test` invariant fails on any two connectors sharing a vertical line; it caught two more cases in the function map and Flow 3 as soon as it was added.
+- Changed board transitions to leave a frame by whichever edge crosses the least, instead of always going right — with the assistant open, going right dragged the line across the whole conversation.
+- Changed `閱讀回答／限制` to `閱讀 AI 給出的回答`.
+
 - Added transitions between wireframe states along the main path only: a dot on the exact control that causes the move — one button of a trigger, not the pair — an arrowhead on the frame it produces, and a label naming the action. Alternate outcomes and fail modes stay on the board as states without arrows; the flow chart above already carries the branches.
 
 - Changed the selection component to two lines — the label and the selected text at 11px in the secondary colour. The product/SKU line was removed; it resolves the selection but is not something the user chose or can act on.

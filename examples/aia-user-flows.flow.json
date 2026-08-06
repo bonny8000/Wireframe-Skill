@@ -543,7 +543,7 @@
         },
         {
           "id": "U2",
-          "label": "閱讀回答／限制",
+          "label": "閱讀 AI 給出的回答",
           "shape": "action",
           "className": "user",
           "kind": "user-action",
@@ -1457,7 +1457,7 @@
             "id": "flow-2-使用-explain-this-取得說明-3-ui-2",
             "order": 2,
             "sourceNodeId": "U2",
-            "label": "閱讀回答／限制",
+            "label": "閱讀 AI 給出的回答",
             "type": "interaction",
             "suggestedComponent": "ChatPanel + MessageBubble",
             "reviewRequired": true

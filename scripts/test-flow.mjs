@@ -102,6 +102,23 @@ function assertNodesFitLabels(flow, label) {
   }
 }
 
+// Two connectors sharing a vertical line draw as one, so a reader cannot tell
+// how many relationships are there or where either of them goes.
+function assertNoOverlappingRuns(flow, label) {
+  const runs = [];
+  for (const edge of flow.edges) {
+    for (let index = 1; index < (edge.points || []).length; index += 1) {
+      const a = edge.points[index - 1], b = edge.points[index];
+      if (Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) > 4) runs.push({ id: edge.id, x: a.x, y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y) });
+    }
+  }
+  for (let i = 0; i < runs.length; i += 1) for (let j = i + 1; j < runs.length; j += 1) {
+    const a = runs[i], b = runs[j];
+    const shared = Math.abs(a.x - b.x) < 2 && a.y0 < b.y1 - 4 && a.y1 > b.y0 + 4;
+    assert.equal(shared, false, `${label}: ${a.id} and ${b.id} run along the same vertical line`);
+  }
+}
+
 function assertLanesContainNodes(flow, label) {
   for (const node of flow.nodes) {
     const lane = flow.lanes[node.laneIndex];
@@ -116,6 +133,7 @@ function assertNoOverlaps(flow, label) {
   }
 }
 assertLanesContainNodes(layout, 'fixture');
+assertNoOverlappingRuns(layout, 'fixture');
 assertEdgesInsideLaneBand(layout, 'fixture');
 assertNodesFitLabels(layout, 'fixture');
 
@@ -158,6 +176,7 @@ for (const exampleDiagram of example.diagrams) {
     assertContained(pageLayout, page.title);
     assertNoOverlaps(pageLayout, page.title);
     assertLanesContainNodes(pageLayout, page.title);
+    assertNoOverlappingRuns(pageLayout, page.title);
     assertEdgesInsideLaneBand(pageLayout, page.title);
     assertNodesFitLabels(pageLayout, page.title);
     assertNoCrossings(pageLayout, page.title);

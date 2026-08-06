@@ -53,7 +53,7 @@ dropped by dismissing the chip — a control revealed on hover.
 flowchart BT
   subgraph USER["LINE 1 — USER ACTION｜只放使用者主動操作"]
     direction LR
-    U1["點擊 Explain this"]:::user ~~~ U2["閱讀回答／限制"]:::user
+    U1["點擊 Explain this"]:::user ~~~ U2["閱讀 AI 給出的回答"]:::user
     U2 ~~~ U3["改選其他內容或清除 Context"]:::user
   end
   subgraph SYSTEM["LINE 2 — SYSTEM FLOW｜Automatic／Background／UI"]

@@ -241,6 +241,43 @@ const stateX = stateWidths.reduce((offsets, width, index) => {
 }, []);
 const indexOfState = new Map(board.states.map((state, index) => [state.sourceNodeId, index]));
 
+/** Everything inside a frame a connector should not be dragged across. Bands
+ *  and placeholder bars are scenery; these carry meaning. */
+function obstacles(state) {
+  const boxes = [];
+  const barById = new Map(board.page.bars.map(bar => [bar.id, bar]));
+  for (const id of state.selections || []) {
+    const bar = barById.get(id);
+    if (bar) boxes.push({ x: bar.x - 3, y: bar.y - 5, width: bar.width + 6, height: bar.height + 10 });
+  }
+  if (state.trigger) {
+    const anchor = barById.get(state.trigger.anchor);
+    if (anchor) {
+      const right = anchor.x + anchor.width;
+      boxes.push(state.trigger.expanded
+        ? { x: right - (state.trigger.actions || []).length * 58, y: anchor.y - 36, width: (state.trigger.actions || []).length * 58, height: 21 }
+        : { x: right - 4, y: anchor.y - 13, width: 13, height: 13 });
+    }
+  }
+  if (state.panel) boxes.push({ x: P.x, y: 0, width: P.width, height: board.page.height || 698 });
+  boxes.push({ x: 15, y: 17, width: 320, height: 21 });   // address pill copy
+  boxes.push({ x: 30, y: 45, width: 300, height: 26 });   // page title
+  return boxes;
+}
+
+function crosses(a, b, boxes) {
+  const l = Math.min(a.x, b.x), r = Math.max(a.x, b.x), t = Math.min(a.y, b.y), bo = Math.max(a.y, b.y);
+  return boxes.filter(box => l < box.x + box.width && r > box.x && t < box.y + box.height && bo > box.y).length;
+}
+
+/** Which way out of the frame drags the line across the least. */
+function leaveFrame(state, origin) {
+  const boxes = obstacles(state);
+  const up = crosses(origin, { x: origin.x, y: 0 }, boxes);
+  const right = crosses(origin, { x: frameWidth(state), y: origin.y }, boxes);
+  return up <= right ? 'up' : 'right';
+}
+
 // A board of states says what each state looks like but not what moves the user
 // between them. A transition names the action and points at what it produces —
 // it is a flow arrow, so unlike an annotation leader it carries an arrowhead.
@@ -253,8 +290,9 @@ function transitions() {
     const sourceState = board.states[source];
     const origin = targetPoint(sourceState, state.from.via) || { x: frameWidth(sourceState), y: 349 };
     return [{
-      state, label: state.from.label,
-      sx: stateX[source] + origin.x, sy: origin.y,
+      state, source: sourceState, label: state.from.label,
+      origin, sx: stateX[source] + origin.x, sy: origin.y,
+      sourceX: stateX[source],
       riseX: stateX[source] + frameWidth(sourceState) + EXIT_GUTTER,
       approachX: stateX[index] - APPROACH,
       entryX: stateX[index],
@@ -282,7 +320,14 @@ function transitions() {
   const paths = planned.map(run => {
     const band = frameTop - CLEARANCE - run.channel * CHANNEL;
     const entryY = frameTop + ENTRY;
-    const d = `M${run.sx},${frameTop + run.sy} L${run.riseX},${frameTop + run.sy} L${run.riseX},${band} L${run.approachX},${band} L${run.approachX},${entryY} L${run.entryX},${entryY}`;
+    // Leaving straight to the right drags the line across whatever sits between
+    // the control and the frame edge — with the panel open that is the whole
+    // conversation. The exit takes the direction that crosses the least.
+    const exit = leaveFrame(run.source, run.origin);
+    const lead = exit === 'up'
+      ? `M${run.sx},${frameTop + run.sy} L${run.sx},${band} L${run.riseX},${band}`
+      : `M${run.sx},${frameTop + run.sy} L${run.riseX},${frameTop + run.sy} L${run.riseX},${band}`;
+    const d = `${lead} L${run.approachX},${band} L${run.approachX},${entryY} L${run.entryX},${entryY}`;
     const label = run.label
       ? `<text class="flowcraft-wire-transition-label" x="${(run.riseX + run.approachX) / 2}" y="${band - 6}" text-anchor="middle">${escape(run.label)}</text>`
       : '';
