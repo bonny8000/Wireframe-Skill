@@ -106,6 +106,22 @@ handed to engineering.
   screenshot caption; `選超過 5 項時不顯示 Trigger，避免產出的回答過長` is a
   specification.
 
+## The conversation
+
+- Submitting sends the **selection with the question**. The context leaves the
+  composer and becomes part of what the user said, so the thread records what
+  each answer was about rather than only the words typed. A conversation whose
+  history does not say what was selected cannot be reviewed later.
+- The answer is the longest text on screen, so it sits on the lightest surface.
+  A mid-grey bubble under grey body copy is the worst pairing available; body
+  text in a bubble clears 4.5:1 against its own fill, and secondary lines such
+  as the echoed selection clear it too. Secondary does not mean unreadable —
+  the context line names the spec the answer is about, which is the one thing a
+  reviewer has to be able to check.
+- Entry actions are short, text-only and equal width. Four characters each, no
+  icons: the pair has to read as two peers rather than a primary and an
+  afterthought.
+
 ## Answering with bounded confidence
 
 A wireframe for an assistant has to show not just what it says but how sure it
@@ -114,11 +130,20 @@ is allowed to be. Three levels, and they look different:
 - **Official fact** — hydrated from an approved source. Stated directly, with
   no hedging language. Numbers, units, SKU and part numbers, price,
   availability, links and comparison values belong here and nowhere else.
+  Facts alone are not an answer: restating a specification the user is already
+  looking at tells them nothing. The hydrated sentence is followed by an
+  explanation of what it means, which is the part they came for.
 - **Category judgment** — allowed only when it survives swapping in another
   equivalent product. Qualified impersonally, never with a first-person hedge.
 - **Individualized prediction** — never shown as settled. State what the result
-  depends on, then **exactly one** verification step. One. Three steps is not
-  more helpful; it is the assistant handing the work back.
+  depends on, then where to confirm it — in one sentence, continuous with the
+  answer. A numbered checklist turns an answer into homework, and three steps
+  is not more helpful than one; it is the assistant handing the work back.
+
+The three levels read as one continuous answer. The user is never shown the
+seam between what was hydrated and what the model wrote — which half is
+source-bound is a review question, carried by the annotations, not a label in
+the interface.
 
 Never write "the official specs don't say". Naming the gap as an absence tells
 the user nothing and advertises the gap. Write what is still unconfirmed, the

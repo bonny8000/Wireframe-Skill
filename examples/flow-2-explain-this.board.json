@@ -2,7 +2,7 @@
   "version": "1.0",
   "flowId": "flow-2-使用-explain-this-取得說明-3",
   "title": "Flow 2：使用 Explain this 取得說明",
-  "lede": "使用者對已選取的規格按下「解釋這段」，系統沿用既有 Selection Context 執行 Grounded Answer。回答依 S1–S3 claim boundary 分層：S1 官方事實直接陳述，S2 類別性判斷須通過換機測試，S3 個別化預測不得當成結論 — 只說明依變條件與「一個」查證步驟。Context 是黏著的，改選其他內容或點掉 chip 才會變，因此沒有「Context 失效」這種狀態。",
+  "lede": "使用者對已選取的規格按下「解釋這段」，選取內容連同動作一起送出，系統沿用既有 Selection Context 執行 Grounded Answer。回答先給綁定官方來源的事實（hydration），再接上 LLM 的說明，讓使用者知道這個規格代表什麼；說明必須通過換機測試，個別化預測只講依變條件，不當成結論。Context 是黏著的，改選其他內容或點掉 chip 才會變。",
   "page": {
     "url": "https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/",
     "title": "ROG Zephyrus G14 (2026) GU405",
@@ -118,7 +118,7 @@
         "expanded": true,
         "actions": [
           "解釋這段",
-          "詢問這段內容"
+          "快速提問"
         ]
       },
       "annotations": [
@@ -130,7 +130,7 @@
         {
           "kind": "content",
           "target": "trigger",
-          "body": "「解釋這段」的最終使用者標籤尚未確認（Follow-up backlog 未結項），此處為暫定文案。"
+          "body": "兩個入口都用四個字、純文字、不加 icon，維持等寬並排。底層動作是「解釋這段」與「詢問這段內容」，介面標籤取短版；最終文案待確認。"
         },
         {
           "kind": "note",
@@ -148,35 +148,37 @@
         "spec-h2"
       ],
       "panel": {
-        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7",
+        "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
         "messages": [
           {
             "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
             "text": "解釋這段"
           },
           {
             "role": "assistant",
-            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 顯示記憶體，負責遊戲與繪圖運算。",
+            "text": "這台 ROG Zephyrus G14 (2026) GU405 搭載 NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片。",
+            "claim": "RTX 5070 Ti 屬於這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。這個級距通常足以在 1440p 解析度下順暢執行目前的 3A 遊戲，也能加速影像與 3D 算圖工作。",
             "next": "看完整顯示規格"
           }
         ],
-        "contextSource": "ROG Zephyrus G14 (2026)｜GU405AM-0032I386H-NBLO"
+        "contextSource": "ROG Zephyrus G14 (2026) GU405｜GU405AR-0028H386H-NBLO"
       },
       "annotations": [
         {
           "kind": "interaction",
-          "target": "panel",
-          "body": "AIA 從收合的 43px 邊緣展開為 285px 面板。左側頁面像素完全不變，Trigger 不會位移。"
+          "target": "answer",
+          "body": "送出時選取內容跟著問句一起出現在對話裡，不是只留在輸入框。對話因此記錄了「這個答案在講哪一段」，而不只是使用者打了什麼字。"
         },
         {
           "kind": "note",
           "target": "answer",
-          "body": "S1 — 官方事實。晶片型號與記憶體容量都已 hydration 綁定官方來源，直接陳述，不加「應該／可能」等限定語。"
+          "body": "第一句是 hydration：型號與產品名綁定官方來源，直接陳述、不加限定語。第二段是 LLM 說明，告訴使用者這個規格代表什麼 — 沒有這段，使用者只拿到一串他本來就看得到的字。"
         },
         {
-          "kind": "interaction",
-          "target": "composer",
-          "body": "依 Response Structure：先給答案，最後只給一個下一步。不重複招呼、不覆誦問題、不加結語。"
+          "kind": "content",
+          "target": "answer",
+          "body": "說明必須通過換機測試：把 RTX 5070 Ti 換成同級距的其他晶片後這段話仍要成立。不可出現「最適合你」「保證流暢」這類個別化保證。"
         }
       ]
     },
@@ -189,37 +191,37 @@
         "spec-h2"
       ],
       "panel": {
-        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7",
+        "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
         "messages": [
           {
             "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
             "text": "解釋這段"
           },
           {
             "role": "assistant",
-            "text": "這台筆電的顯示晶片是 GeForce RTX 5070 Laptop GPU，顯示記憶體 8GB GDDR7。實際遊戲效能取決於本機出貨的顯示卡最大電力（TGP）設定。",
-            "verify": [
-              "在本頁規格表確認「顯示卡最大電力」欄位"
-            ]
+            "text": "這台 ROG Zephyrus G14 (2026) GU405 搭載 NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片。",
+            "claim": "RTX 5070 Ti 屬於這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤，這個級距通常足以應付目前的 3A 遊戲。",
+            "depends": "實際幀數還取決於本機出貨的顯示卡最大電力（TGP）設定，可在本頁規格表的「顯示卡最大電力」欄位確認。"
           }
         ],
-        "contextSource": "ROG Zephyrus G14 (2026)｜GU405AM-0032I386H-NBLO"
+        "contextSource": "ROG Zephyrus G14 (2026) GU405｜GU405AR-0028H386H-NBLO"
       },
       "annotations": [
         {
           "kind": "interaction",
           "target": "answer",
-          "body": "S3 個別化預測不能當成結論。依變條件與「一個」查證步驟以分隔線和答案本體區隔 — 接在後面會讓已確認與待確認看起來一樣可信。"
-        },
-        {
-          "kind": "content",
-          "target": "answer",
-          "body": "禁止「官方未提供／官方規格沒有」這類品牌自曝措辭，也不能暗示資訊不存在。要寫出「還沒確認的是什麼、取決於什麼、去哪裡查」。"
+          "body": "三段一句話接一句話，沒有分隔線也沒有編號清單。使用者讀到的是一個答案，不是一份查證作業。"
         },
         {
           "kind": "note",
           "target": "answer",
-          "body": "每個回答段落最多一個依變陳述，且只給一個查證步驟。給三個步驟等於把責任丟回使用者。"
+          "body": "最後一句是 S3：個別化預測不能當成結論，只說明結果取決於什麼、以及去哪裡確認。每個回答最多一個依變陳述。"
+        },
+        {
+          "kind": "content",
+          "target": "answer",
+          "body": "禁止「官方未提供／官方規格沒有」這類措辭，也不能暗示資訊不存在。要寫出取決於什麼、在哪裡查。"
         }
       ]
     },
@@ -232,10 +234,11 @@
         "spec-h2"
       ],
       "panel": {
-        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7",
+        "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
         "messages": [
           {
             "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
             "text": "解釋這段"
           },
           {
@@ -243,7 +246,7 @@
             "text": "目前暫時無法產生回答，請稍後再試一次。你選取的內容仍然保留。"
           }
         ],
-        "contextSource": "ROG Zephyrus G14 (2026)｜GU405AM-0032I386H-NBLO"
+        "contextSource": "ROG Zephyrus G14 (2026) GU405｜GU405AR-0028H386H-NBLO"
       },
       "annotations": [
         {
@@ -271,19 +274,21 @@
         "expanded": false
       },
       "panel": {
-        "context": "AniMe Matrix™ LED 顯示‧鍵盤背光",
+        "context": "14吋 3K (2880 × 1800) 16:10 120Hz OLED ROG Nebula HDR Display",
         "placeholder": "有什麼想問的嗎？",
         "messages": [
           {
             "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
             "text": "解釋這段"
           },
           {
             "role": "assistant",
-            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 顯示記憶體，負責遊戲與繪圖運算。"
+            "text": "這台 ROG Zephyrus G14 (2026) GU405 搭載 NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片。",
+            "claim": "RTX 5070 Ti 屬於這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。"
           }
         ],
-        "contextSource": "ROG Zephyrus G14 (2026)｜GU405AM-0032I386H-NBLO"
+        "contextSource": "ROG Zephyrus G14 (2026) GU405｜GU405AR-0028H386H-NBLO"
       },
       "annotations": [
         {
@@ -304,20 +309,22 @@
       "outcome": "happy",
       "selections": [],
       "panel": {
-        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7",
+        "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
         "contextHover": true,
         "placeholder": "有什麼想問的嗎？",
         "messages": [
           {
             "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
             "text": "解釋這段"
           },
           {
             "role": "assistant",
-            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 顯示記憶體，負責遊戲與繪圖運算。"
+            "text": "這台 ROG Zephyrus G14 (2026) GU405 搭載 NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片。",
+            "claim": "RTX 5070 Ti 屬於這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。"
           }
         ],
-        "contextSource": "ROG Zephyrus G14 (2026)｜GU405AM-0032I386H-NBLO"
+        "contextSource": "ROG Zephyrus G14 (2026) GU405｜GU405AR-0028H386H-NBLO"
       },
       "annotations": [
         {

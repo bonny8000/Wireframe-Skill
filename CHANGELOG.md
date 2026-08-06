@@ -2,6 +2,10 @@
 
 ## 0.5.0
 
+- Changed the assistant bubbles to a light surface: body text now clears 9.1:1 against its own fill instead of grey-on-grey. Secondary context lines, the placeholder and the next-step link were raised to 4.5:1 or better; `--flow-formal-blue-ink` is a darker blue for text, since the 1px outline blue lands near 2:1 as body copy.
+- Changed a submitted question to carry its selection into the thread, so the conversation records what each answer was about.
+- Changed answers to hydrated fact plus the model's explanation of what it means, read as one continuous answer. Removed the numbered verification checklist; an unconfirmed result states its condition and where to check in one sentence.
+
 - Added a bounded-confidence section to the wireframe spec: official fact / category judgment / individualized prediction, exactly one verification step, no "the official specs don't say" copy, exact product and SKU visible alongside the selected text, and one closing next step.
 - Fixed annotation leaders that shared an anchor: two notes about the same element now fan along its edge instead of drawing one line where there are two.
 

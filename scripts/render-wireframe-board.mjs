@@ -94,14 +94,19 @@ const P = {
 // whose size depends on copy are left to flow.
 function panel(model) {
   const messages = (model.messages || []).map(entry => {
-    const steps = entry.verify || [];
-    const verify = steps.length
-      ? `<span class="flowcraft-wire-verify-title">查證步驟</span><ol class="flowcraft-wire-verify">${steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`
-      : '';
-    const avatar = entry.role === 'user' ? '' : '<span class="flowcraft-wire-avatar"></span>';
-    // "Close with one next step" — one, and only at the end of the answer.
+    if (entry.role === 'user') {
+      // Submitting sends the selection with the question, so the thread records
+      // what the answer was about and not only the words typed.
+      const sentContext = entry.context ? `<span class="flowcraft-wire-sent-context">From your selection → ${escape(entry.context)}</span>` : '';
+      return `<div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-sent">${sentContext}<div class="flowcraft-wire-bubble" data-role="user">${escape(entry.text)}</div></div></div>`;
+    }
+    // An answer is hydrated fact first, then the model's explanation of what it
+    // means. The seam is invisible to the user; which half is source-bound is a
+    // review question and lives in the annotations.
+    const claim = entry.claim ? `<span class="flowcraft-wire-claim">${escape(entry.claim)}</span>` : '';
+    const depends = entry.depends ? `<span class="flowcraft-wire-depends">${escape(entry.depends)}</span>` : '';
     const next = entry.next ? `<span class="flowcraft-wire-next">${escape(entry.next)} →</span>` : '';
-    return `<div class="flowcraft-wire-message" data-role="${escape(entry.role)}">${avatar}<div class="flowcraft-wire-bubble">${escape(entry.text)}${verify}${next}</div></div>`;
+    return `<div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">${escape(entry.text)}${claim}${depends}${next}</div></div>`;
   }).join('');
 
   const suggestions = (model.suggestions || []).length

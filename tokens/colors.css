@@ -44,6 +44,9 @@
 --annotation-note-ink:#4636c9;
 --flow-formal-blue:#0ea5e9;
 --flow-formal-blue-line:#1ba7f6;
+/* #1ba7f6 is a 1px outline colour. As body text on a light fill it lands near
+   2:1, so text that happens to be blue uses the darker ink instead. */
+--flow-formal-blue-ink:#0b6ba8;
 --flow-formal-user-fill:#f0f8fb;
 --flow-formal-user-lane:#f7f8fa;
 --flow-formal-system-fill:#f5f5f5;
@@ -82,18 +85,19 @@
    wireframe, and the only saturated thing on screen must remain the selection. */
 --wire-panel-header:#edeef0;
 --wire-panel-surface:#f7f8fa;
---wire-panel-header-ink:#7d7e81;
-/* The assistant bubble is the darker of the two. The user's own words need no
-   emphasis; the answer is the thing being reviewed. */
---wire-bubble-assistant:#bbbcbe;
---wire-bubble-user:#edeef0;
---wire-bubble-ink:#626262;
+--wire-panel-header-ink:#5f6063;
+/* The answer is the longest text on screen, so it gets the lightest surface.
+   A mid-grey bubble under grey body copy is the worst pairing available. */
+--wire-bubble-assistant:#eef0f2;
+--wire-bubble-user:#e2e4e7;
+--wire-bubble-ink:#3f3f46;
+--wire-sent-context:#e9ebee;
 --wire-avatar:#edeef0;
 --wire-chip:#edeef0;
 --wire-composer-border:#979797;
 --wire-context-chip:#edeef0;
---wire-context-ink:#a1a1a1;
---wire-placeholder:#f5f5f5;
+--wire-context-ink:#6a6a70;
+--wire-placeholder:#6f6f76;
 --wire-send:#dddddd;
 --wire-send-glyph:#9b9b9b;
 --wire-board-canvas:#fdfdfd;

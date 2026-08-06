@@ -44,6 +44,9 @@
 --annotation-note-ink:#4636c9;
 --flow-formal-blue:#0ea5e9;
 --flow-formal-blue-line:#1ba7f6;
+/* #1ba7f6 is a 1px outline colour. As body text on a light fill it lands near
+   2:1, so text that happens to be blue uses the darker ink instead. */
+--flow-formal-blue-ink:#0b6ba8;
 --flow-formal-user-fill:#f0f8fb;
 --flow-formal-user-lane:#f7f8fa;
 --flow-formal-system-fill:#f5f5f5;
@@ -82,18 +85,19 @@
    wireframe, and the only saturated thing on screen must remain the selection. */
 --wire-panel-header:#edeef0;
 --wire-panel-surface:#f7f8fa;
---wire-panel-header-ink:#7d7e81;
-/* The assistant bubble is the darker of the two. The user's own words need no
-   emphasis; the answer is the thing being reviewed. */
---wire-bubble-assistant:#bbbcbe;
---wire-bubble-user:#edeef0;
---wire-bubble-ink:#626262;
+--wire-panel-header-ink:#5f6063;
+/* The answer is the longest text on screen, so it gets the lightest surface.
+   A mid-grey bubble under grey body copy is the worst pairing available. */
+--wire-bubble-assistant:#eef0f2;
+--wire-bubble-user:#e2e4e7;
+--wire-bubble-ink:#3f3f46;
+--wire-sent-context:#e9ebee;
 --wire-avatar:#edeef0;
 --wire-chip:#edeef0;
 --wire-composer-border:#979797;
 --wire-context-chip:#edeef0;
---wire-context-ink:#a1a1a1;
---wire-placeholder:#f5f5f5;
+--wire-context-ink:#6a6a70;
+--wire-placeholder:#6f6f76;
 --wire-send:#dddddd;
 --wire-send-glyph:#9b9b9b;
 --wire-board-canvas:#fdfdfd;
@@ -632,6 +636,30 @@
 .flowcraft-wire-message{display:flex;align-items:flex-start;gap:6px}
 .flowcraft-wire-message[data-role='user']{justify-content:flex-end}
 
+/* Submitting sends the selection with the question. The context leaves the
+   composer and becomes part of what the user said, so the thread records what
+   each answer was actually about rather than only the words typed. */
+.flowcraft-wire-sent{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:5px;
+  max-width:100%;
+}
+
+.flowcraft-wire-sent-context{
+  max-width:100%;
+  padding:6px 11px;
+  border-radius:7.59px;
+  background:var(--wire-sent-context);
+  color:var(--wire-context-ink);
+  font:400 11px/1.5 var(--font-ui);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-sizing:border-box;
+}
+
 .flowcraft-wire-avatar{
   flex:none;
   width:31px;
@@ -658,23 +686,17 @@
 .flowcraft-wire-bubble[data-role='user']{background:var(--wire-bubble-user)}
 .flowcraft-wire-message[data-role='user'] .flowcraft-wire-bubble{max-width:100%}
 
-/* Verification steps are separated from the answer by a rule. Run together,
-   what was confirmed and what still needs checking read as equally certain. */
-.flowcraft-wire-verify-title{
-  display:block;
-  margin-block-start:8px;
-  padding-block-start:6px;
-  border-block-start:1px solid var(--wire-composer-border);
-  font-weight:600;
-}
-
-.flowcraft-wire-verify{margin:2px 0 0;padding-inline-start:16px}
+/* The hydrated facts and the model's explanation read as one answer. The user
+   is not shown the seam — which half was source-bound is a review question,
+   carried by the annotations, not a label in the interface. */
+.flowcraft-wire-claim{display:block;margin-block-start:7px}
+.flowcraft-wire-depends{display:block;margin-block-start:7px}
 
 /* Exactly one next step, set apart from the answer it follows. */
 .flowcraft-wire-next{
   display:block;
   margin-block-start:8px;
-  color:var(--flow-formal-blue-line);
+  color:var(--flow-formal-blue-ink);
   font-weight:600;
 }
 

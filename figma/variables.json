@@ -255,6 +255,11 @@
         "dark": "#0ea5e9"
       },
       {
+        "name": "flow-formal-blue-ink",
+        "light": "#0b6ba8",
+        "dark": "#0b6ba8"
+      },
+      {
         "name": "flow-formal-blue-line",
         "light": "#1ba7f6",
         "dark": "#1ba7f6"
@@ -730,18 +735,18 @@
       },
       {
         "name": "wire-bubble-assistant",
-        "light": "#bbbcbe",
-        "dark": "#bbbcbe"
+        "light": "#eef0f2",
+        "dark": "#eef0f2"
       },
       {
         "name": "wire-bubble-ink",
-        "light": "#626262",
-        "dark": "#626262"
+        "light": "#3f3f46",
+        "dark": "#3f3f46"
       },
       {
         "name": "wire-bubble-user",
-        "light": "#edeef0",
-        "dark": "#edeef0"
+        "light": "#e2e4e7",
+        "dark": "#e2e4e7"
       },
       {
         "name": "wire-chip",
@@ -765,8 +770,8 @@
       },
       {
         "name": "wire-context-ink",
-        "light": "#a1a1a1",
-        "dark": "#a1a1a1"
+        "light": "#6a6a70",
+        "dark": "#6a6a70"
       },
       {
         "name": "wire-frame-bezel",
@@ -815,8 +820,8 @@
       },
       {
         "name": "wire-panel-header-ink",
-        "light": "#7d7e81",
-        "dark": "#7d7e81"
+        "light": "#5f6063",
+        "dark": "#5f6063"
       },
       {
         "name": "wire-panel-surface",
@@ -830,8 +835,8 @@
       },
       {
         "name": "wire-placeholder",
-        "light": "#f5f5f5",
-        "dark": "#f5f5f5"
+        "light": "#6f6f76",
+        "dark": "#6f6f76"
       },
       {
         "name": "wire-rail-width",
@@ -867,6 +872,11 @@
         "name": "wire-send-glyph",
         "light": "#9b9b9b",
         "dark": "#9b9b9b"
+      },
+      {
+        "name": "wire-sent-context",
+        "light": "#e9ebee",
+        "dark": "#e9ebee"
       },
       {
         "name": "wire-state-fail",
