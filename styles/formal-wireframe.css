@@ -199,6 +199,14 @@
 
 .flowcraft-wire-verify{margin:2px 0 0;padding-inline-start:16px}
 
+/* Exactly one next step, set apart from the answer it follows. */
+.flowcraft-wire-next{
+  display:block;
+  margin-block-start:8px;
+  color:var(--flow-formal-blue-line);
+  font-weight:600;
+}
+
 .flowcraft-wire-suggestions{
   flex:none;
   display:flex;
@@ -241,8 +249,8 @@
   flex-direction:column;
   justify-content:center;
   gap:3px;
-  height:59.21px;
-  padding:0 11.4px;
+  min-height:59.21px;
+  padding:6px 11.4px;
   border-radius:12.14px;
   background:var(--wire-context-chip);
   box-sizing:border-box;
@@ -250,6 +258,11 @@
 
 .flowcraft-wire-context-label{color:var(--wire-bubble-ink);font:400 12px/1.4 var(--font-ui)}
 .flowcraft-wire-context-value{color:var(--wire-context-ink);font:400 12px/1.4 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* The same GPU wording appears on several product cards, so the selected text
+   alone does not say which machine the answer is about. The exact product and
+   SKU travel with the context and stay visible. */
+.flowcraft-wire-context-source{color:var(--wire-context-ink);font:400 10px/1.4 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
 
 /* Revealed on hover only. A control that is always visible invites a dismissal
    the user did not intend; one that never appears strands the context. */

@@ -2,6 +2,9 @@
 
 ## 0.5.0
 
+- Added a bounded-confidence section to the wireframe spec: official fact / category judgment / individualized prediction, exactly one verification step, no "the official specs don't say" copy, exact product and SKU visible alongside the selected text, and one closing next step.
+- Fixed annotation leaders that shared an anchor: two notes about the same element now fan along its edge instead of drawing one line where there are two.
+
 - Changed the assistant panel so message bubbles, chips and the composer are laid out by the browser instead of pre-measured. Sizing a box from an estimated glyph width and then verifying it against that same estimate always looks correct while the browser draws the copy outside the box.
 - Changed action cards to grow to the number of lines their label needs, so a long step name no longer spills over the diagram.
 - Changed recovery routes to run inside the last lane card rather than in the white space beneath it, and grew that lane to hold the channel.

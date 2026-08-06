@@ -106,6 +106,30 @@ handed to engineering.
   screenshot caption; `選超過 5 項時不顯示 Trigger，避免產出的回答過長` is a
   specification.
 
+## Answering with bounded confidence
+
+A wireframe for an assistant has to show not just what it says but how sure it
+is allowed to be. Three levels, and they look different:
+
+- **Official fact** — hydrated from an approved source. Stated directly, with
+  no hedging language. Numbers, units, SKU and part numbers, price,
+  availability, links and comparison values belong here and nowhere else.
+- **Category judgment** — allowed only when it survives swapping in another
+  equivalent product. Qualified impersonally, never with a first-person hedge.
+- **Individualized prediction** — never shown as settled. State what the result
+  depends on, then **exactly one** verification step. One. Three steps is not
+  more helpful; it is the assistant handing the work back.
+
+Never write "the official specs don't say". Naming the gap as an absence tells
+the user nothing and advertises the gap. Write what is still unconfirmed, the
+condition it turns on, and where to check it.
+
+The selection context carries the exact product and SKU alongside the selected
+text, and both stay visible. The same wording appears on several product cards,
+so the text alone does not identify what the answer is about.
+
+An answer closes with one next step, and only one.
+
 ## Review gates
 
 - Every state on the board traces to a flow node, and carries that node's id.

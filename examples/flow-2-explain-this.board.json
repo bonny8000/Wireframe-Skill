@@ -2,7 +2,7 @@
   "version": "1.0",
   "flowId": "flow-2-使用-explain-this-取得說明-3",
   "title": "Flow 2：使用 Explain this 取得說明",
-  "lede": "使用者對已選取的規格按下「解釋這段」，系統沿用既有 Selection Context 執行 Grounded Answer。回答有三種結果：可信說明、可確認內容＋查證步驟、暫時無法回答。Context 是黏著的 — 使用者在頁面上取消反白後仍然保留，只有改選其他內容或點掉 chip 才會變，因此沒有「Context 失效」這種狀態。",
+  "lede": "使用者對已選取的規格按下「解釋這段」，系統沿用既有 Selection Context 執行 Grounded Answer。回答依 S1–S3 claim boundary 分層：S1 官方事實直接陳述，S2 類別性判斷須通過換機測試，S3 個別化預測不得當成結論 — 只說明依變條件與「一個」查證步驟。Context 是黏著的，改選其他內容或點掉 chip 才會變，因此沒有「Context 失效」這種狀態。",
   "page": {
     "url": "https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/",
     "title": "ROG Zephyrus G14 (2026) GU405",
@@ -118,19 +118,24 @@
         "expanded": true,
         "actions": [
           "解釋這段",
-          "快速提問"
+          "詢問這段內容"
         ]
       },
       "annotations": [
         {
           "kind": "interaction",
           "target": "trigger",
-          "body": "此狀態與 Flow 1 的最後一個狀態完全相同。Flow 2 從這裡接手，Trigger 位置不變。"
+          "body": "兩個 entry action：「解釋這段」給即時說明，「詢問這段內容」開啟 AIA 並保留選取。兩者是 selection actions，不是 intents — 使用者送出問句後才進 Intent Router。"
+        },
+        {
+          "kind": "content",
+          "target": "trigger",
+          "body": "「解釋這段」的最終使用者標籤尚未確認（Follow-up backlog 未結項），此處為暫定文案。"
         },
         {
           "kind": "note",
           "target": "rail",
-          "body": "AIA 仍是收合狀態。面板尚未展開，頁面內容維持原樣。"
+          "body": "AIA 仍是收合狀態。Selection eligibility 已在前端判定完成：同一 exact product／SKU 內 1–5 個可解析的規格單位才會顯示 Trigger。"
         }
       ]
     },
@@ -143,7 +148,7 @@
         "spec-h2"
       ],
       "panel": {
-        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片",
+        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7",
         "messages": [
           {
             "role": "user",
@@ -151,25 +156,27 @@
           },
           {
             "role": "assistant",
-            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 記憶體，負責處理遊戲與繪圖運算，效能高於內建顯示晶片。"
+            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 顯示記憶體，負責遊戲與繪圖運算。",
+            "next": "看完整顯示規格"
           }
-        ]
+        ],
+        "contextSource": "ROG Zephyrus G14 (2026)｜GU405AM-0032I386H-NBLO"
       },
       "annotations": [
         {
           "kind": "interaction",
           "target": "panel",
-          "body": "AIA 從收合的 43px 邊緣展開為 275px 面板。左側頁面像素完全不變，Trigger 不會位移。"
+          "body": "AIA 從收合的 43px 邊緣展開為 285px 面板。左側頁面像素完全不變，Trigger 不會位移。"
         },
         {
           "kind": "note",
           "target": "answer",
-          "body": "可信說明＝所有內容都能綁定到官方規格來源，因此不需要附加查證步驟。"
+          "body": "S1 — 官方事實。晶片型號與記憶體容量都已 hydration 綁定官方來源，直接陳述，不加「應該／可能」等限定語。"
         },
         {
-          "kind": "content",
+          "kind": "interaction",
           "target": "composer",
-          "body": "Context 以「From your selection →」持續顯示在輸入框內。使用者隨時看得到 AI 正在依據哪一段內容回答。"
+          "body": "依 Response Structure：先給答案，最後只給一個下一步。不重複招呼、不覆誦問題、不加結語。"
         }
       ]
     },
@@ -182,7 +189,7 @@
         "spec-h2"
       ],
       "panel": {
-        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片",
+        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7",
         "messages": [
           {
             "role": "user",
@@ -190,30 +197,29 @@
           },
           {
             "role": "assistant",
-            "text": "可以確認的是：這台筆電使用 GeForce RTX 5070 Laptop GPU，顯示記憶體為 8GB GDDR7。實際效能還取決於本機的 TGP 設定，這一項頁面上沒有標示。",
+            "text": "這台筆電的顯示晶片是 GeForce RTX 5070 Laptop GPU，顯示記憶體 8GB GDDR7。實際遊戲效能取決於本機出貨的顯示卡最大電力（TGP）設定。",
             "verify": [
-              "在規格表確認「顯示卡最大電力 (TGP)」欄位",
-              "比對同型號不同 SKU 的 TGP 差異",
-              "若頁面未標示，向客服確認出貨設定"
+              "在本頁規格表確認「顯示卡最大電力」欄位"
             ]
           }
-        ]
+        ],
+        "contextSource": "ROG Zephyrus G14 (2026)｜GU405AM-0032I386H-NBLO"
       },
       "annotations": [
         {
           "kind": "interaction",
           "target": "answer",
-          "body": "查證步驟以分隔線與編號清單和答案本體區隔。不能直接接在答案後面 — 那會讓「已確認」與「待確認」看起來一樣可信。"
+          "body": "S3 個別化預測不能當成結論。依變條件與「一個」查證步驟以分隔線和答案本體區隔 — 接在後面會讓已確認與待確認看起來一樣可信。"
+        },
+        {
+          "kind": "content",
+          "target": "answer",
+          "body": "禁止「官方未提供／官方規格沒有」這類品牌自曝措辭，也不能暗示資訊不存在。要寫出「還沒確認的是什麼、取決於什麼、去哪裡查」。"
         },
         {
           "kind": "note",
           "target": "answer",
-          "body": "這是 Flow 2 最重要的狀態：系統承認證據不足，但仍然給出可用的下一步，而不是拒答。這不是錯誤狀態，屬於 happy path。"
-        },
-        {
-          "kind": "content",
-          "target": "composer",
-          "body": "查證步驟的文案需要 PM 與客服確認：步驟必須是使用者真的做得到的動作，不能只是「請洽詢客服」。"
+          "body": "每個回答段落最多一個依變陳述，且只給一個查證步驟。給三個步驟等於把責任丟回使用者。"
         }
       ]
     },
@@ -226,7 +232,7 @@
         "spec-h2"
       ],
       "panel": {
-        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片",
+        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7",
         "messages": [
           {
             "role": "user",
@@ -236,7 +242,8 @@
             "role": "assistant",
             "text": "目前暫時無法產生回答，請稍後再試一次。你選取的內容仍然保留。"
           }
-        ]
+        ],
+        "contextSource": "ROG Zephyrus G14 (2026)｜GU405AM-0032I386H-NBLO"
       },
       "annotations": [
         {
@@ -247,7 +254,7 @@
         {
           "kind": "note",
           "target": "answer",
-          "body": "不說明失敗原因，只說明使用者能做什麼。技術原因屬於 system lane，不進 wireframe。"
+          "body": "工具失敗時不得宣稱完成，也不說明技術原因。只說使用者能做什麼。"
         }
       ]
     },
@@ -264,7 +271,7 @@
         "expanded": false
       },
       "panel": {
-        "context": "AniMe Matrix™ LED 顯示‧鍵盤背光 規格說明",
+        "context": "AniMe Matrix™ LED 顯示‧鍵盤背光",
         "placeholder": "有什麼想問的嗎？",
         "messages": [
           {
@@ -273,20 +280,21 @@
           },
           {
             "role": "assistant",
-            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 記憶體，負責處理遊戲與繪圖運算，效能高於內建顯示晶片。"
+            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 顯示記憶體，負責遊戲與繪圖運算。"
           }
-        ]
+        ],
+        "contextSource": "ROG Zephyrus G14 (2026)｜GU405AM-0032I386H-NBLO"
       },
       "annotations": [
         {
           "kind": "interaction",
           "target": "composer",
-          "body": "改選其他內容時，Context 直接被新的選取取代，不需要任何提示或確認。使用者看到的就是他剛剛選的東西。"
+          "body": "改選其他內容時 Context 直接被新的選取取代，不需要提示或確認。使用者看到的就是他剛剛選的東西。"
         },
         {
           "kind": "note",
           "target": "trigger",
-          "body": "面板保持展開；Trigger 以收合圓點出現在新的選取旁。舊的對話留在上方作為紀錄。"
+          "body": "Context 必須同時顯示選取內容與 exact product／SKU — 同一段 GPU 文字會出現在多張產品卡，只有 SKU 能確定講的是哪一台。"
         }
       ]
     },
@@ -296,7 +304,7 @@
       "outcome": "happy",
       "selections": [],
       "panel": {
-        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片",
+        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7",
         "contextHover": true,
         "placeholder": "有什麼想問的嗎？",
         "messages": [
@@ -306,34 +314,30 @@
           },
           {
             "role": "assistant",
-            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 記憶體，負責處理遊戲與繪圖運算，效能高於內建顯示晶片。"
+            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 顯示記憶體，負責遊戲與繪圖運算。"
           }
-        ]
+        ],
+        "contextSource": "ROG Zephyrus G14 (2026)｜GU405AM-0032I386H-NBLO"
       },
       "annotations": [
         {
           "kind": "interaction",
           "target": "composer",
-          "body": "× 只在使用者 hover 到 Context chip 時出現。常駐的關閉鍵會誘發誤點，完全沒有則讓 Context 無法擺脫。"
+          "body": "× 只在 hover 到 Context chip 時出現。常駐的關閉鍵會誘發誤點，完全沒有則讓 Context 無法擺脫。"
         },
         {
           "kind": "note",
           "target": "answer",
           "body": "清除 Context 不會清空對話。使用者失去的是「下一個問題的依據」，不是已經得到的答案。"
-        },
-        {
-          "kind": "content",
-          "target": "composer",
-          "body": "Context chip 內的文字過長時以 ellipsis 截斷，完整內容需要 hover 或 tooltip 呈現 — 實際規則待 PM 確認。"
         }
       ]
     }
   ],
   "mapping": {
     "visible": [
-      "U1 點擊 Explain this — Trigger 展開狀態，與 Flow 1 結尾相同",
-      "R1 顯示可信說明 — 面板展開＋答案",
-      "R2 顯示可確認內容＋查證步驟 — 答案＋編號查證清單",
+      "U1 點擊「解釋這段」— 兩個 entry action 的 Trigger 展開狀態",
+      "R1 顯示可信說明 — S1 官方事實＋一個下一步",
+      "R2 顯示可確認內容＋查證步驟 — S1 事實＋S3 依變條件＋一個查證步驟",
       "X2 暫時無法回答 — 面板內訊息，Context 保留",
       "U3 改選其他內容 — Context 直接被新選取取代",
       "R3 清除 Context — hover 後出現 ×，對話保留"
@@ -344,9 +348,10 @@
       "D2 回答 outcome？"
     ],
     "outOfScope": [
-      "自由提問與 suggestion chips（Flow 3 Ask about this）",
-      "Grounded Answer 內部的 Facts／Claims 驗證（System Reference）",
-      "AIA 面板的收合與關閉行為"
+      "自由提問與 suggestion chips（Flow 3 詢問這段內容）",
+      "Intent Router 分流（使用者送出問句後才發生）",
+      "Evidence Gate／hydration／post-validation（backend 責任）",
+      "offer terms、feature／marketing copy 與 service conditions（非本期 MVP）"
     ]
   }
 }

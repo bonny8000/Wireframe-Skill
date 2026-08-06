@@ -99,7 +99,9 @@ function panel(model) {
       ? `<span class="flowcraft-wire-verify-title">查證步驟</span><ol class="flowcraft-wire-verify">${steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`
       : '';
     const avatar = entry.role === 'user' ? '' : '<span class="flowcraft-wire-avatar"></span>';
-    return `<div class="flowcraft-wire-message" data-role="${escape(entry.role)}">${avatar}<div class="flowcraft-wire-bubble">${escape(entry.text)}${verify}</div></div>`;
+    // "Close with one next step" — one, and only at the end of the answer.
+    const next = entry.next ? `<span class="flowcraft-wire-next">${escape(entry.next)} →</span>` : '';
+    return `<div class="flowcraft-wire-message" data-role="${escape(entry.role)}">${avatar}<div class="flowcraft-wire-bubble">${escape(entry.text)}${verify}${next}</div></div>`;
   }).join('');
 
   const suggestions = (model.suggestions || []).length
@@ -110,6 +112,7 @@ function panel(model) {
     ${model.context ? `<span class="flowcraft-wire-context">
       <span class="flowcraft-wire-context-label">From your selection →</span>
       <span class="flowcraft-wire-context-value">${escape(model.context)}</span>
+      ${model.contextSource ? `<span class="flowcraft-wire-context-source">${escape(model.contextSource)}</span>` : ''}
       <span class="flowcraft-wire-context-dismiss" data-hover="${model.contextHover ? 'true' : 'false'}" aria-label="Clear selection">×</span>
     </span>` : ''}
     <span class="flowcraft-wire-placeholder">${escape(model.placeholder || '有什麼想問的嗎？')}</span>
@@ -173,6 +176,18 @@ function annotations(state) {
   const notes = (state.annotations || []).map(note => ({ ...note, point: targetPoint(state, note.target), height: cardHeight(note.body) }));
   // Anchored notes lead; unanchored commentary falls to the bottom.
   notes.sort((a, b) => (a.point ? a.point.y : Infinity) - (b.point ? b.point.y : Infinity));
+  // Two notes about the same element would otherwise start from one identical
+  // point and run the same first leg, drawing one line where there are two.
+  // Their anchors fan along the element's edge instead.
+  const shared = new Map();
+  for (const note of notes) if (note.point) shared.set(note.target, (shared.get(note.target) || 0) + 1);
+  const seen = new Map();
+  for (const note of notes) {
+    if (!note.point || shared.get(note.target) < 2) continue;
+    const index = seen.get(note.target) || 0;
+    seen.set(note.target, index + 1);
+    note.point = { ...note.point, y: note.point.y + (index - (shared.get(note.target) - 1) / 2) * 14 };
+  }
   // The leader enters at the chip, not at the card's midline: the card's top is
   // set explicitly here, so a chip-relative endpoint is exact, while a
   // midline endpoint would inherit every error in the height estimate above.
