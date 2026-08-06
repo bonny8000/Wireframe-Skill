@@ -2,7 +2,7 @@
 
 ## 0.5.0
 
-- Added transitions between wireframe states: a dot on the control that causes the move, an arrowhead on the frame it produces, and a label naming the action or condition. Runs are assigned to channels so several outcomes leaving one state never draw as a single line, and the band grows when it needs more room.
+- Added transitions between wireframe states along the main path only: a dot on the exact control that causes the move — one button of a trigger, not the pair — an arrowhead on the frame it produces, and a label naming the action. Alternate outcomes and fail modes stay on the board as states without arrows; the flow chart above already carries the branches.
 
 - Changed the selection component to two lines — the label and the selected text at 11px in the secondary colour. The product/SKU line was removed; it resolves the selection but is not something the user chose or can act on.
 

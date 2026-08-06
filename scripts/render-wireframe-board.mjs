@@ -162,6 +162,19 @@ function targetPoint(state, id) {
     if (!anchor) return null;
     return { x: anchor.x + anchor.width + 8, y: state.trigger.expanded ? anchor.y - 26 : anchor.y - 7 };
   }
+  // `action:解釋這段` points at one button of the trigger rather than the pair.
+  // A transition caused by a specific control has to leave that control, or the
+  // reader is told a group of buttons produced the next state and not which.
+  if (id.startsWith('action:')) {
+    const wanted = id.slice(7);
+    const anchor = board.page.bars.find(bar => bar.id === state.trigger?.anchor);
+    const actions = state.trigger?.actions || [];
+    const index = actions.indexOf(wanted);
+    if (!anchor || index === -1) return null;
+    const right = anchor.x + anchor.width;
+    const left = right - actions.length * 58 + index * 58;
+    return { x: left + 58, y: anchor.y - 25 };
+  }
   const bar = board.page.bars.find(item => item.id === id);
   if (bar) return edgeOf(bar);
   const band = board.page.bands.find(item => item.id === id);
