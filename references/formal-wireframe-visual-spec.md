@@ -17,6 +17,29 @@ handed to engineering.
 4. Nothing that matters is hidden. No tabs, no state switcher, no hover-only
    reveal: a reviewer comparing two states must never do it from memory.
 
+## Transitions between states
+
+A row of states says what each one looks like but not what carries the user
+between them. Without that, a reviewer can see six screens and still not know
+which button produced the second.
+
+- A transition starts with a dot **on the control that causes it** and ends with
+  an arrowhead on the next state's frame. It is a flow arrow, not an annotation,
+  so unlike a leader it keeps its arrowhead.
+- It is labelled with the action or condition — `點擊「解釋這段」`,
+  `服務失敗時` — because two states can follow the same control for different
+  reasons, and the label is the only thing that separates them.
+- Transitions travel in the band between the state labels and the frames, which
+  holds nothing else. Several outcomes can leave one state, so each run takes
+  the lowest channel no other run occupies across its span; runs that never
+  overlap horizontally share a channel. When the channels need more room than
+  the band has, the band grows rather than the lines crowding the labels.
+- A state may be reached from any earlier state, not only the one before it. A
+  failure and a success that share a trigger both point back at that trigger.
+
+If one frame cannot show an interaction, split it into more states. States are
+cheap; a frame carrying two moments at once is not readable.
+
 ## State label
 
 - Reuses the flow section title exactly: 78 px minimum height, 10 px radius,

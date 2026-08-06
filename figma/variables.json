@@ -914,6 +914,11 @@
         "dark": "619px"
       },
       {
+        "name": "wire-transition",
+        "light": "#8b8b93",
+        "dark": "#8b8b93"
+      },
+      {
         "name": "wire-trigger",
         "light": "#494949",
         "dark": "#494949"

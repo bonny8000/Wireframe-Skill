@@ -2,6 +2,8 @@
 
 ## 0.5.0
 
+- Added transitions between wireframe states: a dot on the control that causes the move, an arrowhead on the frame it produces, and a label naming the action or condition. Runs are assigned to channels so several outcomes leaving one state never draw as a single line, and the band grows when it needs more room.
+
 - Changed the selection component to two lines — the label and the selected text at 11px in the secondary colour. The product/SKU line was removed; it resolves the selection but is not something the user chose or can act on.
 
 - Fixed message bubbles and the avatar rendering with no fill at all: their rules had been destroyed by an earlier edit, leaving the answer floating on the panel background. Bubble fills now sit between the panel and the ink so a bubble reads as a bubble and its copy still clears 9:1.

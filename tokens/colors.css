@@ -103,6 +103,7 @@
 --wire-send:#dddddd;
 --wire-send-glyph:#9b9b9b;
 --wire-board-canvas:#fdfdfd;
+--wire-transition:#8b8b93;
 /* Chrome the renderers draw around an artifact: the page a board or diagram
    sits on, not the artifact itself. */
 --page-canvas:#f5f6f8;

@@ -3,6 +3,7 @@
    UX specification annotated in the gutter beside it. */
 
 .flowcraft-wire-board{
+  position:relative;
   width:max-content;
   display:flex;
   align-items:flex-start;
@@ -50,6 +51,33 @@
 
 .flowcraft-wire-state-body>.flowcraft-wire-frame{position:absolute;left:0;top:0}
 .flowcraft-wire-state-body>.flowcraft-annotation-card{position:absolute}
+
+/* A transition says which action carries the user from one state to the next.
+   It is a flow arrow, not an annotation, so it keeps its arrowhead — and it
+   travels in the band above the frames, which holds nothing else. */
+.flowcraft-wire-transitions{
+  position:absolute;
+  left:0;
+  top:0;
+  overflow:visible;
+  pointer-events:none;
+  z-index:1;
+}
+
+.flowcraft-wire-transition{
+  fill:none;
+  stroke:var(--wire-transition);
+  stroke-width:1.25;
+  stroke-dasharray:5 4;
+}
+
+.flowcraft-wire-transition-dot{fill:var(--wire-transition)}
+.flowcraft-wire-transitions marker path{fill:var(--wire-transition)}
+
+.flowcraft-wire-transition-label{
+  fill:var(--wire-transition);
+  font:600 12px/1.4 var(--font-ui);
+}
 
 /* --- Frame ------------------------------------------------------------- */
 

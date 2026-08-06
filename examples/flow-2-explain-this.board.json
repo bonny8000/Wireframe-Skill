@@ -179,7 +179,12 @@
           "target": "answer",
           "body": "說明要維持在同級距產品都成立的範圍，描述這個等級的能力，不對個別使用情境下保證。"
         }
-      ]
+      ],
+      "from": {
+        "state": "U1",
+        "via": "trigger",
+        "label": "點擊「解釋這段」"
+      }
     },
     {
       "sourceNodeId": "R2",
@@ -221,7 +226,12 @@
           "target": "answer",
           "body": "寫出還沒確認的是什麼、取決於什麼、去哪裡查。"
         }
-      ]
+      ],
+      "from": {
+        "state": "U1",
+        "via": "trigger",
+        "label": "證據不足時"
+      }
     },
     {
       "sourceNodeId": "X2",
@@ -256,7 +266,12 @@
           "target": "answer",
           "body": "只說使用者現在能做什麼。"
         }
-      ]
+      ],
+      "from": {
+        "state": "U1",
+        "via": "trigger",
+        "label": "服務失敗時"
+      }
     },
     {
       "sourceNodeId": "U3",
@@ -297,7 +312,12 @@
           "target": "trigger",
           "body": "改選後輸入框顯示的就是新的選取內容，觸發點以收合圓點出現在旁邊。"
         }
-      ]
+      ],
+      "from": {
+        "state": "R1",
+        "via": "composer",
+        "label": "在頁面改選其他內容"
+      }
     },
     {
       "sourceNodeId": "R3",
@@ -332,7 +352,12 @@
           "target": "answer",
           "body": "清掉選取內容後對話保留。使用者放掉的是下一個問題的依據。"
         }
-      ]
+      ],
+      "from": {
+        "state": "R1",
+        "via": "composer",
+        "label": "點掉選取內容"
+      }
     }
   ],
   "mapping": {

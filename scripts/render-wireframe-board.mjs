@@ -216,8 +216,79 @@ function annotations(state) {
   return { cards, leaders, height, width: railX + CARD_WIDTH };
 }
 
-const states = board.states.map(state => {
-  const rail = annotations(state);
+const BOARD_PAD = 32, STATE_GAP = 120;
+
+const rails = board.states.map(state => annotations(state));
+const stateWidths = rails.map(rail => rail.width);
+// Where each state sits on the board, so a transition can be drawn from one
+// state to another rather than only within one.
+const stateX = stateWidths.reduce((offsets, width, index) => {
+  offsets.push(index === 0 ? BOARD_PAD : offsets[index - 1] + stateWidths[index - 1] + STATE_GAP);
+  return offsets;
+}, []);
+const indexOfState = new Map(board.states.map((state, index) => [state.sourceNodeId, index]));
+
+// A board of states says what each state looks like but not what moves the user
+// between them. A transition names the action and points at what it produces —
+// it is a flow arrow, so unlike an annotation leader it carries an arrowhead.
+function transitions() {
+  const ENTRY = 60, EXIT_GUTTER = 14, APPROACH = 20, CHANNEL = 13, CLEARANCE = 14;
+  const planned = board.states.flatMap((state, index) => {
+    if (!state.from) return [];
+    const source = indexOfState.get(state.from.state);
+    if (source === undefined) throw new Error(`Unknown transition source ${state.from.state}`);
+    const sourceState = board.states[source];
+    const origin = targetPoint(sourceState, state.from.via) || { x: frameWidth(sourceState), y: 349 };
+    return [{
+      state, label: state.from.label,
+      sx: stateX[source] + origin.x, sy: origin.y,
+      riseX: stateX[source] + frameWidth(sourceState) + EXIT_GUTTER,
+      approachX: stateX[index] - APPROACH,
+      entryX: stateX[index],
+    }];
+  });
+
+  // Several outcomes can leave the same state. Sharing one band would draw them
+  // as a single line with their labels on top of each other, so each run takes
+  // the lowest channel no other run already occupies across its span.
+  const occupied = [];
+  for (const run of planned) {
+    const span = [Math.min(run.riseX, run.approachX), Math.max(run.riseX, run.approachX)];
+    run.channel = occupied.findIndex(taken => taken.every(([a, b]) => span[1] < a || span[0] > b));
+    if (run.channel === -1) { run.channel = occupied.length; occupied.push([]); }
+    occupied[run.channel].push(span);
+  }
+
+  // The band sits between the state labels and the frames. The topmost channel
+  // must clear the labels, so the gap grows when the channels need more room
+  // than it has — the lines never crowd into the labels instead.
+  const labelGap = Math.max(68, 22 + Math.max(0, occupied.length - 1) * CHANNEL);
+  // Measured from the board's own top edge: the states sit inside its padding.
+  const frameTop = BOARD_PAD + 78 + labelGap;
+
+  const paths = planned.map(run => {
+    const band = frameTop - CLEARANCE - run.channel * CHANNEL;
+    const entryY = frameTop + ENTRY;
+    const d = `M${run.sx},${frameTop + run.sy} L${run.riseX},${frameTop + run.sy} L${run.riseX},${band} L${run.approachX},${band} L${run.approachX},${entryY} L${run.entryX},${entryY}`;
+    const label = run.label
+      ? `<text class="flowcraft-wire-transition-label" x="${(run.riseX + run.approachX) / 2}" y="${band - 6}" text-anchor="middle">${escape(run.label)}</text>`
+      : '';
+    return `<g><circle class="flowcraft-wire-transition-dot" cx="${run.sx}" cy="${frameTop + run.sy}" r="3.5"/><path class="flowcraft-wire-transition" d="${d}" marker-end="url(#wire-transition-arrow)"/>${label}</g>`;
+  });
+
+  if (!paths.length) return { svg: '', labelGap: 68 };
+  const width = stateX.at(-1) + stateWidths.at(-1) + BOARD_PAD;
+  const height = frameTop + Math.max(...rails.map(rail => rail.height)) + BOARD_PAD;
+  return {
+    labelGap,
+    svg: `<svg class="flowcraft-wire-transitions" width="${width}" height="${height}" aria-hidden="true"><defs><marker id="wire-transition-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"/></marker></defs>${paths.join('')}</svg>`,
+  };
+}
+
+const wired = transitions();
+
+const states = board.states.map((state, index) => {
+  const rail = rails[index];
   return `<article class="flowcraft-wire-state" data-source-node-id="${escape(state.sourceNodeId)}">
   <header class="flowcraft-wire-state-label" data-outcome="${escape(state.outcome)}">${escape(state.label)}</header>
   <div class="flowcraft-wire-state-body" style="height:${rail.height}px;width:${rail.width}px">${frame(state)}
@@ -256,7 +327,7 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 <section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p>${await flowSection()}</section>
 <section class="section-card"><h2>Wireframe states</h2><p class="hint">所有必要狀態直接攤在同一條 board 上，依 flow 順序由左至右閱讀；藍框是 happy path，黑框是 fail mode。規格說明放在每個 state 右側的 annotation rail。</p>
 <ul class="legend"><li><b style="background:var(--annotation-interaction)"></b>Interaction — 設計與工程要實作的行為</li><li><b style="background:var(--annotation-content)"></b>Content — 給文案／PM 的內容請求</li><li><b style="background:var(--annotation-note)"></b>UX Note — 決策理由與注意事項</li></ul>
-<div class="flowcraft-wire-board">${states}</div></section>
+<div class="flowcraft-wire-board" style="--wire-state-label-gap:${wired.labelGap}px">${wired.svg}${states}</div></section>
 <section class="section-card"><h2>What became UI — and what did not</h2><p class="hint">系統節點不會變成 wireframe 狀態；它們只以 annotation 或實作參考的形式存在。</p>
 <div class="mapping"><div><h3>User-visible UI</h3>${list(board.mapping.visible)}</div><div><h3>Background only</h3>${list(board.mapping.background)}</div><div><h3>Explicitly out of Flow 1</h3>${list(board.mapping.outOfScope)}</div></div></section>
 </main></body></html>`;
