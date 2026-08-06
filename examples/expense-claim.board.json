@@ -1,0 +1,238 @@
+{
+  "version": "1.0",
+  "flowId": "flow-1-submit-an-expense-claim-1",
+  "title": "Flow 1: Submit an expense claim",
+  "lede": "A second worked example, deliberately unlike the Selection-to-AIA one: no assistant, no side panel, no text selection. It moves between three screens — the claims list, the new-claim form, and the list again with the claim on it — so a board that has to cross screens is covered by the shipped examples rather than only by the project it was first written for.",
+  "page": {
+    "rail": false,
+    "url": "https://app.example.com/expenses",
+    "title": "Expenses",
+    "bands": [
+      { "id": "toolbar", "x": 0, "y": 85, "width": 567, "height": 46 },
+      { "id": "table-head", "x": 24, "y": 152, "width": 519, "height": 30 }
+    ],
+    "bars": [
+      { "id": "new-claim", "x": 440, "y": 101, "width": 84, "height": 14, "weight": "heading" },
+      { "id": "head-desc", "x": 44, "y": 162, "width": 96, "height": 10, "weight": "heading" },
+      { "id": "head-amount", "x": 300, "y": 162, "width": 58, "height": 10, "weight": "heading" },
+      { "id": "head-status", "x": 430, "y": 162, "width": 58, "height": 10, "weight": "heading" },
+      { "id": "row1-desc", "x": 44, "y": 208, "width": 150, "height": 9 },
+      { "id": "row1-amount", "x": 300, "y": 208, "width": 58, "height": 9 },
+      { "id": "row1-status", "x": 430, "y": 208, "width": 58, "height": 9 },
+      { "id": "row2-desc", "x": 44, "y": 243, "width": 128, "height": 9 },
+      { "id": "row2-amount", "x": 300, "y": 243, "width": 58, "height": 9 },
+      { "id": "row2-status", "x": 430, "y": 243, "width": 58, "height": 9 }
+    ],
+    "scrollbar": { "x": 551, "from": 100, "count": 8, "step": 17, "activeIndex": 0 }
+  },
+  "states": [
+    {
+      "sourceNodeId": "R2",
+      "label": "First visit — no claims yet",
+      "outcome": "happy",
+      "page": {
+        "bands": [
+          { "id": "toolbar", "x": 0, "y": 85, "width": 567, "height": 46 },
+          { "id": "empty-card", "x": 24, "y": 190, "width": 519, "height": 180 }
+        ],
+        "bars": [
+          { "id": "new-claim", "x": 440, "y": 101, "width": 84, "height": 14, "weight": "heading" },
+          { "id": "empty-title", "x": 190, "y": 246, "width": 188, "height": 12, "weight": "heading" },
+          { "id": "empty-body", "x": 156, "y": 276, "width": 256, "height": 9 }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "note",
+          "target": "empty-card",
+          "body": "The empty state is a state of this flow, not a separate screen to design later. A list that has never had a row is what most people see first."
+        },
+        {
+          "kind": "content",
+          "target": "empty-title",
+          "body": "Say what the user can do here, not that the list is empty. They can already see that it is."
+        },
+        {
+          "kind": "interaction",
+          "target": "new-claim",
+          "body": "The primary action is in the same place whether the list is empty or full, so it does not move once the user has claims."
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "U3",
+      "label": "The user fills the new-claim form",
+      "outcome": "happy",
+      "page": {
+        "url": "https://app.example.com/expenses/new",
+        "title": "New expense claim",
+        "bands": [{ "id": "form-card", "x": 24, "y": 100, "width": 519, "height": 430 }],
+        "bars": [
+          { "id": "f-amount-label", "x": 48, "y": 140, "width": 66, "height": 10, "weight": "heading" },
+          { "id": "f-amount", "x": 48, "y": 162, "width": 300, "height": 14 },
+          { "id": "f-date-label", "x": 48, "y": 208, "width": 46, "height": 10, "weight": "heading" },
+          { "id": "f-date", "x": 48, "y": 230, "width": 300, "height": 14 },
+          { "id": "f-category-label", "x": 48, "y": 276, "width": 76, "height": 10, "weight": "heading" },
+          { "id": "f-category", "x": 48, "y": 298, "width": 300, "height": 14 },
+          { "id": "f-note-label", "x": 48, "y": 344, "width": 84, "height": 10, "weight": "heading" },
+          { "id": "f-note", "x": 48, "y": 366, "width": 440, "height": 14 },
+          { "id": "f-submit", "x": 48, "y": 452, "width": 86, "height": 16, "weight": "heading" }
+        ]
+      },
+      "trigger": { "anchor": "f-submit", "expanded": true, "actions": ["Submit"] },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "f-note",
+          "body": "Note is the only optional field. Everything above it must be filled before the claim can be submitted."
+        },
+        {
+          "kind": "note",
+          "target": "f-submit",
+          "body": "Submit stays enabled on an incomplete form. Disabling it hides which fields are missing behind a control that simply does nothing when pressed."
+        }
+      ],
+      "from": { "state": "R2", "via": "new-claim", "label": "Start a new claim" }
+    },
+    {
+      "sourceNodeId": "R3",
+      "label": "The claim is on the list as Pending",
+      "outcome": "happy",
+      "page": {
+        "bars": [
+          { "id": "new-claim", "x": 440, "y": 101, "width": 84, "height": 14, "weight": "heading" },
+          { "id": "head-desc", "x": 44, "y": 162, "width": 96, "height": 10, "weight": "heading" },
+          { "id": "head-amount", "x": 300, "y": 162, "width": 58, "height": 10, "weight": "heading" },
+          { "id": "head-status", "x": 430, "y": 162, "width": 58, "height": 10, "weight": "heading" },
+          { "id": "row0-desc", "x": 44, "y": 208, "width": 150, "height": 9 },
+          { "id": "row0-amount", "x": 300, "y": 208, "width": 58, "height": 9 },
+          { "id": "row0-status", "x": 430, "y": 208, "width": 58, "height": 9 },
+          { "id": "row1-desc", "x": 44, "y": 243, "width": 150, "height": 9 },
+          { "id": "row1-amount", "x": 300, "y": 243, "width": 58, "height": 9 },
+          { "id": "row1-status", "x": 430, "y": 243, "width": 58, "height": 9 },
+          { "id": "row2-desc", "x": 44, "y": 278, "width": 128, "height": 9 },
+          { "id": "row2-amount", "x": 300, "y": 278, "width": 58, "height": 9 },
+          { "id": "row2-status", "x": 430, "y": 278, "width": 58, "height": 9 }
+        ]
+      },
+      "selections": ["row0-desc", "row0-amount", "row0-status"],
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "row0-status",
+          "body": "The flow ends on the list with the claim actually on it, not on a confirmation screen. A success message the user has to take on trust is not the result they came for."
+        },
+        {
+          "kind": "note",
+          "target": "row0-desc",
+          "body": "The new row is briefly distinguished so the user can find what they just made in a list they did not read. It is the one highlighted item on this board."
+        }
+      ],
+      "from": { "state": "U3", "via": "action:Submit", "label": "Submit the claim" }
+    },
+    {
+      "sourceNodeId": "X1",
+      "label": "Fail Mode: required fields are empty",
+      "outcome": "fail",
+      "page": {
+        "url": "https://app.example.com/expenses/new",
+        "title": "New expense claim",
+        "bands": [{ "id": "form-card", "x": 24, "y": 100, "width": 519, "height": 430 }],
+        "bars": [
+          { "id": "f-amount-label", "x": 48, "y": 140, "width": 66, "height": 10, "weight": "heading" },
+          { "id": "f-amount", "x": 48, "y": 162, "width": 300, "height": 14 },
+          { "id": "f-amount-error", "x": 48, "y": 186, "width": 168, "height": 8 },
+          { "id": "f-date-label", "x": 48, "y": 208, "width": 46, "height": 10, "weight": "heading" },
+          { "id": "f-date", "x": 48, "y": 230, "width": 300, "height": 14 },
+          { "id": "f-category-label", "x": 48, "y": 276, "width": 76, "height": 10, "weight": "heading" },
+          { "id": "f-category", "x": 48, "y": 298, "width": 300, "height": 14 },
+          { "id": "f-category-error", "x": 48, "y": 322, "width": 148, "height": 8 },
+          { "id": "f-note-label", "x": 48, "y": 344, "width": 84, "height": 10, "weight": "heading" },
+          { "id": "f-note", "x": 48, "y": 366, "width": 440, "height": 14 },
+          { "id": "f-submit", "x": 48, "y": 452, "width": 86, "height": 16, "weight": "heading" }
+        ]
+      },
+      "invalid": ["f-amount", "f-category"],
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "f-amount",
+          "body": "Every field that needs fixing is marked at the field, all at once. Reporting the first problem only makes the user submit repeatedly to discover the rest."
+        },
+        {
+          "kind": "content",
+          "target": "f-category-error",
+          "body": "The message under a field says what to do — pick a category — not that the field is invalid."
+        },
+        {
+          "kind": "note",
+          "target": "f-note",
+          "body": "Everything already typed stays. A failed submit must never cost the user work they have done."
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "X2",
+      "label": "Fail Mode: the server rejects the claim",
+      "outcome": "fail",
+      "page": {
+        "url": "https://app.example.com/expenses/new",
+        "title": "New expense claim",
+        "bands": [
+          { "id": "form-card", "x": 24, "y": 100, "width": 519, "height": 430 },
+          { "id": "error-banner", "x": 48, "y": 118, "width": 471, "height": 40 }
+        ],
+        "bars": [
+          { "id": "banner-text", "x": 64, "y": 134, "width": 300, "height": 9 },
+          { "id": "f-amount-label", "x": 48, "y": 178, "width": 66, "height": 10, "weight": "heading" },
+          { "id": "f-amount", "x": 48, "y": 200, "width": 300, "height": 14 },
+          { "id": "f-date-label", "x": 48, "y": 240, "width": 46, "height": 10, "weight": "heading" },
+          { "id": "f-date", "x": 48, "y": 262, "width": 300, "height": 14 },
+          { "id": "f-category-label", "x": 48, "y": 302, "width": 76, "height": 10, "weight": "heading" },
+          { "id": "f-category", "x": 48, "y": 324, "width": 300, "height": 14 },
+          { "id": "f-note-label", "x": 48, "y": 364, "width": 84, "height": 10, "weight": "heading" },
+          { "id": "f-note", "x": 48, "y": 386, "width": 440, "height": 14 },
+          { "id": "f-submit", "x": 48, "y": 452, "width": 86, "height": 16, "weight": "heading" }
+        ]
+      },
+      "trigger": { "anchor": "f-submit", "expanded": true, "actions": ["Submit"] },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "banner-text",
+          "body": "A failure that belongs to the whole submission goes above the form, not against one field. Nothing here is the user's to correct."
+        },
+        {
+          "kind": "content",
+          "target": "error-banner",
+          "body": "Say that the claim was not saved and that they can submit again. Do not print a status code."
+        },
+        {
+          "kind": "note",
+          "target": "f-submit",
+          "body": "Submit stays available and the form keeps everything typed, so retrying is one press rather than filling the form a second time."
+        }
+      ]
+    }
+  ],
+  "mapping": {
+    "visible": [
+      "First visit — the empty list and the primary action",
+      "The new-claim form, filled in",
+      "The list with the claim on it, marked Pending",
+      "Required fields empty — every offending field marked at once",
+      "Server rejected — a banner above the form, nothing typed lost"
+    ],
+    "background": [
+      "Load this user's claims",
+      "Validate the required fields",
+      "Post the claim",
+      "Decide whether the claim was accepted"
+    ],
+    "outOfScope": [
+      "Approval and reimbursement, which belong to the approver's journey",
+      "Receipt upload and OCR",
+      "Editing or withdrawing a submitted claim"
+    ]
+  }
+}

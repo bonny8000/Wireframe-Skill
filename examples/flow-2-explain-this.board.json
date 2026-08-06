@@ -3,6 +3,12 @@
   "flowId": "flow-2-使用-explain-this-取得說明-3",
   "title": "Flow 2：使用 Explain this 取得說明",
   "lede": "使用者對已選取的規格按下「解釋這段」，選取內容連同動作一起送出。回答先給綁定官方來源的事實，再接上說明，讓使用者知道這個規格代表什麼。說明維持在同級距產品都成立的範圍；跟個別機器設定有關的結果，只說明取決於什麼、去哪裡確認。選取內容會一直留著，直到使用者改選其他內容或把它關掉。",
+  "copy": {
+    "contextLabel": "From your selection →",
+    "panelTitle": "AI Assistant",
+    "placeholder": "有什麼想問的嗎？",
+    "dismissLabel": "Clear selection"
+  },
   "page": {
     "url": "https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/",
     "title": "ROG Zephyrus G14 (2026) GU405",

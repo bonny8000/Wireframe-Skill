@@ -5,6 +5,13 @@ counterpart to `formal-flow-visual-spec.md`: that document says how a flow is
 drawn, this one says how the states that flow produces are drawn, annotated, and
 handed to engineering.
 
+It was derived from one product's board — a conversational assistant — and then
+separated into two kinds of rule. Everything down to and including "UX
+specification annotations" applies to any product. The sections after it marked
+*conversational products only* apply when the product answers the user in a
+panel; skip them for a form, a list, a checkout or anything else that does not
+talk back. Where a section is about screens rather than panels, it is general.
+
 ## Reading model
 
 1. A wireframe review is one horizontal board. States are read left to right in
@@ -57,6 +64,18 @@ cheap; a frame carrying two moments at once is not readable.
   Black `#111111` is a fail mode.
 - 68 px between the label and the frame it names.
 
+## Screens
+
+A board's `page` is its default screen. A state that happens somewhere else
+overrides it — its own `bars` and `bands` for a different screen, or just a
+different `title` and `url` for the same one. A flow that walks the user across
+three screens defines three; a flow that shows one screen in six states defines
+one. Both are ordinary.
+
+Deciding a state is a *different screen* rather than a different state of the
+same one is a design claim, so make it deliberately: it says the user navigated,
+and a reviewer will read it that way.
+
 ## Frame
 
 - 619 × 698 at board scale, 5 px radius, 1 px `#B0B0B0` edge — drawn **over**
@@ -68,11 +87,15 @@ cheap; a frame carrying two moments at once is not readable.
   5 px radius. Real copy appears only where the copy is the thing under review.
 - Browser chrome is a white 21 px address pill with the URL in 9 px `#D6D6D6`.
   It is context, not content, so it stays quiet.
-- The assistant rail is reserved on **every** state at the right edge, 43 px
-  wide, even in states where the assistant never opens. Reserving it is what
-  lets a later flow expand into the same edge without moving the trigger.
+- Where the product has a side panel, its rail is reserved on **every** state
+  at the right edge, 43 px wide, even in states where the panel never opens.
+  Reserving it is what lets a later flow expand into the same edge without
+  moving the controls anchored to page content.
+- Where the product has no side panel, the board sets `page.rail: false` and the
+  frame is the width of the page. Reserving an edge for a panel that does not
+  exist is not a neutral default; it proposes one.
 
-## Selection and contextual actions
+## Marked content, contextual actions, and invalid fields
 
 - Selection fill `rgba(104,162,255,.30)` with a 1 px `#68A2FF` border is the one
   saturated colour permitted inside a frame. Everything else is gray so that a
@@ -85,8 +108,13 @@ cheap; a frame carrying two moments at once is not readable.
   the text the user just chose to read.
 - Expanded, it becomes joined actions growing from that same corner. The anchor
   does not move between the two states.
+- Fields the product has flagged are outlined, not recoloured, so the field
+  still reads as the same field. Every field that needs correcting is marked at
+  once: reporting only the first makes the user submit repeatedly to discover
+  the rest. A fail mode a board can only describe in a note is a fail mode the
+  board has not shown.
 
-## Expanded assistant panel
+## Expanded side panel — conversational products only
 
 - A white strip separates the page column from the assistant edge. The page
   ends at its own width and the assistant edge begins 9 px later; the frame's
@@ -113,9 +141,13 @@ cheap; a frame carrying two moments at once is not readable.
   rule and a numbered list. Run together, what was confirmed and what still
   needs checking read as equally certain, which is the failure a grounded
   answer exists to prevent.
-- Failures arrive in the panel, as assistant messages, not as modals. An answer
-  and a failure are outcomes of the same request and belong in the same place.
-  A service failure keeps the Context; only an expired Context is struck out.
+- Failures arrive in the panel, as messages, not as modals. A reply and a
+  failure are outcomes of the same request and belong in the same place. A
+  service failure keeps the Context; only an expired Context is struck out.
+- A standing disclaimer the product shows under every reply is furniture: quieter
+  than the message it qualifies and separated by a rule, so it never reads as one
+  more sentence of that message. The sentence itself is the project's, declared
+  in the board's `copy.disclaimer`. The system will not supply one.
 
 ## UX specification annotations
 
@@ -158,7 +190,7 @@ cheap; a frame carrying two moments at once is not readable.
   screenshot caption; `選超過 5 項時不顯示 Trigger，避免產出的回答過長` is a
   specification.
 
-## The conversation
+## The conversation — conversational products only
 
 - Submitting sends the **selection with the question**. The context leaves the
   composer and becomes part of what the user said, so the thread records what
@@ -180,7 +212,7 @@ cheap; a frame carrying two moments at once is not readable.
   icons: the pair has to read as two peers rather than a primary and an
   afterthought.
 
-## Answering with bounded confidence
+## Answering with bounded confidence — conversational products only
 
 A wireframe for an assistant has to show not just what it says but how sure it
 is allowed to be. Three levels, and they look different:
@@ -221,7 +253,10 @@ An answer closes with one next step, and only one.
   as annotations.
 - Fail modes are shown, not described. If the flow has a failure branch, the
   board has a black-outlined state for it.
-- The assistant rail is present and identical on every state.
+- The side panel's rail is present and identical on every state, or the board
+  has declared the product has no panel.
+- No visible string came from the renderer. Every word a reviewer can read was
+  written for this project.
 - Every contextual control is anchored to the content that triggered it.
 - Nothing scrolls. A scroll container hides part of a board behind an
   interaction, and a reviewer comparing two states then does it from memory —

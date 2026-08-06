@@ -30,8 +30,21 @@ async function flowSection() {
   return `<section class="flowcraft-diagram"${match.slice(0, match.lastIndexOf('</section>'))}</section>`;
 }
 
+// A flow that moves between screens needs more than one screen. `board.page` is
+// the default, and any state may override whole parts of it — its own bars and
+// bands for a different screen, or just a different title and url for the same
+// one. Without this a board can only ever show a single screen in several
+// states, which is a narrow subset of the flows worth reviewing.
+function pageFor(state) {
+  return state.page ? { ...board.page, ...state.page } : board.page;
+}
+
+function hasRail(state) {
+  return pageFor(state).rail !== false;
+}
+
 function frame(state) {
-  const { page } = board;
+  const page = pageFor(state);
   const barById = new Map(page.bars.map(bar => [bar.id, bar]));
   const selected = new Set(state.selections || []);
   const scroll = Array.from({ length: page.scrollbar.count }, (_value, index) => {
@@ -48,6 +61,13 @@ function frame(state) {
     const bleedX = 3, bleedY = bar.weight === 'heading' ? 5 : 4.5;
     return `<span class="flowcraft-wire-selection" style="left:${bar.x - bleedX}px;top:${bar.y - bleedY}px;width:${bar.width + bleedX * 2}px;height:${bar.height + bleedY * 2}px"></span>`;
   }).join('');
+  // Fields the product marks as needing correction. A fail mode the board can
+  // only describe in a note is a fail mode the board has not shown.
+  const invalid = (state.invalid || []).map(id => {
+    const bar = barById.get(id);
+    if (!bar) throw new Error(`Unknown invalid target ${id}`);
+    return `<span class="flowcraft-wire-invalid" style="left:${bar.x - 5}px;top:${bar.y - 5}px;width:${bar.width + 10}px;height:${bar.height + 10}px"></span>`;
+  }).join('');
   let trigger = '';
   if (state.trigger) {
     const anchor = barById.get(state.trigger.anchor);
@@ -57,15 +77,21 @@ function frame(state) {
       : `<span class="flowcraft-wire-trigger" role="img" aria-label="Selection trigger" style="left:${right - 4}px;top:${anchor.y - 13}px"></span>`;
   }
   // The host page is identical whether the panel is open or shut; only the
-  // frame grows. That is the whole point of reserving the edge — a trigger
-  // anchored to a selection must not move when the assistant appears.
-  const width = state.panel ? FRAME_WIDTH_EXPANDED : FRAME_WIDTH;
-  const edge = state.panel ? panel(state.panel) : '<span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>';
+  // frame grows. That is the whole point of reserving the edge — a control
+  // anchored to page content must not move when the panel appears.
+  //
+  // A board with no side panel anywhere sets `page.rail: false` and gets a
+  // frame the width of the page. Reserving an edge for a panel that the product
+  // does not have is not neutral: it silently proposes one.
+  const width = frameWidth(state);
+  const edge = state.panel
+    ? panel(state.panel)
+    : (hasRail(state) ? '<span class="flowcraft-wire-rail" aria-label="Collapsed side panel"></span>' : '');
   return `<div class="flowcraft-wire-frame" style="width:${width}px">
-    <span class="flowcraft-wire-band" style="left:0;top:0;width:${PAGE_WIDTH}px;height:${board.page.height || 698}px;background:var(--wire-page)"></span>
+    <span class="flowcraft-wire-band" style="left:0;top:0;width:${PAGE_WIDTH}px;height:${page.height || 698}px;background:var(--wire-page)"></span>
     ${bands}<div class="flowcraft-wire-chrome" style="right:${width - PAGE_WIDTH + 15}px">${escape(page.url)}</div>
     <div class="flowcraft-wire-title">${escape(page.title)}</div>
-    ${bars}${selections}${scroll}${trigger}
+    ${bars}${selections}${invalid}${scroll}${trigger}
     ${edge}
   </div>`;
 }
@@ -92,12 +118,45 @@ const P = {
 // a box measured against its own wrong estimate always looks correct.
 // The panel's fixed furniture keeps the reference coordinates; only the parts
 // whose size depends on copy are left to flow.
-/** The selection, shown identically in the composer and in the thread. */
+// Every visible word belongs to the project being drawn, not to Flowcraft. A
+// board sets what it needs under `copy`; the defaults below are placeholders
+// generic enough to be obviously unfinished in a review.
+const COPY = {
+  contextLabel: 'From your selection →',
+  panelTitle: 'Side panel',
+  placeholder: 'Type a message…',
+  dismissLabel: 'Clear selection',
+  ...(board.copy || {}),
+};
+
+// `disclaimer: true` means "the sentence this project always shows", which only
+// the project can supply. Falling back to some other product's wording would
+// put unreviewed legal copy in a deliverable, so this fails loudly instead.
+function disclaimerFor(entry) {
+  if (entry.disclaimer !== true) return entry.disclaimer;
+  if (!COPY.disclaimer) {
+    throw new Error('A message sets `disclaimer: true` but the board has no `copy.disclaimer`. Add the exact approved sentence there — the renderer will not invent one.');
+  }
+  return COPY.disclaimer;
+}
+
+/** The context a message carries, shown identically in the composer and in the
+ *  thread.
+ *
+ *  `meta` is a second identifying line above the context value — the record,
+ *  account, product variant or version the entry belongs to. It gets its own
+ *  row rather than being prefixed onto the value: the value line is a single
+ *  ellipsized row, so a combined string drops whichever half runs past the
+ *  width, and the entry can then no longer say what it was about. Once a thread
+ *  keeps earlier entries, that line is the only thing separating an answer
+ *  about the current record from one produced before the user switched. */
 function contextChip(model, dismissible = false) {
+  const meta = model.meta ? `<span class="flowcraft-wire-context-meta">${escape(model.meta)}</span>` : '';
   return `<span class="flowcraft-wire-context">
-    <span class="flowcraft-wire-context-label">From your selection →</span>
+    <span class="flowcraft-wire-context-label">${escape(COPY.contextLabel)}</span>
+    ${meta}
     <span class="flowcraft-wire-context-value">${escape(model.context)}</span>
-    ${dismissible ? `<span class="flowcraft-wire-context-dismiss" data-hover="${model.contextHover ? 'true' : 'false'}" aria-label="Clear selection">×</span>` : ''}
+    ${dismissible ? `<span class="flowcraft-wire-context-dismiss" data-hover="${model.contextHover ? 'true' : 'false'}" aria-label="${escape(COPY.dismissLabel)}">×</span>` : ''}
   </span>`;
 }
 
@@ -106,16 +165,19 @@ function panel(model) {
     if (entry.role === 'user') {
       // Submitting sends the selection with the question, so the thread records
       // what the answer was about and not only the words typed.
-      const sentContext = entry.context ? contextChip({ context: entry.context }) : '';
+      const sentContext = entry.context ? contextChip({ context: entry.context, meta: entry.meta }) : '';
       return `<div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-sent">${sentContext}<div class="flowcraft-wire-bubble" data-role="user">${escape(entry.text)}</div></div></div>`;
     }
-    // An answer is hydrated fact first, then the model's explanation of what it
-    // means. The seam is invisible to the user; which half is source-bound is a
-    // review question and lives in the annotations.
+    // A reply reads as one continuous message. The optional parts are graded by
+    // how settled they are: `text` is stated outright, `claim` qualifies it,
+    // `depends` names what is still conditional, `next` offers one step on.
+    // Where the seam falls is a review question and lives in the annotations.
     const claim = entry.claim ? `<span class="flowcraft-wire-claim">${escape(entry.claim)}</span>` : '';
     const depends = entry.depends ? `<span class="flowcraft-wire-depends">${escape(entry.depends)}</span>` : '';
     const next = entry.next ? `<span class="flowcraft-wire-next">${escape(entry.next)} →</span>` : '';
-    return `<div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">${escape(entry.text)}${claim}${depends}${next}</div></div>`;
+    const disclaimerText = disclaimerFor(entry);
+    const disclaimer = disclaimerText ? `<span class="flowcraft-wire-disclaimer">${escape(disclaimerText)}</span>` : '';
+    return `<div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">${escape(entry.text)}${claim}${depends}${next}${disclaimer}</div></div>`;
   }).join('');
 
   const suggestions = (model.suggestions || []).length
@@ -126,12 +188,13 @@ function panel(model) {
     ${model.context ? contextChip(model, true) : ''}
     ${model.composerText
       ? `<span class="flowcraft-wire-input">${escape(model.composerText)}</span>`
-      : `<span class="flowcraft-wire-placeholder">${escape(model.placeholder || '有什麼想問的嗎？')}</span>`}
+      : `<span class="flowcraft-wire-placeholder">${escape(model.placeholder || COPY.placeholder)}</span>`}
     <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
   </div>`;
 
-  return `<aside class="flowcraft-wire-panel" aria-label="AI assistant panel">
-    <header class="flowcraft-wire-panel-header">${escape(model.title || 'AI Assistant')}</header>
+  const title = model.title || COPY.panelTitle;
+  return `<aside class="flowcraft-wire-panel" aria-label="${escape(title)}">
+    <header class="flowcraft-wire-panel-header">${escape(title)}</header>
     <div class="flowcraft-wire-panel-body">
       <div class="flowcraft-wire-messages">${messages}</div>
       ${suggestions}${composer}
@@ -148,7 +211,10 @@ const RAIL_X = FRAME_WIDTH + GUTTER;
 /** The point on the frame a note is about — on the element's edge, never on
  *  top of it. A dot dropped in the middle of a component covers the very thing
  *  the note is describing, and the reader loses both. */
-function frameWidth(state) { return state.panel ? FRAME_WIDTH_EXPANDED : FRAME_WIDTH; }
+function frameWidth(state) {
+  if (state.panel) return FRAME_WIDTH_EXPANDED;
+  return hasRail(state) ? FRAME_WIDTH : PAGE_WIDTH;
+}
 
 function edgeOf(box) { return { x: box.x + box.width + 5, y: box.y + box.height / 2 }; }
 
@@ -188,16 +254,16 @@ function targetPoint(state, id) {
     if (id === 'answer' || id === 'messages') return parts.messages;
   }
   if (id === 'trigger') {
-    const anchor = board.page.bars.find(bar => bar.id === state.trigger?.anchor);
+    const anchor = pageFor(state).bars.find(bar => bar.id === state.trigger?.anchor);
     if (!anchor) return null;
     return { x: anchor.x + anchor.width + 8, y: state.trigger.expanded ? anchor.y - 26 : anchor.y - 7 };
   }
-  // `action:解釋這段` points at one button of the trigger rather than the pair.
+  // `action:<label>` points at one button of the trigger rather than the pair.
   // A transition caused by a specific control has to leave that control, or the
   // reader is told a group of buttons produced the next state and not which.
   if (id.startsWith('action:')) {
     const wanted = id.slice(7);
-    const anchor = board.page.bars.find(bar => bar.id === state.trigger?.anchor);
+    const anchor = pageFor(state).bars.find(bar => bar.id === state.trigger?.anchor);
     const actions = state.trigger?.actions || [];
     const index = actions.indexOf(wanted);
     if (!anchor || index === -1) return null;
@@ -205,9 +271,9 @@ function targetPoint(state, id) {
     const left = right - actions.length * 58 + index * 58;
     return { x: left + 58, y: anchor.y - 25 };
   }
-  const bar = board.page.bars.find(item => item.id === id);
+  const bar = pageFor(state).bars.find(item => item.id === id);
   if (bar) return edgeOf(bar);
-  const band = board.page.bands.find(item => item.id === id);
+  const band = pageFor(state).bands.find(item => item.id === id);
   if (band) return edgeOf(band);
   return null;
 }
@@ -255,7 +321,7 @@ function annotations(state) {
     const path = `M${note.point.x},${note.point.y} L${bendX},${note.point.y} L${bendX},${cardY} L${railX},${cardY}`;
     return `<g data-kind="${escape(note.kind)}"><circle cx="${note.point.x}" cy="${note.point.y}" r="3"/><path d="${path}" fill="none"/></g>`;
   }).join('');
-  const height = Math.max(board.page.height || 698, cursor);
+  const height = Math.max(pageFor(state).height || 698, cursor);
   return { cards, leaders, height, width: railX + CARD_WIDTH };
 }
 
@@ -275,7 +341,7 @@ const indexOfState = new Map(board.states.map((state, index) => [state.sourceNod
  *  and placeholder bars are scenery; these carry meaning. */
 function obstacles(state) {
   const boxes = [];
-  const barById = new Map(board.page.bars.map(bar => [bar.id, bar]));
+  const barById = new Map(pageFor(state).bars.map(bar => [bar.id, bar]));
   for (const id of state.selections || []) {
     const bar = barById.get(id);
     if (bar) boxes.push({ x: bar.x - 3, y: bar.y - 5, width: bar.width + 6, height: bar.height + 10 });
@@ -289,7 +355,11 @@ function obstacles(state) {
         : { x: right - 4, y: anchor.y - 13, width: 13, height: 13 });
     }
   }
-  if (state.panel) boxes.push({ x: P.x, y: 0, width: P.width, height: board.page.height || 698 });
+  for (const id of state.invalid || []) {
+    const bar = barById.get(id);
+    if (bar) boxes.push({ x: bar.x - 5, y: bar.y - 5, width: bar.width + 10, height: bar.height + 10 });
+  }
+  if (state.panel) boxes.push({ x: P.x, y: 0, width: P.width, height: pageFor(state).height || 698 });
   boxes.push({ x: 15, y: 17, width: 320, height: 21 });   // address pill copy
   boxes.push({ x: 30, y: 45, width: 300, height: 26 });   // page title
   return boxes;

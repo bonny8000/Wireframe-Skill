@@ -18,6 +18,25 @@ export const EXAMPLES = [{
     { board: 'examples/flow-2-explain-this.board.json', output: 'examples/flow-2-explain-this.html' },
     { board: 'examples/flow-3-ask-about-this.board.json', output: 'examples/flow-3-ask-about-this.html' },
   ],
+}, {
+  // A form flow with no assistant, no panel and no text selection, crossing
+  // three screens. It is here so that generic products are covered by the
+  // shipped examples: a change that only suits the assistant project breaks
+  // this one first.
+  source: 'examples/expense-claim-flows.md',
+  stem: 'examples/expense-claim-flows',
+  boards: [
+    { board: 'examples/expense-claim.board.json', output: 'examples/expense-claim.html' },
+  ],
+}, {
+  // The current Selection-to-AIA scope, kept alongside the superseded framing
+  // above so both the one-click and the earlier two-entry design stay buildable.
+  source: 'examples/selection-explain-flows.md',
+  stem: 'examples/selection-explain-flows',
+  boards: [
+    { board: 'examples/flow-1-one-click-explain.board.json', output: 'examples/flow-1-one-click-explain.html' },
+    { board: 'examples/flow-2-next-selection.board.json', output: 'examples/flow-2-next-selection.html' },
+  ],
 }];
 
 function run(script, args) {

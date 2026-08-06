@@ -1,0 +1,563 @@
+{
+  "version": "1.0",
+  "source": "expense-claim-flows.md",
+  "diagrams": [
+    {
+      "version": "1.0",
+      "id": "flow-1-submit-an-expense-claim-1",
+      "title": "Flow 1: Submit an expense claim",
+      "kind": "user-flow",
+      "direction": "BT",
+      "lanes": [
+        {
+          "id": "USER",
+          "label": "LINE 1 — USER ACTION｜what the user does",
+          "type": "user",
+          "order": 0
+        },
+        {
+          "id": "SYSTEM",
+          "label": "LINE 2 — SYSTEM FLOW｜automatic／background／UI",
+          "type": "system",
+          "order": 1
+        }
+      ],
+      "nodes": [
+        {
+          "id": "U1",
+          "label": "Open claims list",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U2",
+          "label": "Start a new claim",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U3",
+          "label": "Fill amount, date and category",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U4",
+          "label": "Submit the claim",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U5",
+          "label": "See the claim in the list",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S1",
+          "label": "Load this user's claims",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "D1",
+          "label": "Any claims yet?",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "R1",
+          "label": "Show the list",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "R2",
+          "label": "Show the empty state",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S2",
+          "label": "Validate the required fields",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "D2",
+          "label": "All fields valid?",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "X1",
+          "label": "Mark the fields that need fixing",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S3",
+          "label": "Post the claim",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "D3",
+          "label": "Accepted?",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "R3",
+          "label": "Add the row with status Pending",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X2",
+          "label": "Keep the form and everything typed",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "U1",
+          "to": "U2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e2",
+          "from": "U2",
+          "to": "U3",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e3",
+          "from": "U3",
+          "to": "U4",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e4",
+          "from": "U4",
+          "to": "U5",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e5",
+          "from": "S1",
+          "to": "D1",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e6",
+          "from": "D1",
+          "to": "R1",
+          "label": "Yes",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e7",
+          "from": "D1",
+          "to": "R2",
+          "label": "No",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e8",
+          "from": "S2",
+          "to": "D2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e9",
+          "from": "D2",
+          "to": "X1",
+          "label": "No",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e10",
+          "from": "D2",
+          "to": "S3",
+          "label": "Yes",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e11",
+          "from": "S3",
+          "to": "D3",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e12",
+          "from": "D3",
+          "to": "R3",
+          "label": "Yes",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e13",
+          "from": "D3",
+          "to": "X2",
+          "label": "No",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e14",
+          "from": "U1",
+          "to": "S1",
+          "label": "① Open",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e15",
+          "from": "R2",
+          "to": "U2",
+          "label": "② Empty state",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e16",
+          "from": "R1",
+          "to": "U2",
+          "label": "② List",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e17",
+          "from": "U4",
+          "to": "S2",
+          "label": "③ Submit",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e18",
+          "from": "R3",
+          "to": "U5",
+          "label": "④ Claim added",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e19",
+          "from": "X1",
+          "to": "U3",
+          "label": "Fix and resubmit",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        },
+        {
+          "id": "e20",
+          "from": "X2",
+          "to": "U4",
+          "label": "Retry",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        }
+      ]
+    }
+  ],
+  "wireframeMapping": {
+    "version": "1.0",
+    "source": "expense-claim-flows.md",
+    "flows": [
+      {
+        "flowId": "flow-1-submit-an-expense-claim-1",
+        "title": "Flow 1: Submit an expense claim",
+        "touchpoints": [
+          {
+            "id": "flow-1-submit-an-expense-claim-1-ui-1",
+            "order": 1,
+            "sourceNodeId": "U1",
+            "label": "Open claims list",
+            "type": "interaction",
+            "suggestedComponent": "BrowserFrame",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-submit-an-expense-claim-1-ui-2",
+            "order": 2,
+            "sourceNodeId": "U2",
+            "label": "Start a new claim",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-submit-an-expense-claim-1-ui-3",
+            "order": 3,
+            "sourceNodeId": "R1",
+            "label": "Show the list",
+            "type": "feedback-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-submit-an-expense-claim-1-ui-4",
+            "order": 4,
+            "sourceNodeId": "R2",
+            "label": "Show the empty state",
+            "type": "feedback-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-submit-an-expense-claim-1-ui-5",
+            "order": 5,
+            "sourceNodeId": "U3",
+            "label": "Fill amount, date and category",
+            "type": "interaction",
+            "suggestedComponent": "WireInput + WireButton",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-submit-an-expense-claim-1-ui-6",
+            "order": 6,
+            "sourceNodeId": "U4",
+            "label": "Submit the claim",
+            "type": "interaction",
+            "suggestedComponent": "WireInput + WireButton",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-submit-an-expense-claim-1-ui-7",
+            "order": 7,
+            "sourceNodeId": "X1",
+            "label": "Mark the fields that need fixing",
+            "type": "error-state",
+            "suggestedComponent": "Inline error state on the originating surface",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-submit-an-expense-claim-1-ui-8",
+            "order": 8,
+            "sourceNodeId": "U5",
+            "label": "See the claim in the list",
+            "type": "interaction",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-submit-an-expense-claim-1-ui-9",
+            "order": 9,
+            "sourceNodeId": "R3",
+            "label": "Add the row with status Pending",
+            "type": "feedback-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-submit-an-expense-claim-1-ui-10",
+            "order": 10,
+            "sourceNodeId": "X2",
+            "label": "Keep the form and everything typed",
+            "type": "blocked-state",
+            "suggestedComponent": "Inline unchanged state on the originating surface",
+            "reviewRequired": true
+          }
+        ],
+        "backgroundNodes": [
+          {
+            "id": "S1",
+            "label": "Load this user's claims",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "D1",
+            "label": "Any claims yet?",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "S2",
+            "label": "Validate the required fields",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "D2",
+            "label": "All fields valid?",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "S3",
+            "label": "Post the claim",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "D3",
+            "label": "Accepted?",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          }
+        ],
+        "qualityGate": [
+          "Every user action has a visible affordance",
+          "Every response/error has a UI state",
+          "Background nodes remain outside the wireframe",
+          "Screen boundaries are confirmed by a designer"
+        ]
+      }
+    ]
+  }
+}

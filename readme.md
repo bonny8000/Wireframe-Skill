@@ -2,6 +2,26 @@
 
 Flowcraft is a reusable visual system for readable user flows, system/evidence swimlanes, screenshot redlines, and low/mid-fi wireframes. It supports HTML/React output and provides the specifications needed to recreate the same components natively in Figma.
 
+It is product-agnostic. The visual contract, the layout engine and the pipeline belong to the system; every visible word, every screen and the question of whether there is a side panel at all belong to the board being drawn. Starting on a product Flowcraft has not seen before, read `references/new-project-checklist.md`.
+
+## Worked examples
+
+Three, kept buildable so that a change which only suits one shape of product breaks another first:
+
+- **`examples/expense-claim.html`** — a plain CRUD form: no assistant, no side panel, no text selection, crossing three screens, with field-level errors. The generic case.
+- **`examples/flow-1-one-click-explain.html`, `flow-2-next-selection.html`** — the current Selection-to-AIA scope: a contextual action anchored to selected text, answers in a side panel, a standing disclaimer under every reply.
+- **`examples/flow-1-selection-trigger.html`, `flow-2-explain-this.html`, `flow-3-ask-about-this.html`** — an earlier, superseded design for the same product, kept because it exercises components the current one does not (a collapsed dot trigger, two entry points, suggestion chips, a composer).
+
+## What changed in v0.6
+
+- Project copy left the renderer. A board declares its own `copy`; `disclaimer: true` renders `copy.disclaimer` and fails loudly when the project has not supplied one, rather than reusing another product's approved sentence.
+- A state may override `page`, so one board can walk across several screens instead of showing a single screen in several states.
+- `page.rail: false` removes the reserved side-panel edge for products that have none.
+- Added `invalid: [...]` for fields the product marks as needing correction — a fail mode a board could previously only describe in prose.
+- Component suggestions only propose panel components for flows that are actually conversational; `WireInput` no longer routes every form field in every product into a side panel it does not have. The `assistant-panel` surface is now `side-panel`.
+- The rule-coverage check derives its file list from the example registry, so a new example extends the check automatically.
+- `sku` on a context chip became `meta`: the record, account or version an entry belongs to.
+
 ## What changed in v0.5
 
 - Added Flow 3 (`examples/flow-3-ask-about-this.html`): suggestion questions before typing, a chosen suggestion editable in the composer, submission carrying the selection into the thread, and the clarification and failure states.
@@ -44,7 +64,7 @@ Flowcraft is a reusable visual system for readable user flows, system/evidence s
 
 ## Principles
 
-1. Separate user flow from system flow. The user lane contains only actions users take and feedback they can perceive. Automatic intent routing, context resolution, retrieval, validation, and answer assembly belong in system or evidence lanes.
+1. Separate user flow from system flow. The user lane contains only actions users take and feedback they can perceive. Routing, context resolution, retrieval, validation and response assembly belong in system or evidence lanes.
 2. Preserve relationships. Align related events across lanes and use cross-lane connectors only at trigger or response points.
 3. Use one reading direction. A canvas may be horizontal or vertical, but avoid switching direction inside the primary path.
 4. Keep text readable. Labels wrap by default; use compact density instead of shrinking type.
@@ -73,7 +93,7 @@ Open `templates/README.md` and select one of the declarative starting points: li
 
 Install React in the consuming project, import `styles.css`, then import components from `index.js`.
 
-Example composition: `FlowCanvas` → multiple `Swimlane` components → `FlowNode` and connectors. Use `BrowserFrame` → `SidePanel` → `ChatPanel` for Selection-to-AIA website concepts.
+Example composition: `FlowCanvas` → multiple `Swimlane` components → `FlowNode` and connectors. Use `BrowserFrame` → `SidePanel` → `ChatPanel` for website concepts with a side panel, and `BrowserFrame` alone for products without one.
 
 For generated flows, compile `user-flows.md` and pass one `document.diagrams[]` entry to `AutoFlowDiagram`. It automatically assigns ranks, separates semantic lanes, routes orthogonal connections, and partitions large diagrams at rank boundaries.
 
@@ -107,4 +127,4 @@ The default review-ready compositions are specified in `references/formal-flow-v
 
 ## Source and publishing notes
 
-The visual structure was informed by the reference screenshots in `refs/`: numbered process cards, branch/merge diagrams, technical detail rails, comparisons, redlines, and dark wireframes. The wireframe contract comes from `refs/selection-board-reference.png` and the three annotation-card references (`refs/annotation-interaction.png`, `refs/annotation-content.png`, `refs/annotation-ux-note.png`). Do not publish the bundled Queens or TeX Gyre Pagella files until their redistribution licenses are confirmed. Choose and add an open-source license before making the repository public.
+The visual structure was informed by the reference screenshots in `refs/`: numbered process cards, branch/merge diagrams, technical detail rails, comparisons, redlines, and dark wireframes. The wireframe contract was derived from `refs/selection-board-reference.png` and the three annotation-card references (`refs/annotation-interaction.png`, `refs/annotation-content.png`, `refs/annotation-ux-note.png`). It was drawn from one product's board but is not specific to it; where a rule only makes sense for a conversational product, the spec says so. Do not publish the bundled Queens or TeX Gyre Pagella files until their redistribution licenses are confirmed. Choose and add an open-source license before making the repository public.

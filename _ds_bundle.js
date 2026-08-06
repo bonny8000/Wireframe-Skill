@@ -1176,6 +1176,7 @@
         const ranks = rankDiagram(diagram);
         const declared = new Map(diagram.nodes.map((node, index) => [node.id, index]));
         const candidates = diagram.nodes.filter((node) => node.uiCandidate).sort((a, b) => (ranks.get(a.id) || 0) - (ranks.get(b.id) || 0) || declared.get(a.id) - declared.get(b.id));
+        const conversational = diagram.nodes.some((node) => CONVERSATIONAL.test(node.label));
         const touchpoints = candidates.map((node, index) => {
           const type = touchpointType(node);
           return {
@@ -1184,7 +1185,7 @@
             sourceNodeId: node.id,
             label: node.label,
             type,
-            suggestedComponent: suggestWireframeComponent(node.label, node.kind, type),
+            suggestedComponent: suggestWireframeComponent(node.label, node.kind, type, conversational),
             reviewRequired: true
           };
         });
@@ -1205,7 +1206,8 @@
     if (node.kind === "business-result") return "result-state";
     return "feedback-state";
   }
-  function suggestWireframeComponent(label, kind, type) {
+  var CONVERSATIONAL = /assistant|chat|conversation|panel|message|助理|對話|面板|訊息|回答/i;
+  function suggestWireframeComponent(label, kind, type, conversational = false) {
     if (/不顯示.*trigger|no trigger/i.test(label)) return "BrowserFrame with absent trigger state";
     if (/trigger/i.test(label)) return "FloatingTrigger anchored to SelectionHighlight";
     if (/點擊|click|tap/i.test(label) && /explain|ask|解釋|提問|問/i.test(label)) return "FloatingTrigger anchored to SelectionHighlight";
@@ -1215,19 +1217,26 @@
     if (/改選|重新選取|reselect|select another/i.test(label)) return "SelectionHighlight + FloatingTrigger";
     if (/清除 context|clear context|取代 context|replace context|清空 context/i.test(label)) return "ChatPanel + MessageBubble";
     if (type === "blocked-state") return "Inline unchanged state on the originating surface";
-    if (kind === "error") return /modal|dialog|彈窗|對話框/i.test(label) ? "WireModal or inline error state" : "ChatPanel + MessageBubble (inline failure)";
+    if (kind === "error") {
+      if (/modal|dialog|彈窗|對話框/i.test(label)) return "WireModal or inline error state";
+      return conversational ? "ChatPanel + MessageBubble (inline failure)" : "Inline error state on the originating surface";
+    }
     if (/選取|反白|selection/i.test(label)) return "SelectionHighlight + FloatingTrigger";
-    if (/輸入|問題|submit|送出/i.test(label)) return "ChatPanel + WireInput + WireButton";
-    if (/閱讀|顯示|回答|說明/i.test(label)) return "ChatPanel + MessageBubble";
-    if (/AIA|assistant|panel/i.test(label)) return "BrowserFrame + SidePanel";
-    if (/開啟|產品頁|網站|page/i.test(label)) return "BrowserFrame";
+    if (/輸入|問題|submit|送出|填寫|fill|form/i.test(label)) {
+      return conversational ? "ChatPanel + WireInput + WireButton" : "WireInput + WireButton";
+    }
+    if (/閱讀|顯示|回答|說明|read|show|see/i.test(label)) {
+      return conversational ? "ChatPanel + MessageBubble" : "WireBlock + WireText";
+    }
+    if (/AIA|assistant|panel|助理|面板/i.test(label)) return "BrowserFrame + SidePanel";
+    if (/開啟|產品頁|網站|page|list|open/i.test(label)) return "BrowserFrame";
     return kind === "user-action" ? "WireButton or contextual control" : "WireBlock + WireText";
   }
 
   // lib/wireframe-plan.js
   var SURFACES = {
     "host-page": { name: "Host website", frame: "BrowserFrame" },
-    "assistant-panel": { name: "AI assistant panel", frame: "SidePanel + ChatPanel" },
+    "side-panel": { name: "Side panel", frame: "SidePanel" },
     "modal-or-inline-error": { name: "Error presentation", frame: "WireModal or inline state" },
     // Not a surface this wireframe draws. A handoff hands the context to screens
     // that already exist and are owned by another flow; naming it keeps the exit
@@ -1239,7 +1248,8 @@
     if (touchpoint.type === "blocked-state") return { surface: previous, surfaceConfidence: "continues-previous" };
     if (/downstream|out of scope/i.test(hint)) return { surface: "downstream-journey", surfaceConfidence: "derived" };
     if (/BrowserFrame|SelectionHighlight|FloatingTrigger/.test(hint)) return { surface: "host-page", surfaceConfidence: "derived" };
-    if (/SidePanel|ChatPanel|MessageBubble|WireInput/.test(hint)) return { surface: "assistant-panel", surfaceConfidence: "derived" };
+    if (/SidePanel|ChatPanel|MessageBubble/.test(hint)) return { surface: "side-panel", surfaceConfidence: "derived" };
+    if (/^Wire[A-Za-z]+( \+ Wire[A-Za-z]+)*$/.test(hint.trim())) return { surface: previous, surfaceConfidence: "continues-previous" };
     if (/Modal/.test(hint)) return { surface: "modal-or-inline-error", surfaceConfidence: "derived" };
     return { surface: previous, surfaceConfidence: "assumed" };
   }
@@ -1277,7 +1287,7 @@
         for (let index = 1; index < flow.touchpoints.length; index += 1) {
           transitions.push({ from: flow.touchpoints[index - 1].id, to: flow.touchpoints[index].id, trigger: flow.touchpoints[index - 1].type === "interaction" ? "user action" : "system feedback", requiresReview: true });
         }
-        return { flowId: flow.flowId, title: flow.title, sequence, surfaces: ordered, transitions, excludedBackgroundBehavior: flow.backgroundNodes, qualityGate: [...flow.qualityGate, "A designer confirms where one screen ends and another begins", "All required states are shown directly in review output rather than hidden behind tabs", "Contextual actions are anchored to the content that triggered them", "A stable edge is reserved for later assistant-panel expansion", "Loading, empty, error, and success states are represented when applicable"] };
+        return { flowId: flow.flowId, title: flow.title, sequence, surfaces: ordered, transitions, excludedBackgroundBehavior: flow.backgroundNodes, qualityGate: [...flow.qualityGate, "A designer confirms where one screen ends and another begins", "All required states are shown directly in review output rather than hidden behind tabs", "Contextual actions are anchored to the content that triggered them", "A stable edge is reserved for later side-panel expansion", "Loading, empty, error, and success states are represented when applicable"] };
       })
     };
   }

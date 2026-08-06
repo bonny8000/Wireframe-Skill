@@ -3,102 +3,272 @@
   "flowId": "flow-3-使用-ask-about-this-提出問題-4",
   "title": "Flow 3：使用 Ask about this 提出問題",
   "lede": "使用者對已選取的規格按下「快速提問」，AI 助理展開並先給幾個跟這段內容有關的建議問題。使用者可以選一個、改寫，或自己打。送出後才判斷意圖並產生回答；回答一樣是先給綁定官方來源的事實，再接上說明。",
+  "copy": {
+    "contextLabel": "From your selection →",
+    "panelTitle": "AI Assistant",
+    "placeholder": "有什麼想問的嗎？",
+    "dismissLabel": "Clear selection"
+  },
   "page": {
     "url": "https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/",
     "title": "ROG Zephyrus G14 (2026) GU405",
     "bands": [
-      { "id": "hero", "x": 0, "y": 85, "width": 567, "height": 227 },
-      { "id": "media", "x": 141, "y": 366, "width": 286, "height": 147 },
-      { "id": "footer", "x": 0, "y": 670, "width": 567, "height": 28 }
+      {
+        "id": "hero",
+        "x": 0,
+        "y": 85,
+        "width": 567,
+        "height": 227
+      },
+      {
+        "id": "media",
+        "x": 141,
+        "y": 366,
+        "width": 286,
+        "height": 147
+      },
+      {
+        "id": "footer",
+        "x": 0,
+        "y": 670,
+        "width": 567,
+        "height": 28
+      }
     ],
     "bars": [
-      { "id": "spec-h1", "x": 317, "y": 133, "width": 214, "height": 14, "weight": "heading" },
-      { "id": "spec-h2", "x": 317, "y": 157, "width": 160, "height": 14, "weight": "heading" },
-      { "id": "spec-1", "x": 317, "y": 198, "width": 214, "height": 9 },
-      { "id": "spec-2", "x": 317, "y": 217, "width": 214, "height": 9 },
-      { "id": "spec-3", "x": 317, "y": 236, "width": 214, "height": 9 },
-      { "id": "spec-4", "x": 317, "y": 255, "width": 142, "height": 9 },
-      { "id": "body-1", "x": 97, "y": 542, "width": 374, "height": 9 },
-      { "id": "body-2", "x": 97, "y": 561, "width": 374, "height": 9 },
-      { "id": "body-3", "x": 160, "y": 580, "width": 248, "height": 9 }
+      {
+        "id": "spec-h1",
+        "x": 317,
+        "y": 133,
+        "width": 214,
+        "height": 14,
+        "weight": "heading"
+      },
+      {
+        "id": "spec-h2",
+        "x": 317,
+        "y": 157,
+        "width": 160,
+        "height": 14,
+        "weight": "heading"
+      },
+      {
+        "id": "spec-1",
+        "x": 317,
+        "y": 198,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-2",
+        "x": 317,
+        "y": 217,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-3",
+        "x": 317,
+        "y": 236,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-4",
+        "x": 317,
+        "y": 255,
+        "width": 142,
+        "height": 9
+      },
+      {
+        "id": "body-1",
+        "x": 97,
+        "y": 542,
+        "width": 374,
+        "height": 9
+      },
+      {
+        "id": "body-2",
+        "x": 97,
+        "y": 561,
+        "width": 374,
+        "height": 9
+      },
+      {
+        "id": "body-3",
+        "x": 160,
+        "y": 580,
+        "width": 248,
+        "height": 9
+      }
     ],
-    "scrollbar": { "x": 531, "from": 327, "count": 8, "step": 17, "activeIndex": 2 }
+    "scrollbar": {
+      "x": 531,
+      "from": 327,
+      "count": 8,
+      "step": 17,
+      "activeIndex": 2
+    }
   },
   "states": [
     {
       "sourceNodeId": "U1",
       "label": "使用者點擊「快速提問」",
       "outcome": "happy",
-      "selections": ["spec-h1", "spec-h2"],
-      "trigger": { "anchor": "spec-h1", "expanded": true, "actions": ["解釋這段", "快速提問"] },
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
+      "trigger": {
+        "anchor": "spec-h1",
+        "expanded": true,
+        "actions": [
+          "解釋這段",
+          "快速提問"
+        ]
+      },
       "annotations": [
-        { "kind": "interaction", "target": "trigger", "body": "「快速提問」開啟對話並保留選取內容，讓使用者自己決定要問什麼。" },
-        { "kind": "note", "target": "rail", "body": "與 Flow 2 共用同一個觸發點與同一條邊。兩個入口的差別在展開後，不在頁面上。" }
+        {
+          "kind": "interaction",
+          "target": "trigger",
+          "body": "「快速提問」開啟對話並保留選取內容，讓使用者自己決定要問什麼。"
+        },
+        {
+          "kind": "note",
+          "target": "rail",
+          "body": "與 Flow 2 共用同一個觸發點與同一條邊。兩個入口的差別在展開後，不在頁面上。"
+        }
       ]
     },
     {
       "sourceNodeId": "S1",
       "label": "顯示建議問題與輸入框",
       "outcome": "happy",
-      "selections": ["spec-h1", "spec-h2"],
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
       "panel": {
         "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
-        "suggestions": ["這張顯卡的效能？", "這張顯卡是否足夠支援 3A 大作？"],
+        "suggestions": [
+          "這張顯卡的效能？",
+          "這張顯卡是否足夠支援 3A 大作？"
+        ],
         "placeholder": "有什麼想問的嗎？",
         "messages": []
       },
-      "from": { "state": "U1", "via": "action:快速提問", "label": "點擊「快速提問」" },
+      "from": {
+        "state": "U1",
+        "via": "action:快速提問",
+        "label": "點擊「快速提問」"
+      },
       "annotations": [
-        { "kind": "interaction", "target": "suggestions", "body": "建議問題出現在使用者輸入之前，內容跟著選取的規格走。使用者可以選一個、忽略它們，或直接自己打。" },
-        { "kind": "content", "target": "suggestions", "body": "建議問題的數量與語氣待確認；兩則是目前提案，要能在不同規格類型下都成立。" },
-        { "kind": "note", "target": "composer", "body": "選取內容留在輸入框，對話還沒有任何訊息。這個狀態只是把問題的起點準備好。" }
+        {
+          "kind": "interaction",
+          "target": "suggestions",
+          "body": "建議問題出現在使用者輸入之前，內容跟著選取的規格走。使用者可以選一個、忽略它們，或直接自己打。"
+        },
+        {
+          "kind": "content",
+          "target": "suggestions",
+          "body": "建議問題的數量與語氣待確認；兩則是目前提案，要能在不同規格類型下都成立。"
+        },
+        {
+          "kind": "note",
+          "target": "composer",
+          "body": "選取內容留在輸入框，對話還沒有任何訊息。這個狀態只是把問題的起點準備好。"
+        }
       ]
     },
     {
       "sourceNodeId": "U2",
       "label": "使用者選擇建議問題",
       "outcome": "happy",
-      "selections": ["spec-h1", "spec-h2"],
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
       "panel": {
         "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
-        "suggestions": ["這張顯卡的效能？", "這張顯卡是否足夠支援 3A 大作？"],
+        "suggestions": [
+          "這張顯卡的效能？",
+          "這張顯卡是否足夠支援 3A 大作？"
+        ],
         "composerText": "這張顯卡是否足夠支援 3A 大作？",
         "messages": []
       },
-      "from": { "state": "S1", "via": "suggestions", "label": "點選一則建議問題" },
+      "from": {
+        "state": "S1",
+        "via": "suggestions",
+        "label": "點選一則建議問題"
+      },
       "annotations": [
-        { "kind": "interaction", "target": "composer", "body": "點選建議問題後文字帶入輸入框，游標留在後面，使用者可以先改寫再送出。" },
-        { "kind": "note", "target": "suggestions", "body": "建議問題留在原位。使用者可能改選另一則，或把帶入的文字全部刪掉自己打。" }
+        {
+          "kind": "interaction",
+          "target": "composer",
+          "body": "點選建議問題後文字帶入輸入框，游標留在後面，使用者可以先改寫再送出。"
+        },
+        {
+          "kind": "note",
+          "target": "suggestions",
+          "body": "建議問題留在原位。使用者可能改選另一則，或把帶入的文字全部刪掉自己打。"
+        }
       ]
     },
     {
       "sourceNodeId": "U3",
       "label": "使用者送出問題",
       "outcome": "happy",
-      "selections": ["spec-h1", "spec-h2"],
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
       "panel": {
         "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
         "placeholder": "有什麼想問的嗎？",
         "messages": [
-          { "role": "user", "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片", "text": "這張顯卡是否足夠支援 3A 大作？" }
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "這張顯卡是否足夠支援 3A 大作？"
+          }
         ]
       },
-      "from": { "state": "U2", "via": "composer", "label": "送出" },
+      "from": {
+        "state": "U2",
+        "via": "composer",
+        "label": "送出"
+      },
       "annotations": [
-        { "kind": "interaction", "target": "answer", "body": "送出後選取內容跟著問句進到對話裡，建議問題收起，輸入框回到空白。" },
-        { "kind": "note", "target": "composer", "body": "選取內容仍然留在輸入框，下一個問題還是問同一段內容。" }
+        {
+          "kind": "interaction",
+          "target": "answer",
+          "body": "送出後選取內容跟著問句進到對話裡，建議問題收起，輸入框回到空白。"
+        },
+        {
+          "kind": "note",
+          "target": "composer",
+          "body": "選取內容仍然留在輸入框，下一個問題還是問同一段內容。"
+        }
       ]
     },
     {
       "sourceNodeId": "R1",
       "label": "顯示回答",
       "outcome": "happy",
-      "selections": ["spec-h1", "spec-h2"],
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
       "panel": {
         "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
         "placeholder": "有什麼想問的嗎？",
         "messages": [
-          { "role": "user", "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片", "text": "這張顯卡是否足夠支援 3A 大作？" },
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "這張顯卡是否足夠支援 3A 大作？"
+          },
           {
             "role": "assistant",
             "text": "這台 ROG Zephyrus G14 (2026) GU405 搭載 NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片，顯示記憶體 8GB GDDR7。",
@@ -107,46 +277,94 @@
           }
         ]
       },
-      "from": { "state": "U3", "via": "answer", "label": "產生回答" },
+      "from": {
+        "state": "U3",
+        "via": "answer",
+        "label": "產生回答"
+      },
       "annotations": [
-        { "kind": "interaction", "target": "answer", "body": "回答依使用者問的問題組織，不是把選取內容重述一次。" },
-        { "kind": "note", "target": "answer", "body": "先給綁定官方來源的事實，再說明這個等級代表什麼，最後才是跟個別機器設定有關的部分。" },
-        { "kind": "content", "target": "answer", "body": "說明維持在同級距產品都成立的範圍，不對個別使用情境下保證。" }
+        {
+          "kind": "interaction",
+          "target": "answer",
+          "body": "回答依使用者問的問題組織，不是把選取內容重述一次。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "先給綁定官方來源的事實，再說明這個等級代表什麼，最後才是跟個別機器設定有關的部分。"
+        },
+        {
+          "kind": "content",
+          "target": "answer",
+          "body": "說明維持在同級距產品都成立的範圍，不對個別使用情境下保證。"
+        }
       ]
     },
     {
       "sourceNodeId": "R3",
       "label": "問題不夠明確時，先問一個問題",
       "outcome": "happy",
-      "selections": ["spec-h1", "spec-h2"],
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
       "panel": {
         "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
         "placeholder": "有什麼想問的嗎？",
         "messages": [
-          { "role": "user", "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片", "text": "夠用嗎？" },
-          { "role": "assistant", "text": "想知道這張顯卡在哪一種使用情境下夠用？例如遊戲、影像剪輯，或是 3D 算圖。" }
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "夠用嗎？"
+          },
+          {
+            "role": "assistant",
+            "text": "想知道這張顯卡在哪一種使用情境下夠用？例如遊戲、影像剪輯，或是 3D 算圖。"
+          }
         ]
       },
       "annotations": [
-        { "kind": "interaction", "target": "answer", "body": "問題不夠明確時只問一個最能推進的問題，不要一次列出所有可能。" },
-        { "kind": "note", "target": "answer", "body": "澄清也是回答的一種，出現在同一個位置。使用者補完之後就接回一般的回答流程。" }
+        {
+          "kind": "interaction",
+          "target": "answer",
+          "body": "問題不夠明確時只問一個最能推進的問題，不要一次列出所有可能。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "澄清也是回答的一種，出現在同一個位置。使用者補完之後就接回一般的回答流程。"
+        }
       ]
     },
     {
       "sourceNodeId": "X1",
       "label": "Fail Mode: 問題無法送出",
       "outcome": "fail",
-      "selections": ["spec-h1", "spec-h2"],
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
       "panel": {
         "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
         "composerText": "這張顯卡是否足夠支援 3A 大作？",
         "messages": [
-          { "role": "assistant", "text": "目前無法送出問題，請稍後再試一次。你打的內容跟選取的規格都保留著。" }
+          {
+            "role": "assistant",
+            "text": "目前無法送出問題，請稍後再試一次。你打的內容跟選取的規格都保留著。"
+          }
         ]
       },
       "annotations": [
-        { "kind": "interaction", "target": "composer", "body": "送不出去時輸入框的文字保留，使用者按一次送出就好。" },
-        { "kind": "note", "target": "answer", "body": "只說使用者現在能做什麼。" }
+        {
+          "kind": "interaction",
+          "target": "composer",
+          "body": "送不出去時輸入框的文字保留，使用者按一次送出就好。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "只說使用者現在能做什麼。"
+        }
       ]
     }
   ],

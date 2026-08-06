@@ -48,7 +48,11 @@ for (const directory of SCANNED) await scanForRawColor(directory);
 // the leader lines a promise the spec kept and the output did not.
 const stylesheets = (await Promise.all(['styles/formal-flow.css', 'styles/formal-wireframe.css']
   .map(file => readFile(resolve(root, file), 'utf8')))).join('\n');
-const rendered = (await Promise.all(['examples/flow-1-selection-trigger.html', 'examples/flow-2-explain-this.html', 'examples/flow-3-ask-about-this.html', 'examples/aia-user-flows.html']
+// Derived from the example registry rather than listed here, so adding an
+// example extends this check automatically. A hand-kept list quietly stops
+// covering the newest output, which is the output most likely to be wrong.
+const renderedFiles = EXAMPLES.flatMap(example => [`${example.stem}.html`, ...(example.boards || []).map(board => board.output)]);
+const rendered = (await Promise.all(renderedFiles
   .map(file => readFile(resolve(root, file), 'utf8').catch(() => '')))).join('\n');
 const emitted = new Set([...rendered.matchAll(/class="([^"]*flowcraft[^"]*)"/g)]
   .flatMap(match => match[1].split(/\s+/)).filter(name => name.startsWith('flowcraft')));

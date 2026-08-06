@@ -1,0 +1,377 @@
+{
+  "version": "1.0",
+  "source": "expense-claim-flows.md",
+  "flows": [
+    {
+      "flowId": "flow-1-submit-an-expense-claim-1",
+      "title": "Flow 1: Submit an expense claim",
+      "sequence": [
+        {
+          "step": 1,
+          "id": "flow-1-submit-an-expense-claim-1-ui-1",
+          "sourceNodeId": "U1",
+          "label": "Open claims list",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "BrowserFrame",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 2,
+          "id": "flow-1-submit-an-expense-claim-1-ui-2",
+          "sourceNodeId": "U2",
+          "label": "Start a new claim",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 3,
+          "id": "flow-1-submit-an-expense-claim-1-ui-3",
+          "sourceNodeId": "R1",
+          "label": "Show the list",
+          "type": "feedback-state",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "WireBlock + WireText",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 4,
+          "id": "flow-1-submit-an-expense-claim-1-ui-4",
+          "sourceNodeId": "R2",
+          "label": "Show the empty state",
+          "type": "feedback-state",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "WireBlock + WireText",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 5,
+          "id": "flow-1-submit-an-expense-claim-1-ui-5",
+          "sourceNodeId": "U3",
+          "label": "Fill amount, date and category",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "WireInput + WireButton",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 6,
+          "id": "flow-1-submit-an-expense-claim-1-ui-6",
+          "sourceNodeId": "U4",
+          "label": "Submit the claim",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "WireInput + WireButton",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 7,
+          "id": "flow-1-submit-an-expense-claim-1-ui-7",
+          "sourceNodeId": "X1",
+          "label": "Mark the fields that need fixing",
+          "type": "error-state",
+          "surface": "host-page",
+          "surfaceConfidence": "assumed",
+          "component": "Inline error state on the originating surface",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 8,
+          "id": "flow-1-submit-an-expense-claim-1-ui-8",
+          "sourceNodeId": "U5",
+          "label": "See the claim in the list",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "WireBlock + WireText",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 9,
+          "id": "flow-1-submit-an-expense-claim-1-ui-9",
+          "sourceNodeId": "R3",
+          "label": "Add the row with status Pending",
+          "type": "feedback-state",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "WireBlock + WireText",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 10,
+          "id": "flow-1-submit-an-expense-claim-1-ui-10",
+          "sourceNodeId": "X2",
+          "label": "Keep the form and everything typed",
+          "type": "blocked-state",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "Inline unchanged state on the originating surface",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        }
+      ],
+      "surfaces": [
+        {
+          "id": "host-page",
+          "name": "Host website",
+          "frame": "BrowserFrame",
+          "states": [
+            {
+              "step": 1,
+              "id": "flow-1-submit-an-expense-claim-1-ui-1",
+              "sourceNodeId": "U1",
+              "label": "Open claims list",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "BrowserFrame",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 2,
+              "id": "flow-1-submit-an-expense-claim-1-ui-2",
+              "sourceNodeId": "U2",
+              "label": "Start a new claim",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "assumed",
+              "component": "WireButton or contextual control",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 3,
+              "id": "flow-1-submit-an-expense-claim-1-ui-3",
+              "sourceNodeId": "R1",
+              "label": "Show the list",
+              "type": "feedback-state",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "WireBlock + WireText",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 4,
+              "id": "flow-1-submit-an-expense-claim-1-ui-4",
+              "sourceNodeId": "R2",
+              "label": "Show the empty state",
+              "type": "feedback-state",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "WireBlock + WireText",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 5,
+              "id": "flow-1-submit-an-expense-claim-1-ui-5",
+              "sourceNodeId": "U3",
+              "label": "Fill amount, date and category",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "WireInput + WireButton",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 6,
+              "id": "flow-1-submit-an-expense-claim-1-ui-6",
+              "sourceNodeId": "U4",
+              "label": "Submit the claim",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "WireInput + WireButton",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 7,
+              "id": "flow-1-submit-an-expense-claim-1-ui-7",
+              "sourceNodeId": "X1",
+              "label": "Mark the fields that need fixing",
+              "type": "error-state",
+              "surface": "host-page",
+              "surfaceConfidence": "assumed",
+              "component": "Inline error state on the originating surface",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 8,
+              "id": "flow-1-submit-an-expense-claim-1-ui-8",
+              "sourceNodeId": "U5",
+              "label": "See the claim in the list",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "WireBlock + WireText",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 9,
+              "id": "flow-1-submit-an-expense-claim-1-ui-9",
+              "sourceNodeId": "R3",
+              "label": "Add the row with status Pending",
+              "type": "feedback-state",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "WireBlock + WireText",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 10,
+              "id": "flow-1-submit-an-expense-claim-1-ui-10",
+              "sourceNodeId": "X2",
+              "label": "Keep the form and everything typed",
+              "type": "blocked-state",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "Inline unchanged state on the originating surface",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "from": "flow-1-submit-an-expense-claim-1-ui-1",
+          "to": "flow-1-submit-an-expense-claim-1-ui-2",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-submit-an-expense-claim-1-ui-2",
+          "to": "flow-1-submit-an-expense-claim-1-ui-3",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-submit-an-expense-claim-1-ui-3",
+          "to": "flow-1-submit-an-expense-claim-1-ui-4",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-submit-an-expense-claim-1-ui-4",
+          "to": "flow-1-submit-an-expense-claim-1-ui-5",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-submit-an-expense-claim-1-ui-5",
+          "to": "flow-1-submit-an-expense-claim-1-ui-6",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-submit-an-expense-claim-1-ui-6",
+          "to": "flow-1-submit-an-expense-claim-1-ui-7",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-submit-an-expense-claim-1-ui-7",
+          "to": "flow-1-submit-an-expense-claim-1-ui-8",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-submit-an-expense-claim-1-ui-8",
+          "to": "flow-1-submit-an-expense-claim-1-ui-9",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-submit-an-expense-claim-1-ui-9",
+          "to": "flow-1-submit-an-expense-claim-1-ui-10",
+          "trigger": "system feedback",
+          "requiresReview": true
+        }
+      ],
+      "excludedBackgroundBehavior": [
+        {
+          "id": "S1",
+          "label": "Load this user's claims",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "D1",
+          "label": "Any claims yet?",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S2",
+          "label": "Validate the required fields",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "D2",
+          "label": "All fields valid?",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S3",
+          "label": "Post the claim",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "D3",
+          "label": "Accepted?",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        }
+      ],
+      "qualityGate": [
+        "Every user action has a visible affordance",
+        "Every response/error has a UI state",
+        "Background nodes remain outside the wireframe",
+        "Screen boundaries are confirmed by a designer",
+        "A designer confirms where one screen ends and another begins",
+        "All required states are shown directly in review output rather than hidden behind tabs",
+        "Contextual actions are anchored to the content that triggered them",
+        "A stable edge is reserved for later side-panel expansion",
+        "Loading, empty, error, and success states are represented when applicable"
+      ]
+    }
+  ],
+  "audit": {
+    "valid": true,
+    "findings": [
+      {
+        "severity": "warning",
+        "flowId": "flow-1-submit-an-expense-claim-1",
+        "stateId": "flow-1-submit-an-expense-claim-1-ui-2",
+        "message": "\"Start a new claim\" was assumed to stay on host-page; confirm which surface it belongs to."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-1-submit-an-expense-claim-1",
+        "stateId": "flow-1-submit-an-expense-claim-1-ui-7",
+        "message": "\"Mark the fields that need fixing\" was assumed to stay on host-page; confirm which surface it belongs to."
+      }
+    ]
+  }
+}

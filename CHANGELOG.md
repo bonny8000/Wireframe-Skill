@@ -1,5 +1,65 @@
 # Changelog
 
+## v0.6.0 — Product-agnostic
+
+Flowcraft was written while drawing one product, a text-selection AI assistant,
+and its assumptions had settled into the system itself. This release separates
+what belongs to the system from what belongs to whatever is being drawn.
+
+### Project copy left the renderer
+
+The approved disclaimer sentence for one product was a constant in
+`render-wireframe-board.mjs`, and the context label, panel title and composer
+placeholder were literals beside it. A board now declares its own `copy`.
+
+`disclaimer: true` renders `copy.disclaimer` and throws when the board has not
+set one. Falling back to a default would put another product's legally reviewed
+sentence into a deliverable, which is worse than failing the build.
+
+### A board can cross screens
+
+`board.page` was a single screen shared by every state, so a board could only
+show one screen in several states — a narrow subset of the flows worth
+reviewing. Any state may now override `page`, wholly or partly.
+
+### Products without a side panel
+
+The frame always reserved a 43 px edge for a panel. `page.rail: false` removes
+it. Reserving an edge for a panel a product does not have is not a neutral
+default; it proposes one.
+
+### Invalid fields
+
+`invalid: ["bar-id"]` outlines fields the product has flagged. Before this, a
+board could only describe field errors in a note — and a fail mode described
+rather than shown is the failure a wireframe review exists to prevent.
+
+### Surface inference stopped assuming an assistant
+
+`suggestWireframeComponent` routed every error to `ChatPanel + MessageBubble`,
+every `submit` to a chat composer and every `顯示` to a message bubble. Panel
+suggestions are now gated on the flow actually being conversational.
+
+`surfaceFor` matched `WireInput`, which sent every form field in every product
+into a side panel it did not have. The `assistant-panel` surface is now
+`side-panel`.
+
+### Other
+
+- `sku` on a context chip became `meta` — the record, account or version an
+  entry belongs to.
+- The rule-coverage check derives its file list from the example registry rather
+  than a hand-kept list, so a new example extends the check automatically.
+- Added `references/new-project-checklist.md`.
+- `formal-wireframe-visual-spec.md` marks its conversational-only sections, and
+  gained a Screens section.
+- Added `examples/expense-claim.*`: a CRUD form with no assistant, no panel and
+  no selection, crossing three screens, with field errors. A change that only
+  suits the assistant project breaks this example first.
+- Added `examples/selection-explain-flows.*` and its two boards — the current
+  one-click Selection-to-AIA scope, alongside the superseded framing already
+  shipped.
+
 ## 0.5.0
 
 - Fixed annotation leaders on the assistant panel pointing at fixed spots near the frame edge rather than at the component each note was about. The panel's furniture sits at known positions, so leaders now anchor to the header, the composer, the suggestion row and the conversation column directly.

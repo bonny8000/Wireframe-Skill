@@ -1,0 +1,400 @@
+{
+  "version": "1.0",
+  "flowId": "flow-1-選取產品頁文字並一鍵取得解釋-2",
+  "title": "Flow 1：選取產品頁文字並一鍵取得解釋",
+  "lede": "使用者反白一段產品文字，Explain 直接出現在選取旁邊，沒有圓點觸發點，也沒有第二個入口。點擊才送出請求，請求一定帶著選取文字、產品名稱與這台機器的確切 SKU。回答由外部模型搭配網路搜尋產生並直接顯示，每則回答下方都固定附上 AI 可能出錯的提醒。",
+  "copy": {
+    "contextLabel": "From your selection →",
+    "panelTitle": "AI Assistant",
+    "dismissLabel": "清除選取內容",
+    "disclaimer": "此內容由 AI 產生，可能包含錯誤，請以官方產品資訊為準。"
+  },
+  "page": {
+    "url": "https://rog.asus.com/tw/laptops/rog-zephyrus/rog-zephyrus-g14-2026/",
+    "title": "ROG Zephyrus G14 (2026) GU405",
+    "bands": [
+      {
+        "id": "hero",
+        "x": 0,
+        "y": 85,
+        "width": 567,
+        "height": 227
+      },
+      {
+        "id": "media",
+        "x": 141,
+        "y": 366,
+        "width": 286,
+        "height": 147
+      },
+      {
+        "id": "footer",
+        "x": 0,
+        "y": 670,
+        "width": 567,
+        "height": 28
+      }
+    ],
+    "bars": [
+      {
+        "id": "spec-h1",
+        "x": 317,
+        "y": 133,
+        "width": 214,
+        "height": 14,
+        "weight": "heading"
+      },
+      {
+        "id": "spec-h2",
+        "x": 317,
+        "y": 157,
+        "width": 160,
+        "height": 14,
+        "weight": "heading"
+      },
+      {
+        "id": "spec-1",
+        "x": 317,
+        "y": 198,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-2",
+        "x": 317,
+        "y": 217,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-3",
+        "x": 317,
+        "y": 236,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-4",
+        "x": 317,
+        "y": 255,
+        "width": 142,
+        "height": 9
+      },
+      {
+        "id": "body-1",
+        "x": 97,
+        "y": 542,
+        "width": 374,
+        "height": 9
+      },
+      {
+        "id": "body-2",
+        "x": 97,
+        "y": 561,
+        "width": 374,
+        "height": 9
+      },
+      {
+        "id": "body-3",
+        "x": 160,
+        "y": 580,
+        "width": 248,
+        "height": 9
+      }
+    ],
+    "scrollbar": {
+      "x": 531,
+      "from": 327,
+      "count": 8,
+      "step": 17,
+      "activeIndex": 2
+    }
+  },
+  "states": [
+    {
+      "sourceNodeId": "U1",
+      "label": "使用者開啟產品頁",
+      "outcome": "happy",
+      "selections": [],
+      "annotations": [
+        {
+          "kind": "note",
+          "target": "spec-h1",
+          "body": "灰色長條代表頁面上的文字。"
+        },
+        {
+          "kind": "note",
+          "target": "hero",
+          "body": "以本期範圍的 ASUS／ROG Notebook 產品頁為例。"
+        },
+        {
+          "kind": "note",
+          "target": "rail",
+          "body": "頁面右側是 AI 助理，目前收合。每個狀態都保留同一條邊，展開時頁面完全不動，選取旁的 Explain 因此不會跟著搬家。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "U2 → S4",
+      "label": "使用者完成文字選取 且系統解析出產品名稱與確切 SKU",
+      "outcome": "happy",
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
+      "trigger": {
+        "anchor": "spec-h1",
+        "expanded": true,
+        "actions": [
+          "解釋"
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "trigger",
+          "body": "選取完成後，Explain 直接出現在選取範圍的右上角，沒有先出現圓點、也不需要再展開選單。它只在使用者按下時才送出請求，單純反白不會呼叫模型。"
+        },
+        {
+          "kind": "interaction",
+          "target": "spec-h2",
+          "body": "取消選取、捲動、頁面內容更新或切換 SKU 規格時，Explain 立即消失，避免用已經失效的選取送出請求。"
+        },
+        {
+          "kind": "content",
+          "target": "trigger",
+          "body": "按鈕文案待定，目前以「解釋」示意。候選為 Explain／解釋／解釋這段，需與在地化一起決定。"
+        },
+        {
+          "kind": "note",
+          "target": "spec-1",
+          "body": "產品名稱與確切 SKU 一定從選取文字所在的同一個產品容器取得，不從文字內容或系列頁網址推測，也不跨產品卡混用。"
+        }
+      ],
+      "from": {
+        "state": "U1",
+        "via": "spec-h1",
+        "label": "反白產品文字"
+      }
+    },
+    {
+      "sourceNodeId": "R1",
+      "label": "顯示解釋與固定的 AI 提醒",
+      "outcome": "happy",
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
+      "panel": {
+        "composer": false,
+        "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+        "messages": [
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器用的獨立顯示晶片型號。",
+            "claim": "RTX 5070 Ti 屬於這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。這個級距通常足以在 1440p 解析度下順暢執行目前的 3A 遊戲，也能加速影像與 3D 算圖工作。",
+            "disclaimer": true
+          }
+        ],
+        "meta": "ROG Zephyrus G14 (2026) GU405"
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "answer",
+          "body": "回答只解釋使用者選的那段文字在這台機器上代表什麼。模型收到的請求同時帶著選取文字、產品名稱、確切 SKU，以及一份限定用途的固定指令。"
+        },
+        {
+          "kind": "interaction",
+          "target": "context",
+          "body": "選取內容連同產品與 SKU 一起顯示在回答上方。同一段文字會出現在多張產品卡上，只顯示文字無法說明這個回答在講哪一台機器。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "回答下方固定顯示 AI 可能出錯的提醒，與回答之間用一條線分開，避免讀起來像回答的最後一句。本期以這句提醒管理 AI 風險，不做官方資料比對或二次驗證。"
+        },
+        {
+          "kind": "content",
+          "target": "answer",
+          "body": "提醒文字最終措辭待法務與品牌審核。措辭可調整，但每則回答下方都必須有這一句。"
+        },
+        {
+          "kind": "note",
+          "target": "panel",
+          "body": "本期沒有輸入框、沒有情境問題建議、也不接續先前的對話。面板在這條流程裡只負責顯示這一次的解釋。"
+        }
+      ],
+      "from": {
+        "state": "U2 → S4",
+        "via": "action:解釋",
+        "label": "點擊「解釋」"
+      }
+    },
+    {
+      "sourceNodeId": "R2",
+      "label": "網路搜尋找不到可靠資訊 仍給出一般性解釋",
+      "outcome": "happy",
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
+      "panel": {
+        "composer": false,
+        "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+        "messages": [
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器用的獨立顯示晶片型號。",
+            "claim": "這個系列的顯示晶片負責遊戲與繪圖運算，型號數字越大通常代表效能等級越高。",
+            "depends": "這台機器上的實際表現還跟出貨的顯示卡電力設定有關，可在本頁規格表確認。",
+            "disclaimer": true
+          }
+        ],
+        "meta": "ROG Zephyrus G14 (2026) GU405"
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "answer",
+          "body": "搜尋不到足以支撐的資料時仍然回答，但只給這個層級普遍成立的說明，不對這個 SKU 補上沒有依據的數字或規格。"
+        },
+        {
+          "kind": "content",
+          "target": "answer",
+          "body": "寫還沒確認的是什麼、取決於什麼、去哪裡查。不要寫「官方規格沒有說明」，那只是把缺口講出來，對使用者沒有幫助。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "X1",
+      "label": "Fail Mode: 取不到確切 SKU 或選取跨越兩個產品",
+      "outcome": "fail",
+      "selections": [
+        "spec-3",
+        "spec-4",
+        "body-1",
+        "body-2",
+        "body-3"
+      ],
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "body-1",
+          "body": "選取跨越兩個產品容器、或落在沒有產品情境的區塊時不顯示 Explain。使用者在單一產品區塊內重新選取即可繼續。"
+        },
+        {
+          "kind": "note",
+          "target": "spec-4",
+          "body": "系列頁這類拿不到確切 SKU 的情況，寧可不顯示入口也不猜測是哪一台機器；猜錯的答案比沒有答案更難收拾。"
+        },
+        {
+          "kind": "note",
+          "target": "rail",
+          "body": "缺少產品名稱或確切 SKU 時要不要改為顯示一般性解釋，仍是待決定事項。此狀態畫的是目前決定：不顯示入口。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "X2",
+      "label": "Fail Mode: 送出前選取已失效",
+      "outcome": "fail",
+      "selections": [],
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "spec-h1",
+          "body": "按下的瞬間選取已經被取消或頁面已更新時，不用先前的選取內容送出請求。畫面回到沒有 Explain 的狀態，使用者重新選取後再按一次。"
+        },
+        {
+          "kind": "note",
+          "target": "rail",
+          "body": "這個失敗發生在請求送出之前，所以助理不會展開。失敗留在頁面上，不進面板。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "X3",
+      "label": "Fail Mode: 逾時或服務錯誤",
+      "outcome": "fail",
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
+      "panel": {
+        "composer": false,
+        "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+        "messages": [
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "目前暫時無法產生解釋，請稍後再試一次。你選取的內容仍然保留。",
+            "next": "重試"
+          }
+        ],
+        "meta": "ROG Zephyrus G14 (2026) GU405"
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "answer",
+          "body": "失敗以助理訊息呈現，不用彈窗。回答與失敗是同一個請求的兩種結果，出現在同一個地方。"
+        },
+        {
+          "kind": "interaction",
+          "target": "context",
+          "body": "選取內容在失敗後保留，使用者按重試即可，不必回頁面重新反白。逾時秒數與重試次數上限待定。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "只說使用者現在能做什麼，不顯示錯誤代碼，也不顯示產生到一半的內容。"
+        }
+      ]
+    }
+  ],
+  "mapping": {
+    "visible": [
+      "開啟產品頁 — 產品頁本身，AI 助理收合",
+      "反白產品文字 — 選取範圍高亮，Explain 直接出現在選取右上角",
+      "在選取旁顯示 Explain — 沒有圓點觸發點，也沒有第二個入口",
+      "顯示解釋 — 選取內容與 SKU 在上，解釋在下，最後固定附上 AI 提醒",
+      "一般性解釋 — 搜尋不到可靠資料時的降級回答，同樣附上 AI 提醒",
+      "不顯示 Explain — 以入口不出現呈現",
+      "暫時無法解釋 — 面板內訊息，選取內容保留"
+    ],
+    "background": [
+      "讀取選取文字與選取範圍座標",
+      "從同一個產品容器解析產品名稱與確切 SKU",
+      "判斷產品情境是否完整且唯一",
+      "套用固定用途指令並建立獨立的解釋請求",
+      "送出前確認選取是否仍然有效",
+      "外部模型使用網路搜尋產生解釋"
+    ],
+    "outOfScope": [
+      "自由提問、情境問題建議與輸入框（本期取消）",
+      "既有的意圖分流（解釋請求不進入）",
+      "官方資料比對、欄位帶入與二次驗證（本期不做）",
+      "產品比較與購買推薦",
+      "一次性功能引導動畫（Flow 3）",
+      "連續解釋下一段文字（Flow 2）"
+    ]
+  }
+}

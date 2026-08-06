@@ -1,0 +1,472 @@
+{
+  "version": "1.0",
+  "flowId": "flow-2-讀完後接著解釋下一段文字-3",
+  "title": "Flow 2：讀完後接著解釋下一段文字",
+  "lede": "使用者一路往下看規格，連續針對好幾段文字各要一次解釋。每一次送出的都是全新的獨立請求，請求本身不帶入先前的對話；但畫面上的對話紀錄會留著，新的解釋接在既有內容下方。每一則都帶著當時的選取文字與確切 SKU，所以讀者永遠看得出哪一段解釋在講哪一行規格、哪一台機器。要處理的是順序：前一次還沒回來就被改選時放棄它，較慢的舊回應後到時不接進紀錄，切換 SKU 後先前的解釋仍在紀錄裡，必須看得出它屬於先前的機器。",
+  "copy": {
+    "contextLabel": "From your selection →",
+    "panelTitle": "AI Assistant",
+    "dismissLabel": "清除選取內容",
+    "disclaimer": "此內容由 AI 產生，可能包含錯誤，請以官方產品資訊為準。"
+  },
+  "page": {
+    "url": "https://rog.asus.com/tw/laptops/rog-zephyrus/rog-zephyrus-g14-2026/",
+    "title": "ROG Zephyrus G14 (2026) GU405",
+    "bands": [
+      {
+        "id": "hero",
+        "x": 0,
+        "y": 85,
+        "width": 567,
+        "height": 227
+      },
+      {
+        "id": "media",
+        "x": 141,
+        "y": 366,
+        "width": 286,
+        "height": 147
+      },
+      {
+        "id": "footer",
+        "x": 0,
+        "y": 670,
+        "width": 567,
+        "height": 28
+      }
+    ],
+    "bars": [
+      {
+        "id": "spec-h1",
+        "x": 317,
+        "y": 133,
+        "width": 214,
+        "height": 14,
+        "weight": "heading"
+      },
+      {
+        "id": "spec-h2",
+        "x": 317,
+        "y": 157,
+        "width": 160,
+        "height": 14,
+        "weight": "heading"
+      },
+      {
+        "id": "spec-1",
+        "x": 317,
+        "y": 198,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-2",
+        "x": 317,
+        "y": 217,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-3",
+        "x": 317,
+        "y": 236,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-4",
+        "x": 317,
+        "y": 255,
+        "width": 142,
+        "height": 9
+      },
+      {
+        "id": "body-1",
+        "x": 97,
+        "y": 542,
+        "width": 374,
+        "height": 9
+      },
+      {
+        "id": "body-2",
+        "x": 97,
+        "y": 561,
+        "width": 374,
+        "height": 9
+      },
+      {
+        "id": "body-3",
+        "x": 160,
+        "y": 580,
+        "width": 248,
+        "height": 9
+      }
+    ],
+    "scrollbar": {
+      "x": 531,
+      "from": 327,
+      "count": 8,
+      "step": 17,
+      "activeIndex": 2
+    }
+  },
+  "states": [
+    {
+      "sourceNodeId": "U1",
+      "label": "畫面上已有第一段的解釋",
+      "outcome": "happy",
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
+      "panel": {
+        "composer": false,
+        "messages": [
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器用的獨立顯示晶片型號。",
+            "claim": "RTX 5070 Ti 是這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。",
+            "disclaimer": true
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "這是 Flow 1 結束時的畫面，也是這條流程的起點。接下來每問一段，紀錄就往下長一則。"
+        },
+        {
+          "kind": "interaction",
+          "target": "context",
+          "body": "每一則都帶著當時的選取文字與確切 SKU。同一段規格文字會出現在多張產品卡上，只留文字無法說明這則解釋在講哪一台機器。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "U2 → S2",
+      "label": "使用者反白另一段文字 新的 Explain 出現在新選取旁",
+      "outcome": "happy",
+      "selections": [
+        "spec-1",
+        "spec-2"
+      ],
+      "trigger": {
+        "anchor": "spec-1",
+        "expanded": true,
+        "actions": [
+          "解釋"
+        ]
+      },
+      "panel": {
+        "composer": false,
+        "messages": [
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器用的獨立顯示晶片型號。",
+            "claim": "RTX 5070 Ti 是這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。",
+            "disclaimer": true
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "trigger",
+          "body": "Explain 錨在新的選取旁，不是固定在面板或畫面某個角落。助理已經展開，但頁面寬度完全沒有改變，所以觸發點的位置只跟選取有關。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "反白只是選取，還沒送出請求，紀錄維持不變。"
+        }
+      ],
+      "from": {
+        "state": "U1",
+        "via": "spec-1",
+        "label": "反白另一段文字"
+      }
+    },
+    {
+      "sourceNodeId": "R1",
+      "label": "新解釋接在既有對話下方 並附上固定的 AI 提醒",
+      "outcome": "happy",
+      "selections": [
+        "spec-1",
+        "spec-2"
+      ],
+      "panel": {
+        "composer": false,
+        "messages": [
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器用的獨立顯示晶片型號。",
+            "claim": "RTX 5070 Ti 是這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。",
+            "disclaimer": true
+          },
+          {
+            "role": "user",
+            "context": "14吋 3K 120Hz OLED ROG Nebula HDR Display",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器的螢幕規格。",
+            "claim": "OLED 每個畫素自行發光，黑色是真正的黑；120Hz 讓捲動與遊戲畫面更順。",
+            "disclaimer": true
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "answer",
+          "body": "新解釋接在既有內容下方，先前的解釋留在紀錄裡。使用者往回捲就能重讀前一段，不必重新反白再問一次。"
+        },
+        {
+          "kind": "interaction",
+          "target": "context",
+          "body": "每一則都帶著自己的選取文字與 SKU，所以兩則解釋不會被讀成在講同一行規格。"
+        },
+        {
+          "kind": "note",
+          "target": "panel",
+          "body": "留在畫面上的是紀錄，不是送出去的內容。每一次仍是全新的獨立請求，只帶這一次的選取文字、產品與 SKU，不把先前的問答一起送給模型。"
+        },
+        {
+          "kind": "interaction",
+          "target": "messages",
+          "body": "紀錄變長時面板內部捲動，新解釋產生後自動捲到最新一則。頁面本身不捲動，選取與 Explain 的位置不受影響。"
+        },
+        {
+          "kind": "content",
+          "target": "answer",
+          "body": "每一則回答都各自附一次 AI 提醒，不是整段對話只放一次。使用者可能只讀到其中一則。"
+        }
+      ],
+      "from": {
+        "state": "U2 → S2",
+        "via": "action:解釋",
+        "label": "點擊「解釋」"
+      }
+    },
+    {
+      "sourceNodeId": "X3",
+      "label": "Fail Mode: 只是點掉選取 沒有形成新選取",
+      "outcome": "fail",
+      "selections": [],
+      "panel": {
+        "composer": false,
+        "messages": [
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器用的獨立顯示晶片型號。",
+            "claim": "RTX 5070 Ti 是這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。",
+            "disclaimer": true
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "spec-h1",
+          "body": "使用者點到頁面別處、選取被清掉時，Explain 跟著消失，紀錄不受影響。清掉選取只是放掉下一次請求的依據，不是要關掉已經讀到的答案。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "頁面上的選取與面板裡的紀錄是兩件事，一個消失不會帶走另一個。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "X1",
+      "label": "Fail Mode: 前一次還沒回來就改選了其他文字",
+      "outcome": "fail",
+      "selections": [
+        "spec-3",
+        "spec-4"
+      ],
+      "trigger": {
+        "anchor": "spec-3",
+        "expanded": true,
+        "actions": [
+          "解釋"
+        ]
+      },
+      "panel": {
+        "composer": false,
+        "messages": [
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器用的獨立顯示晶片型號。",
+            "claim": "RTX 5070 Ti 是這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。",
+            "disclaimer": true
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "answer",
+          "body": "第二段的解釋還在產生時，使用者又選了第三段。前一次的產生就此放棄，它不會接進紀錄，避免紀錄裡多出一則使用者已經不再要的答案。"
+        },
+        {
+          "kind": "note",
+          "target": "trigger",
+          "body": "被放棄的是還沒回來的那一次。已經完成的解釋照常留著，紀錄不會因此變短。"
+        },
+        {
+          "kind": "content",
+          "target": "answer",
+          "body": "產生中要不要在紀錄尾端顯示可見的等待狀態，本期尚未定義。此板只畫請求被放棄後的結果。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "X2",
+      "label": "Fail Mode: 較慢的舊回應後到",
+      "outcome": "fail",
+      "selections": [
+        "spec-1",
+        "spec-2"
+      ],
+      "panel": {
+        "composer": false,
+        "messages": [
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器用的獨立顯示晶片型號。",
+            "claim": "RTX 5070 Ti 是這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。",
+            "disclaimer": true
+          },
+          {
+            "role": "user",
+            "context": "14吋 3K 120Hz OLED ROG Nebula HDR Display",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器的螢幕規格。",
+            "claim": "OLED 每個畫素自行發光，黑色是真正的黑；120Hz 讓捲動與遊戲畫面更順。",
+            "disclaimer": true
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "answer",
+          "body": "兩次請求的回應順序顛倒時，比對請求編號後丟掉過期的那一個，不接進紀錄。紀錄的順序永遠跟使用者實際選取的順序一致。"
+        },
+        {
+          "kind": "note",
+          "target": "messages",
+          "body": "這個狀態看起來與成功狀態相同，那正是它要保證的事：使用者不該察覺有一個回應被丟掉了，也不該看到一則插在錯誤位置的解釋。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "X4",
+      "label": "Fail Mode: 使用者切換 SKU 規格",
+      "outcome": "fail",
+      "selections": [],
+      "panel": {
+        "composer": false,
+        "messages": [
+          {
+            "role": "user",
+            "context": "NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片",
+            "text": "解釋",
+            "meta": "ROG Zephyrus G14 (2026) GU405W"
+          },
+          {
+            "role": "assistant",
+            "text": "這段寫的是這台機器用的獨立顯示晶片型號。",
+            "claim": "RTX 5070 Ti 是這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。",
+            "disclaimer": true
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "messages",
+          "body": "切換規格後頁面代表的已經是另一台機器（GU405），但先前的解釋留在紀錄裡。它上方帶的是產生當時的 GU405W，兩者不一致，讀者因此看得出這一則講的是先前那台。"
+        },
+        {
+          "kind": "note",
+          "target": "context",
+          "body": "紀錄保留的前提是每一則都能自證屬於哪一台機器。少了那行 SKU，一則看起來仍然有效、實際上在講另一個型號的解釋，是使用者最不可能自己發現的錯誤。"
+        },
+        {
+          "kind": "content",
+          "target": "messages",
+          "body": "切換 SKU 後要不要在紀錄裡插一條分隔或提示，尚未定義。此板畫的是不插入，只靠每一則自己帶的 SKU 區分。"
+        }
+      ]
+    }
+  ],
+  "mapping": {
+    "visible": [
+      "畫面上已有第一段的解釋 — Flow 1 的結束畫面，也是這條流程的起點",
+      "反白另一段文字 — 新的 Explain 錨在新選取旁，紀錄不變",
+      "新解釋接在既有對話下方 — 每一則各自帶選取內容、SKU 與 AI 提醒",
+      "點掉選取 — Explain 消失，紀錄保留",
+      "前一次還沒回來就改選 — 被放棄的內容不會接進紀錄",
+      "較慢的舊回應後到 — 不接進紀錄，順序維持與選取一致",
+      "切換 SKU 規格 — 紀錄保留，靠每一則自己帶的 SKU 區分"
+    ],
+    "background": [
+      "解析新的選取文字與同一容器的 SKU",
+      "判斷前一次請求是否仍在進行",
+      "建立全新的獨立解釋請求，不帶入先前的問答",
+      "外部模型使用網路搜尋產生新解釋",
+      "比對回應是否來自最新請求"
+    ],
+    "outOfScope": [
+      "第一次選取到取得解釋的完整路徑（Flow 1）",
+      "一次性功能引導動畫（Flow 3）",
+      "自由提問、追問與把先前問答一起送給模型（本期取消）",
+      "官方資料比對、欄位帶入與二次驗證（本期不做）"
+    ]
+  }
+}

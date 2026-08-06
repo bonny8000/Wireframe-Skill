@@ -142,9 +142,19 @@
 .flowcraft-wire-bar[data-weight='heading']{background:var(--wire-heading-bar)}
 .flowcraft-wire-scrollbar{position:absolute;width:7px;height:7px;background:var(--wire-scroll-dot)}
 
-/* The collapsed assistant rail. Flow 1 never opens it, but it is reserved on
-   every state so later Explain and Ask flows can expand into the same edge
-   without moving the trigger. */
+/* Fields the product has flagged. Drawn as an outline around the input rather
+   than a recolour of it, so the field still reads as the same field. */
+.flowcraft-wire-invalid{
+  position:absolute;
+  border:1px solid var(--wire-invalid);
+  border-radius:var(--wire-bar-radius);
+  pointer-events:none;
+}
+
+/* The collapsed side-panel rail. States that never open the panel still reserve
+   it, so a later flow can expand into the same edge without moving the page or
+   the controls anchored to it. Boards for products with no side panel set
+   `page.rail: false` and get no rail at all. */
 .flowcraft-wire-rail{
   position:absolute;
   inset-block:0;
@@ -154,7 +164,7 @@
   background:var(--wire-page);
 }
 
-/* --- Expanded assistant panel -------------------------------------------
+/* --- Expanded side panel ------------------------------------------------
 
    Fixed furniture keeps the reference coordinates. Anything whose size depends
    on its copy is laid out by the browser: pre-computing a text box from an
@@ -193,6 +203,11 @@
 
 /* The conversation grows from the top; suggestions and the composer stay on
    the bottom edge, which is where the reference anchors them. */
+/* The thread keeps every exchange, so it grows. It is clipped to the panel
+   rather than allowed to spill past the frame edge — a bubble drawn outside the
+   frame reads as a rendering fault, not as a long conversation. A board whose
+   thread reaches this bound is showing too many exchanges to review at once:
+   split the state instead of letting it clip. */
 .flowcraft-wire-messages{
   flex:1;
   min-height:0;
@@ -200,6 +215,7 @@
   flex-direction:column;
   align-items:stretch;
   gap:7px;
+  overflow:hidden;
 }
 
 .flowcraft-wire-message{display:flex;align-items:flex-start;gap:6px}
@@ -251,6 +267,20 @@
 .flowcraft-wire-claim{display:block;margin-block-start:7px}
 .flowcraft-wire-depends{display:block;margin-block-start:7px}
 
+/* Every answer carries the AI disclaimer. It is separated by a rule for the
+   same reason 查證步驟 is: run together with the answer, a caveat about the
+   whole reply reads as one more claim inside it. It stays quieter than the
+   answer body — it qualifies the answer, it does not compete with it. */
+.flowcraft-wire-disclaimer{
+  display:block;
+  margin-block-start:9px;
+  padding-block-start:7px;
+  border-block-start:1px solid var(--wire-disclaimer-rule);
+  color:var(--wire-disclaimer-ink);
+  font-size:9.5px;
+  line-height:1.5;
+}
+
 /* Exactly one next step, set apart from the answer it follows. */
 .flowcraft-wire-next{
   display:block;
@@ -294,7 +324,7 @@
 }
 
 /* The context chip is a dismissible object, not a caption: it is the only
-   thing telling the user which selection the assistant is still holding. */
+   thing telling the user what the panel is still holding on their behalf. */
 .flowcraft-wire-context{
   position:relative;
   display:flex;
@@ -313,6 +343,9 @@
 .flowcraft-wire-sent .flowcraft-wire-context{max-width:100%}
 
 .flowcraft-wire-context-label{color:var(--wire-context-label-ink);font:400 13.6631px/17px var(--font-ui)}
+/* The machine the answer is about, on its own row above the selected text.
+   Both rows ellipsize independently, so neither can push the other out. */
+.flowcraft-wire-context-meta{align-self:stretch;color:var(--wire-context-meta-ink);font:600 10px/14px var(--font-ui);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flowcraft-wire-context-value{align-self:stretch;color:var(--wire-context-ink);font:400 11px/15px var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 

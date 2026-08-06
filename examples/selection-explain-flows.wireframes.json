@@ -1,0 +1,792 @@
+{
+  "version": "1.0",
+  "source": "selection-explain-flows.md",
+  "flows": [
+    {
+      "flowId": "flow-1-選取產品頁文字並一鍵取得解釋-2",
+      "title": "Flow 1：選取產品頁文字並一鍵取得解釋",
+      "sequence": [
+        {
+          "step": 1,
+          "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-1",
+          "sourceNodeId": "U1",
+          "label": "瀏覽產品頁",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "BrowserFrame",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 2,
+          "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-2",
+          "sourceNodeId": "U2",
+          "label": "反白產品文字",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "SelectionHighlight + FloatingTrigger",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 3,
+          "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-3",
+          "sourceNodeId": "U3",
+          "label": "點擊 Explain",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "FloatingTrigger anchored to SelectionHighlight",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 4,
+          "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-4",
+          "sourceNodeId": "S4",
+          "label": "在選取旁顯示 Explain action",
+          "type": "feedback-state",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "SelectionHighlight + FloatingTrigger",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 5,
+          "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-5",
+          "sourceNodeId": "X1",
+          "label": "不猜測產品身分／不顯示 Explain",
+          "type": "blocked-state",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "Inline unchanged state on the originating surface",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 6,
+          "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-6",
+          "sourceNodeId": "X2",
+          "label": "不以舊 context 呼叫 LLM",
+          "type": "error-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble (inline failure)",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 7,
+          "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-7",
+          "sourceNodeId": "U4",
+          "label": "讀到解釋與 AI 免責文字",
+          "type": "interaction",
+          "surface": "side-panel",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 8,
+          "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-8",
+          "sourceNodeId": "R1",
+          "label": "顯示 LLM 解釋＋固定 AI 免責文字",
+          "type": "feedback-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 9,
+          "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-9",
+          "sourceNodeId": "R2",
+          "label": "顯示一般性解釋＋固定 AI 免責文字",
+          "type": "feedback-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 10,
+          "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-10",
+          "sourceNodeId": "X3",
+          "label": "暫時無法解釋；保留本次 selection",
+          "type": "blocked-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "continues-previous",
+          "component": "Inline unchanged state on the originating surface",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        }
+      ],
+      "surfaces": [
+        {
+          "id": "host-page",
+          "name": "Host website",
+          "frame": "BrowserFrame",
+          "states": [
+            {
+              "step": 1,
+              "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-1",
+              "sourceNodeId": "U1",
+              "label": "瀏覽產品頁",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "BrowserFrame",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 2,
+              "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-2",
+              "sourceNodeId": "U2",
+              "label": "反白產品文字",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "SelectionHighlight + FloatingTrigger",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 3,
+              "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-3",
+              "sourceNodeId": "U3",
+              "label": "點擊 Explain",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "FloatingTrigger anchored to SelectionHighlight",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 4,
+              "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-4",
+              "sourceNodeId": "S4",
+              "label": "在選取旁顯示 Explain action",
+              "type": "feedback-state",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "SelectionHighlight + FloatingTrigger",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 5,
+              "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-5",
+              "sourceNodeId": "X1",
+              "label": "不猜測產品身分／不顯示 Explain",
+              "type": "blocked-state",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "Inline unchanged state on the originating surface",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        },
+        {
+          "id": "side-panel",
+          "name": "Side panel",
+          "frame": "SidePanel",
+          "states": [
+            {
+              "step": 6,
+              "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-6",
+              "sourceNodeId": "X2",
+              "label": "不以舊 context 呼叫 LLM",
+              "type": "error-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 7,
+              "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-7",
+              "sourceNodeId": "U4",
+              "label": "讀到解釋與 AI 免責文字",
+              "type": "interaction",
+              "surface": "side-panel",
+              "surfaceConfidence": "assumed",
+              "component": "WireButton or contextual control",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 8,
+              "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-8",
+              "sourceNodeId": "R1",
+              "label": "顯示 LLM 解釋＋固定 AI 免責文字",
+              "type": "feedback-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 9,
+              "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-9",
+              "sourceNodeId": "R2",
+              "label": "顯示一般性解釋＋固定 AI 免責文字",
+              "type": "feedback-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 10,
+              "id": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-10",
+              "sourceNodeId": "X3",
+              "label": "暫時無法解釋；保留本次 selection",
+              "type": "blocked-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "continues-previous",
+              "component": "Inline unchanged state on the originating surface",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "from": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-1",
+          "to": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-2",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-2",
+          "to": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-3",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-3",
+          "to": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-4",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-4",
+          "to": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-5",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-5",
+          "to": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-6",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-6",
+          "to": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-7",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-7",
+          "to": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-8",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-8",
+          "to": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-9",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-9",
+          "to": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-10",
+          "trigger": "system feedback",
+          "requiresReview": true
+        }
+      ],
+      "excludedBackgroundBehavior": [
+        {
+          "id": "S1",
+          "label": "讀取 selectedText 與 Range 座標",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S2",
+          "label": "解析同容器 productName 與 exact skuId",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S3",
+          "label": "context 是否完整且唯一？",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S5",
+          "label": "套用 controlled prompt 建立獨立 Selection Request",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S6",
+          "label": "送出前 selection 仍有效？",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S7",
+          "label": "External LLM 使用 Web Search 產生解釋",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "D2",
+          "label": "回答 outcome？",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        }
+      ],
+      "qualityGate": [
+        "Every user action has a visible affordance",
+        "Every response/error has a UI state",
+        "Background nodes remain outside the wireframe",
+        "Screen boundaries are confirmed by a designer",
+        "A designer confirms where one screen ends and another begins",
+        "All required states are shown directly in review output rather than hidden behind tabs",
+        "Contextual actions are anchored to the content that triggered them",
+        "A stable edge is reserved for later side-panel expansion",
+        "Loading, empty, error, and success states are represented when applicable"
+      ]
+    },
+    {
+      "flowId": "flow-2-讀完後接著解釋下一段文字-3",
+      "title": "Flow 2：讀完後接著解釋下一段文字",
+      "sequence": [
+        {
+          "step": 1,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-1",
+          "sourceNodeId": "U1",
+          "label": "讀完第一段解釋",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 2,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-2",
+          "sourceNodeId": "U2",
+          "label": "反白另一段文字",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "SelectionHighlight + FloatingTrigger",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 3,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-3",
+          "sourceNodeId": "X3",
+          "label": "移除 Explain；對話紀錄保留",
+          "type": "blocked-state",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "Inline unchanged state on the originating surface",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 4,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-4",
+          "sourceNodeId": "U3",
+          "label": "點擊 Explain",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "FloatingTrigger anchored to SelectionHighlight",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 5,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-5",
+          "sourceNodeId": "S2",
+          "label": "在新選取旁顯示 Explain",
+          "type": "feedback-state",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "SelectionHighlight + FloatingTrigger",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 6,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-6",
+          "sourceNodeId": "X1",
+          "label": "放棄前一次產生",
+          "type": "error-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble (inline failure)",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 7,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-7",
+          "sourceNodeId": "U4",
+          "label": "讀到取代後的新解釋",
+          "type": "interaction",
+          "surface": "side-panel",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 8,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-8",
+          "sourceNodeId": "R1",
+          "label": "接在既有對話下方＋固定 AI 免責文字",
+          "type": "feedback-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "continues-previous",
+          "component": "WireBlock + WireText",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 9,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-9",
+          "sourceNodeId": "X2",
+          "label": "丟棄過期回應；不接進對話紀錄",
+          "type": "error-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble (inline failure)",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 10,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-10",
+          "sourceNodeId": "U5",
+          "label": "切換 SKU 規格",
+          "type": "interaction",
+          "surface": "side-panel",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 11,
+          "id": "flow-2-讀完後接著解釋下一段文字-3-ui-11",
+          "sourceNodeId": "X4",
+          "label": "先前解釋留在紀錄；標示屬於先前 SKU",
+          "type": "error-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble (inline failure)",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        }
+      ],
+      "surfaces": [
+        {
+          "id": "host-page",
+          "name": "Host website",
+          "frame": "BrowserFrame",
+          "states": [
+            {
+              "step": 1,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-1",
+              "sourceNodeId": "U1",
+              "label": "讀完第一段解釋",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "assumed",
+              "component": "WireButton or contextual control",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 2,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-2",
+              "sourceNodeId": "U2",
+              "label": "反白另一段文字",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "SelectionHighlight + FloatingTrigger",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 3,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-3",
+              "sourceNodeId": "X3",
+              "label": "移除 Explain；對話紀錄保留",
+              "type": "blocked-state",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "Inline unchanged state on the originating surface",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 4,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-4",
+              "sourceNodeId": "U3",
+              "label": "點擊 Explain",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "FloatingTrigger anchored to SelectionHighlight",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 5,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-5",
+              "sourceNodeId": "S2",
+              "label": "在新選取旁顯示 Explain",
+              "type": "feedback-state",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "SelectionHighlight + FloatingTrigger",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        },
+        {
+          "id": "side-panel",
+          "name": "Side panel",
+          "frame": "SidePanel",
+          "states": [
+            {
+              "step": 6,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-6",
+              "sourceNodeId": "X1",
+              "label": "放棄前一次產生",
+              "type": "error-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 7,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-7",
+              "sourceNodeId": "U4",
+              "label": "讀到取代後的新解釋",
+              "type": "interaction",
+              "surface": "side-panel",
+              "surfaceConfidence": "assumed",
+              "component": "WireButton or contextual control",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 8,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-8",
+              "sourceNodeId": "R1",
+              "label": "接在既有對話下方＋固定 AI 免責文字",
+              "type": "feedback-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "continues-previous",
+              "component": "WireBlock + WireText",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 9,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-9",
+              "sourceNodeId": "X2",
+              "label": "丟棄過期回應；不接進對話紀錄",
+              "type": "error-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 10,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-10",
+              "sourceNodeId": "U5",
+              "label": "切換 SKU 規格",
+              "type": "interaction",
+              "surface": "side-panel",
+              "surfaceConfidence": "assumed",
+              "component": "WireButton or contextual control",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 11,
+              "id": "flow-2-讀完後接著解釋下一段文字-3-ui-11",
+              "sourceNodeId": "X4",
+              "label": "先前解釋留在紀錄；標示屬於先前 SKU",
+              "type": "error-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "from": "flow-2-讀完後接著解釋下一段文字-3-ui-1",
+          "to": "flow-2-讀完後接著解釋下一段文字-3-ui-2",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-讀完後接著解釋下一段文字-3-ui-2",
+          "to": "flow-2-讀完後接著解釋下一段文字-3-ui-3",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-讀完後接著解釋下一段文字-3-ui-3",
+          "to": "flow-2-讀完後接著解釋下一段文字-3-ui-4",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-讀完後接著解釋下一段文字-3-ui-4",
+          "to": "flow-2-讀完後接著解釋下一段文字-3-ui-5",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-讀完後接著解釋下一段文字-3-ui-5",
+          "to": "flow-2-讀完後接著解釋下一段文字-3-ui-6",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-讀完後接著解釋下一段文字-3-ui-6",
+          "to": "flow-2-讀完後接著解釋下一段文字-3-ui-7",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-讀完後接著解釋下一段文字-3-ui-7",
+          "to": "flow-2-讀完後接著解釋下一段文字-3-ui-8",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-讀完後接著解釋下一段文字-3-ui-8",
+          "to": "flow-2-讀完後接著解釋下一段文字-3-ui-9",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-讀完後接著解釋下一段文字-3-ui-9",
+          "to": "flow-2-讀完後接著解釋下一段文字-3-ui-10",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-讀完後接著解釋下一段文字-3-ui-10",
+          "to": "flow-2-讀完後接著解釋下一段文字-3-ui-11",
+          "trigger": "user action",
+          "requiresReview": true
+        }
+      ],
+      "excludedBackgroundBehavior": [
+        {
+          "id": "S1",
+          "label": "解析新的選取文字與同一容器 SKU",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S3",
+          "label": "前一次請求是否仍在進行？",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S4",
+          "label": "建立全新獨立 Selection Request",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S5",
+          "label": "External LLM 使用 Web Search 產生新解釋",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "D2",
+          "label": "回應是否來自最新請求？",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        }
+      ],
+      "qualityGate": [
+        "Every user action has a visible affordance",
+        "Every response/error has a UI state",
+        "Background nodes remain outside the wireframe",
+        "Screen boundaries are confirmed by a designer",
+        "A designer confirms where one screen ends and another begins",
+        "All required states are shown directly in review output rather than hidden behind tabs",
+        "Contextual actions are anchored to the content that triggered them",
+        "A stable edge is reserved for later side-panel expansion",
+        "Loading, empty, error, and success states are represented when applicable"
+      ]
+    }
+  ],
+  "audit": {
+    "valid": true,
+    "findings": [
+      {
+        "severity": "warning",
+        "flowId": "flow-1-選取產品頁文字並一鍵取得解釋-2",
+        "message": "Some background nodes may contain visible UI feedback; review lane classification."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-1-選取產品頁文字並一鍵取得解釋-2",
+        "stateId": "flow-1-選取產品頁文字並一鍵取得解釋-2-ui-7",
+        "message": "\"讀到解釋與 AI 免責文字\" was assumed to stay on side-panel; confirm which surface it belongs to."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-2-讀完後接著解釋下一段文字-3",
+        "stateId": "flow-2-讀完後接著解釋下一段文字-3-ui-1",
+        "message": "\"讀完第一段解釋\" was assumed to stay on host-page; confirm which surface it belongs to."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-2-讀完後接著解釋下一段文字-3",
+        "stateId": "flow-2-讀完後接著解釋下一段文字-3-ui-7",
+        "message": "\"讀到取代後的新解釋\" was assumed to stay on side-panel; confirm which surface it belongs to."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-2-讀完後接著解釋下一段文字-3",
+        "stateId": "flow-2-讀完後接著解釋下一段文字-3-ui-10",
+        "message": "\"切換 SKU 規格\" was assumed to stay on side-panel; confirm which surface it belongs to."
+      }
+    ]
+  }
+}

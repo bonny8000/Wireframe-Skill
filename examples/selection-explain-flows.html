@@ -1,0 +1,520 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>selection-explain-flows.md · Flowcraft</title><style>:root{
+--bg-canvas:#ffffff;
+--bg-canvas-dot:#e4e4e7;
+--surface-card:#ffffff;
+--surface-sunken:#f4f4f5;
+--surface-overlay:#ffffff;
+--border-default:#e4e4e7;
+--border-strong:#d4d4d8;
+--text-primary:#18181b;
+--text-secondary:#71717a;
+--text-tertiary:#a1a1aa;
+--text-on-accent:#ffffff;
+--wire-block:#d9d9de;
+--wire-block-strong:#bfc0c6;
+--wire-line:#c7c7cd;
+--wire-frame-bezel:#e4e4e7;
+--frame-bezel:#2a2a2e;
+--frame-bezel-detail:#1c1c1f;
+--accent-primary:#3a6ff0;
+--accent-primary-soft:#eaf1fe;
+--accent-primary-ink:#1d3f9e;
+--accent-success:#16a34a;
+--accent-success-soft:#eaf7ee;
+--accent-success-ink:#0d6b32;
+--accent-danger:#e23d3d;
+--accent-danger-soft:#fceaea;
+--accent-danger-ink:#a12424;
+--accent-category:#7c5cfc;
+--accent-category-soft:#f1edfe;
+--accent-category-ink:#4d2fc9;
+--accent-highlight:#e3ff5b;
+--accent-highlight-ink:#2b2e0a;
+--shadow-card:0 1px 2px rgba(24,24,27,.05),0 4px 14px rgba(24,24,27,.06);
+--shadow-elevated:0 12px 32px rgba(24,24,27,.14);
+--shadow-inset-wire:inset 0 0 0 1px rgba(24,24,27,.04);
+--annotation-content:#023657;
+--annotation-content-soft:#e6edf2;
+--annotation-content-ink:#023657;
+--annotation-interaction:#ff5c34;
+--annotation-interaction-soft:#ffece5;
+--annotation-interaction-ink:#c73f1f;
+--annotation-note:#5748e5;
+--annotation-note-soft:#eeecfd;
+--annotation-note-ink:#4636c9;
+--flow-formal-blue:#0ea5e9;
+--flow-formal-blue-line:#1ba7f6;
+/* #1ba7f6 is a 1px outline colour. As body text on a light fill it lands near
+   2:1, so text that happens to be blue uses the darker ink instead. */
+--flow-formal-blue-ink:#0b6ba8;
+--flow-formal-user-fill:#f0f8fb;
+--flow-formal-user-lane:#f7f8fa;
+--flow-formal-system-fill:#f5f5f5;
+--flow-formal-line:#b8b8b8;
+--flow-formal-lane-border:#cfcfcf;
+--flow-formal-success:#16a34a;
+--flow-formal-danger:#dc2626;
+--flow-formal-danger-label:#e45c5c;
+--flow-formal-handoff:#8b8b8b;
+--flow-formal-label:#71717a;
+--flow-formal-ink:#111111;
+--flow-formal-node-ink:#525252;
+/* Formal wireframe board. The state label deliberately reuses the flow's
+   section-title colours so a flow node and the wireframe state it produced are
+   recognisably the same object; the outline is what carries the outcome. */
+--wire-state-normal:#1ba7f6;
+--wire-state-fail:#111111;
+--wire-frame-border:#b0b0b0;
+--wire-page:#f7f8fa;
+--wire-band:#edeef0;
+--wire-heading-bar:#7d7e81;
+--wire-body-bar:#bbbcbe;
+--wire-scroll-dot:#d9d9d9;
+--wire-url-ink:#d6d6d6;
+--wire-chrome:#ffffff;
+/* The frame's own surface shows only in the 9px between the page column and
+   the panel edge. It is white, and that strip is the divider between them. */
+--wire-frame-surface:#ffffff;
+/* Selection is the only saturated fill allowed inside a wireframe frame: it
+   marks the content a flow is actually about. */
+--wire-selection-fill:rgba(104,162,255,.30);
+--wire-selection-border:#68a2ff;
+/* A field the product has marked as needing correction. The one other place a
+   wireframe is allowed colour, because an error the reviewer has to be told
+   about in prose is an error the design has not actually shown. */
+--wire-invalid:#e23d3d;
+--wire-trigger:#494949;
+--wire-trigger-border:#9d9d9d;
+--wire-trigger-ink:#ededed;
+--wire-trigger-glyph:#c9c9c9;
+--wire-scroll-dot-active:#979797;
+/* Expanded side panel. Bubbles stay neutral gray: the panel is still a
+   wireframe, and the only saturated thing on screen must remain the content
+   the user actually picked. */
+--wire-panel-header:#edeef0;
+--wire-panel-surface:#f7f8fa;
+--wire-panel-header-ink:#5f6063;
+/* A bubble has two jobs at once: its text must be readable on it, and it must
+   be visibly a bubble on the panel behind it. Lightening the fill until the
+   copy was comfortable dissolved the bubble into the panel — the fill has to
+   sit between the panel and the ink, far enough from both. */
+--wire-bubble-assistant:#d9dce0;
+--wire-bubble-user:#e7e9ec;
+--wire-bubble-ink:#33333a;
+--wire-avatar:#d9dce0;
+--wire-chip:#e7e9ec;
+--wire-composer-border:#979797;
+--wire-context-chip:#edeef0;
+--wire-context-label-ink:#626262;
+--wire-context-ink:#6a6a70;
+/* The context's meta line — the record, account or version an entry belongs to.
+   Darker than the value under it: once a thread keeps earlier entries, this is
+   what says which one each is about, so it has to survive a glance. */
+--wire-context-meta-ink:#4a4a52;
+--wire-placeholder:#6f6f76;
+--wire-send:#dddddd;
+--wire-send-glyph:#9b9b9b;
+--wire-board-canvas:#fdfdfd;
+--wire-transition:#8b8b93;
+/* A standing disclaimer that a product shows under every reply. It is furniture
+   rather than emphasis: quieter than the message it qualifies, separated by a
+   rule so it never reads as another sentence of that message. */
+--wire-disclaimer-rule:#c2c5ca;
+--wire-disclaimer-ink:#5a5a61;
+/* Chrome the renderers draw around an artifact: the page a board or diagram
+   sits on, not the artifact itself. */
+--page-canvas:#f5f6f8;
+--page-border:#e4e4e7;
+--page-ink-strong:#3f3f46;
+--page-ink-muted:#52525b;
+}
+[data-theme="dark"]{
+--bg-canvas:#161616;
+--bg-canvas-dot:#333333;
+--surface-card:#202020;
+--surface-sunken:#2a2a2a;
+--surface-overlay:#262626;
+--border-default:#333333;
+--border-strong:#454545;
+--text-primary:#f4f4f5;
+--text-secondary:#a8a8ac;
+--text-tertiary:#77777c;
+--text-on-accent:#161616;
+--wire-block:#3a3a3a;
+--wire-block-strong:#4b4b4b;
+--wire-line:#4f4f4f;
+--wire-frame-bezel:#000000;
+--accent-primary:#6e93f5;
+--accent-primary-soft:#1e2a4a;
+--accent-primary-ink:#c7d7fd;
+--accent-success:#57d98a;
+--accent-success-soft:#163527;
+--accent-success-ink:#a4eec2;
+--accent-danger:#f87171;
+--accent-danger-soft:#3a1e1e;
+--accent-danger-ink:#fbc7c7;
+--accent-category:#a78bfa;
+--accent-category-soft:#2a2350;
+--accent-category-ink:#dccffc;
+--accent-highlight:#e3ff5b;
+--accent-highlight-ink:#1a1d05;
+--shadow-card:0 1px 2px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.55);
+--shadow-elevated:0 16px 40px rgba(0,0,0,.6);
+--shadow-inset-wire:inset 0 0 0 1px rgba(255,255,255,.05);
+--annotation-content:#5b8cb0;
+--annotation-content-soft:#1b2f3c;
+--annotation-content-ink:#bcd7e8;
+--annotation-interaction:#ff8a63;
+--annotation-interaction-soft:#3a241c;
+--annotation-interaction-ink:#ffc3ac;
+--annotation-note:#8b7ff5;
+--annotation-note-soft:#241f4a;
+--annotation-note-ink:#cac3fb;
+}
+
+@font-face{font-family:'Queens';src:url('../assets/fonts/QUEENS__.TTF') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'Queens';src:url('../assets/fonts/QUEENS_I.TTF') format('truetype');font-weight:400;font-style:italic;font-display:swap;}
+@font-face{font-family:'TeX Gyre Pagella';src:url('../assets/fonts/texgyrepagella-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'TeX Gyre Pagella';src:url('../assets/fonts/texgyrepagella-bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap;}
+:root{
+--font-sans:Inter,'Noto Sans TC','PingFang TC','Microsoft JhengHei',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+--font-display:var(--font-sans);
+--font-body:var(--font-sans);
+--font-ui:var(--font-sans);
+--font-diagram:var(--font-sans);
+--font-mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+--font-editorial-display:'Queens','Noto Serif TC',Georgia,serif;
+--font-editorial-body:'TeX Gyre Pagella','Noto Serif TC',Georgia,serif;
+--text-display-1:56px;
+--text-display-2:36px;
+--text-h1:28px;
+--text-h2:22px;
+--text-h3:18px;
+--text-body-lg:16px;
+--text-body:14px;
+--text-body-sm:13px;
+--text-caption:12px;
+--text-micro:11px;
+--leading-tight:1.25;
+--leading-normal:1.55;
+--leading-loose:1.7;
+}
+
+[data-type-style='editorial']{
+--font-display:var(--font-editorial-display);
+--font-body:var(--font-editorial-body);
+}
+
+:root{
+--space-1:4px;
+--space-2:8px;
+--space-3:12px;
+--space-4:16px;
+--space-5:24px;
+--space-6:32px;
+--space-7:48px;
+--space-8:64px;
+--space-9:96px;
+--flow-gap-x:64px;
+--flow-gap-y:40px;
+--flow-lane-gap:16px;
+--flow-group-padding:24px;
+--flow-node-min:176px;
+--flow-node-ideal:220px;
+--flow-node-max:320px;
+--flow-canvas-min-height:480px;
+--connector-thickness:1.5px;
+}
+
+:root{
+--density-node-padding:16px;
+--density-group-gap:24px;
+--density-lane-height:148px;
+--connector-color:var(--border-strong);
+--connector-active:var(--accent-primary);
+--connector-error:var(--accent-danger);
+--connector-radius:12px;
+--flow-formal-title-height:78px;
+--flow-formal-node-height:66px;
+--flow-formal-decision-size:112px;
+--flow-formal-lane-radius:20px;
+--flow-formal-lane-gap:36px;
+/* Formal wireframe board. The state label shares the flow section title's
+   height and radius on purpose — same object, two representations. */
+--wire-state-width:619px;
+--wire-state-height:698px;
+--wire-state-label-height:var(--flow-formal-title-height);
+--wire-state-label-gap:68px;
+--wire-state-gap:120px;
+--wire-frame-radius:5px;
+--wire-rail-width:43px;
+/* The panel opens onto the same edge the rail reserves, so the host page keeps
+   the exact pixels it had while collapsed and the trigger never moves. */
+--wire-panel-width:285px;
+--wire-panel-header-height:52px;
+--wire-page-width:567px;
+--wire-bar-radius:5px;
+/* Annotation cards are drawn at reading size rather than at the board scale of
+   a Figma export: the spec's own rule is that every label stays legible at
+   100% zoom, and an 8px note fails it. */
+--annotation-card-width:260px;
+--annotation-card-radius:10px;
+--annotation-card-gap:14px;
+--annotation-chip-radius:5px;
+}
+
+[data-density='compact']{
+--density-node-padding:12px;
+--density-group-gap:16px;
+--density-lane-height:112px;
+--flow-gap-x:40px;
+--flow-gap-y:24px;
+}
+
+[data-density='spacious']{
+--density-node-padding:20px;
+--density-group-gap:32px;
+--density-lane-height:180px;
+--flow-gap-x:80px;
+--flow-gap-y:56px;
+}
+
+[data-locale='bilingual'] [data-copy='primary']{font-size:var(--text-body);}
+[data-locale='bilingual'] [data-copy='secondary']{display:block;color:var(--text-tertiary);font-size:var(--text-caption);margin-top:2px;}
+[data-locale='zh-TW'] [data-copy='secondary'],
+[data-locale='en'] [data-copy='secondary']{display:none;}
+
+@supports (container-type:inline-size){
+  .flowcraft-responsive{container-type:inline-size;}
+  @container (max-width:760px){
+    .flowcraft-responsive [data-flow-row]{flex-direction:column;align-items:stretch;}
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .flowcraft-motion{animation:none!important;transition:none!important;}
+}
+
+:root{
+--radius-sm:8px;
+--radius-md:12px;
+--radius-lg:20px;
+--radius-pill:999px;
+--radius-device:44px;
+--border-width:1px;
+--ease-standard:cubic-bezier(.4,0,.2,1); /* @kind other */
+--duration-fast:120ms; /* @kind other */
+--duration-base:200ms; /* @kind other */
+}
+
+.flowcraft-formal-flow{
+  background:#fff;
+  color:var(--flow-formal-ink);
+}
+
+.flowcraft-section-title{
+  min-height:var(--flow-formal-title-height);
+  display:grid;
+  place-items:center;
+  padding:11px 36px;
+  border:1px solid var(--flow-formal-ink);
+  border-radius:10px;
+  background:#fff;
+  color:var(--flow-formal-ink);
+  font:600 20px/1.5 var(--font-diagram);
+  text-align:center;
+  text-wrap:balance;
+}
+
+.flowcraft-formal-lane{
+  position:relative;
+  border:1px solid var(--flow-formal-lane-border);
+  border-radius:var(--flow-formal-lane-radius);
+  background:#fff;
+  overflow:visible;
+}
+
+.flowcraft-formal-lane[data-lane='user']{background:var(--flow-formal-user-lane)}
+
+.flowcraft-lane-heading{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  min-height:36px;
+  color:var(--flow-formal-ink);
+  font:700 16px/1.2 var(--font-diagram);
+  letter-spacing:.04em;
+}
+
+.flowcraft-lane-index{
+  width:36px;
+  height:36px;
+  display:inline-grid;
+  flex:none;
+  place-items:center;
+  border-radius:999px;
+  background:var(--flow-formal-blue);
+  color:#fff;
+  font:700 14px/1 var(--font-diagram);
+}
+
+.flowcraft-formal-node{
+  min-height:var(--flow-formal-node-height);
+  display:grid;
+  place-items:center;
+  padding:12px;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:var(--flow-formal-system-fill);
+  color:var(--flow-formal-node-ink);
+  font:700 14px/1.5 var(--font-diagram);
+  letter-spacing:.035em;
+  text-align:center;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  box-sizing:border-box;
+}
+
+.flowcraft-formal-node[data-role='user'],
+.flowcraft-formal-node[data-tone='primary']{
+  border-color:var(--flow-formal-blue-line);
+  background:var(--flow-formal-user-fill);
+  color:var(--flow-formal-blue-line);
+  box-shadow:0 4px 12px rgba(24,24,27,.07);
+}
+
+.flowcraft-formal-node[data-tone='success']{
+  border-color:var(--flow-formal-success);
+  background:var(--flow-formal-system-fill);
+  color:var(--flow-formal-node-ink);
+}
+
+.flowcraft-formal-node[data-tone='danger']{
+  border-color:var(--flow-formal-danger);
+  background:var(--flow-formal-system-fill);
+  color:var(--flow-formal-node-ink);
+}
+
+.flowcraft-decision-diamond{
+  width:var(--flow-formal-decision-size);
+  height:var(--flow-formal-decision-size);
+  display:grid;
+  flex:none;
+  place-items:center;
+  border-radius:10px;
+  background:var(--flow-formal-system-fill);
+  color:var(--flow-formal-node-ink);
+  transform:rotate(45deg);
+}
+
+/* The horizontal box inscribed in a rotated square is side/√2 wide — about
+   79px for a 112px diamond. Anything wider spills past the diamond's edges,
+   so the label is clamped to the inscribed width and allowed to break. */
+.flowcraft-decision-diamond>span{
+  width:calc(100% / 1.414);
+  overflow-wrap:anywhere;
+  text-align:center;
+  transform:rotate(-45deg);
+  font:700 14px/1.4 var(--font-diagram);
+  letter-spacing:.02em;
+  text-wrap:balance;
+}
+
+/* A branch label sits in a field of connectors and will sometimes cross one.
+   Painting a stroke of the canvas colour behind the glyphs first cuts the line
+   out from under the text, so the label stays readable without needing a
+   collision-free position that a dense flow cannot always offer. */
+.flowcraft-branch-label{
+  fill:var(--flow-formal-label);
+  color:var(--flow-formal-label);
+  font:700 14px/1.5 var(--font-diagram);
+  letter-spacing:.035em;
+  paint-order:stroke fill;
+  stroke:#fff;
+  stroke-width:4px;
+  stroke-linejoin:round;
+}
+
+.flowcraft-branch-label[data-tone='success']{fill:var(--flow-formal-success);color:var(--flow-formal-success)}
+.flowcraft-branch-label[data-tone='danger']{fill:var(--flow-formal-danger-label);color:var(--flow-formal-danger-label)}
+
+/* --- Flow page and connectors -------------------------------------------
+   These belong to the design system, not to one renderer. A diagram's markup
+   travels — the wireframe board splices the generated Flow 1 and Flow 2
+   diagrams beside their states — and markup that arrives without these rules
+   renders as filled black polygons on an unclipped, overflowing canvas.
+   Any host that inlines styles.css can draw a Flowcraft diagram correctly. */
+
+.flowcraft-diagram{
+  width:max-content;
+  background:#fff;
+  border:1px solid var(--page-border);
+  border-radius:18px;
+  padding:22px;
+}
+
+.flowcraft-legend{
+  display:flex;
+  justify-content:flex-end;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-block-end:10px;
+  color:var(--flow-formal-label);
+  font-size:12px;
+}
+
+.flowcraft-legend .success-key{color:var(--flow-formal-success)}
+.flowcraft-legend .danger-key{color:var(--flow-formal-danger)}
+
+/* Nothing scrolls. A review artifact is read whole: a scroll container hides
+   part of the flow behind an interaction, and a reviewer comparing two branches
+   then does it from memory. The page is simply as wide as the widest diagram. */
+.flowcraft-flow-scroll{display:block;width:max-content}
+
+.flowcraft-flow-page{position:relative;background:#fff}
+.flowcraft-flow-page>svg{position:absolute;inset:0;overflow:visible}
+.flowcraft-flow-page .flowcraft-section-title,
+.flowcraft-flow-page .flowcraft-formal-lane,
+.flowcraft-flow-page .flowcraft-formal-node,
+.flowcraft-flow-page .flowcraft-decision-diamond{position:absolute}
+.flowcraft-flow-page .flowcraft-lane-heading{position:absolute;left:14px;top:14px}
+
+/* `fill:none` is not decoration. A connector is an open polyline, and a filled
+   one paints the whole area its bends enclose. */
+.flowcraft-edge{
+  fill:none;
+  stroke:var(--flow-formal-line);
+  stroke-width:1.25;
+}
+
+/* An arrowhead is filled by a stylesheet rule, never by a `var()` in a
+   presentation attribute: only engines that treat presentation attributes as
+   CSS resolve those, so elsewhere the marker paints nothing and the connector
+   silently loses its head. */
+.flowcraft-arrow{fill:var(--flow-formal-line)}
+.flowcraft-arrow[data-tone='success']{fill:var(--flow-formal-success)}
+.flowcraft-arrow[data-tone='danger']{fill:var(--flow-formal-danger)}
+
+.flowcraft-edge[data-tone='success']{stroke:var(--flow-formal-success)}
+.flowcraft-edge[data-tone='danger']{stroke:var(--flow-formal-danger)}
+.flowcraft-edge[data-handoff='true']{stroke:var(--flow-formal-handoff)}
+.flowcraft-edge[data-dashed='true']{stroke-dasharray:6 5}
+
+@media(max-width:760px){
+  .flowcraft-section-title{min-height:64px;padding:10px 20px;font-size:18px}
+  .flowcraft-formal-lane{min-width:960px}
+}
+
+@media(forced-colors:active){
+  .flowcraft-formal-node,.flowcraft-formal-lane,.flowcraft-section-title{forced-color-adjust:auto}
+}
+
+:root{font-family:var(--font-diagram);color:var(--flow-formal-ink);background:var(--page-canvas)}
+*{box-sizing:border-box}
+body{margin:0;padding:32px}
+main{width:max-content;min-width:100%;display:grid;gap:24px}
+main>*{min-width:0}
+h1{margin:0;font-size:30px}
+main>p{color:var(--flow-formal-label);margin:6px 0 4px}
+@media(max-width:700px){body{padding:16px}.flowcraft-diagram{padding:12px}.flowcraft-legend{justify-content:flex-start}}
+</style></head><body><main><h1>Flowcraft visual flow</h1><p>selection-explain-flows.md · generated from Flowcraft IR</p><section class="flowcraft-diagram" aria-label="功能總覽地圖 Function Map"><div class="flowcraft-legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flowcraft-flow-scroll"><div class="flowcraft-flow-page flowcraft-formal-flow" style="width:980px;height:1432px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">功能總覽地圖 Function Map</header><section class="flowcraft-formal-lane" data-lane="reference" style="left:28px;right:28px;top:144px;height:1260px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>Function map</span></header></section><svg width="980" height="1432" aria-hidden="true"><defs><marker id="arrow-0-neutral" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="neutral" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-0-success" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="success" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-0-danger" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="danger" d="M0,0 L8,4 L0,8 Z"/></marker></defs><path d="M287,251 L318,251 L318,251 L349,251" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M287,251 L306,251 L306,371 L349,371" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M287,251 L330,251 L330,491 L349,491" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M287,251 L294,251 L294,611 L349,611" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M544,251 L575,251 L575,251 L606,251" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M544,251 L563,251 L563,371 L606,371" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M544,251 L587,251 L587,491 L606,491" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M544,371 L551,371 L551,611 L606,611" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M544,371 L599,371 L599,731 L606,731" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M544,371 L557,371 L557,851 L606,851" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M544,491 L593,491 L593,971 L606,971" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M544,491 L563,491 L563,1091 L606,1091" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M544,611 L587,611 L587,1211 L606,1211" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M544,611 L550,611 L550,1331 L606,1331" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/></svg><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:92px;top:218px;width:195px;height:66px" data-node-id="P">Selection-to-AIA One-click Explain</div><div class="flowcraft-formal-node" data-role="system" data-tone="primary" style="left:349px;top:218px;width:195px;height:66px" data-node-id="F1">Selection 選取</div><div class="flowcraft-formal-node" data-role="system" data-tone="primary" style="left:349px;top:338px;width:195px;height:66px" data-node-id="F2">Context 解析</div><div class="flowcraft-formal-node" data-role="system" data-tone="primary" style="left:349px;top:458px;width:195px;height:66px" data-node-id="F3">Request 組裝</div><div class="flowcraft-formal-node" data-role="system" data-tone="primary" style="left:349px;top:578px;width:195px;height:66px" data-node-id="F4">Answer 產生</div><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:606px;top:218px;width:195px;height:66px" data-node-id="A1">偵測有效反白</div><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:606px;top:338px;width:195px;height:66px" data-node-id="A2">選取旁顯示 Explain</div><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:606px;top:458px;width:195px;height:66px" data-node-id="A3">選取失效即移除</div><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:606px;top:578px;width:195px;height:66px" data-node-id="A4">取得 selectedText</div><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:606px;top:698px;width:195px;height:66px" data-node-id="A5">同容器取得 productName</div><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:606px;top:818px;width:195px;height:66px" data-node-id="A6">同容器取得 exact skuId</div><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:606px;top:938px;width:195px;height:66px" data-node-id="A7">套用 controlled prompt</div><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:606px;top:1058px;width:195px;height:66px" data-node-id="A8">建立獨立 Selection Request</div><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:606px;top:1178px;width:195px;height:66px" data-node-id="A9">External LLM＋Web Search</div><div class="flowcraft-formal-node" data-role="system" data-tone="neutral" style="left:606px;top:1298px;width:195px;height:66px" data-node-id="A10">直接展示＋固定免責文字</div></div></div></section><section class="flowcraft-diagram" aria-label="Flow 1：選取產品頁文字並一鍵取得解釋"><div class="flowcraft-legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flowcraft-flow-scroll"><div class="flowcraft-flow-page flowcraft-formal-flow" style="width:2537px;height:942px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">Flow 1：選取產品頁文字並一鍵取得解釋</header><section class="flowcraft-formal-lane" data-lane="user" style="left:28px;right:28px;top:144px;height:185px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>LINE 1 — USER ACTION｜只放使用者主動操作</span></header></section><section class="flowcraft-formal-lane" data-lane="system" style="left:28px;right:28px;top:365px;height:549px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">2</span><span>LINE 2 — SYSTEM FLOW｜Automatic／Background／UI</span></header></section><svg width="2537" height="942" aria-hidden="true"><defs><marker id="arrow-1-neutral" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="neutral" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-1-success" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="success" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-1-danger" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="danger" d="M0,0 L8,4 L0,8 Z"/></marker></defs><path d="M287,251 L318,251 L318,251 L349,251" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M544,495 L575,495 L575,495 L606,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M801,495 L852.75,495 L852.75,495 L904.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M1016.5,495 L1068.25,495 L1068.25,495 L1120,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-success)"/><text class="flowcraft-branch-label" data-tone="success" x="1056.25" y="487">Yes</text><path d="M1016.5,495 L1056.25,495 L1056.25,638 L1120,638" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1063.25" y="566.5">No</text><path d="M1315,765.5 L1366.75,765.5 L1366.75,495 L1418.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M1530.5,495 L1582.25,495 L1582.25,495 L1634,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1574.25" y="487">No</text><path d="M1530.5,495 L1570.25,495 L1570.25,638 L1634,638" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1577.25" y="566.5">Yes</text><path d="M1829,638 L1880.75,638 L1880.75,495 L1932.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M2044.5,495 L2096.25,495 L2096.25,495 L2148,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-success)"/><text class="flowcraft-branch-label" data-tone="success" x="2064.25" y="487">Answered</text><path d="M2044.5,495 L2084.25,495 L2084.25,638 L2148,638" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-success)"/><text class="flowcraft-branch-label" data-tone="success" x="2091.25" y="566.5">No reliable source</text><path d="M2044.5,495 L2108.25,495 L2108.25,765.5 L2148,765.5" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1927.25" y="630.25">Timeout／service error</text><path d="M446.5,284 L446.5,373 L446.5,373 L446.5,462" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="453.5" y="328.5">① Selection</text><path d="M1185,462 L1185,373 L1185,373 L1185,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1192" y="417.5">② Explain ready</text><path d="M1315,251 L1346,251 L1346,347 L1346,347 L1346,765.5 L1315,765.5" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1353" y="299">③ Explain</text><path d="M2213,462 L2213,373 L2213,373 L2213,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="2220" y="417.5">④ Answer</text><path d="M2343,638 L2374,638 L2374,347 L2374,347 L2374,251 L2343,251" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="2381" y="492.5">④ General answer</text><path d="M1120,638 L1084,638 L1084,859 L313,859 L313,251 L349,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="1013" y="748.5">Reselect</text><path d="M1634,495 L1586,495 L1586,873 L301,873 L301,251 L349,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="1515" y="684">Reselect</text><path d="M2148,765.5 L2088,765.5 L2088,887 L1060,887 L1060,251 L1120,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="2095" y="826.25">Retry</text></svg><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:92px;top:218px;width:195px;height:66px" data-node-id="U1">瀏覽產品頁</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:349px;top:218px;width:195px;height:66px" data-node-id="U2">反白產品文字</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1120px;top:218px;width:195px;height:66px" data-node-id="U3">點擊 Explain</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:2148px;top:218px;width:195px;height:66px" data-node-id="U4">讀到解釋與 AI 免責文字</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:349px;top:462px;width:195px;height:66px" data-node-id="S1">讀取 selectedText 與 Range 座標</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:606px;top:462px;width:195px;height:66px" data-node-id="S2">解析同容器 productName 與 exact skuId</div><div class="flowcraft-decision-diamond" style="left:904.5px;top:439px;width:112px;height:112px" data-node-id="S3"><span>context 是否完整且唯一？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:1120px;top:462px;width:195px;height:66px" data-node-id="S4">在選取旁顯示 Explain action</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:1120px;top:605px;width:195px;height:66px" data-node-id="X1">不猜測產品身分／不顯示 Explain</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:1120px;top:725px;width:195px;height:81px" data-node-id="S5">套用 controlled prompt 建立獨立 Selection Request</div><div class="flowcraft-decision-diamond" style="left:1418.5px;top:439px;width:112px;height:112px" data-node-id="S6"><span>送出前 selection 仍有效？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:1634px;top:462px;width:195px;height:66px" data-node-id="X2">不以舊 context 呼叫 LLM</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:1634px;top:605px;width:195px;height:66px" data-node-id="S7">External LLM 使用 Web Search 產生解釋</div><div class="flowcraft-decision-diamond" style="left:1932.5px;top:439px;width:112px;height:112px" data-node-id="D2"><span>回答 outcome？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:2148px;top:462px;width:195px;height:66px" data-node-id="R1">顯示 LLM 解釋＋固定 AI 免責文字</div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:2148px;top:605px;width:195px;height:66px" data-node-id="R2">顯示一般性解釋＋固定 AI 免責文字</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:2148px;top:732.5px;width:195px;height:66px" data-node-id="X3">暫時無法解釋；保留本次 selection</div></div></div></section><section class="flowcraft-diagram" aria-label="Flow 2：讀完後接著解釋下一段文字"><div class="flowcraft-legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flowcraft-flow-scroll"><div class="flowcraft-flow-page flowcraft-formal-flow" style="width:2407px;height:839px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">Flow 2：讀完後接著解釋下一段文字</header><section class="flowcraft-formal-lane" data-lane="user" style="left:28px;right:28px;top:144px;height:185px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>LINE 1 — USER ACTION｜只放使用者主動操作</span></header></section><section class="flowcraft-formal-lane" data-lane="system" style="left:28px;right:28px;top:365px;height:446px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">2</span><span>LINE 2 — SYSTEM FLOW｜Automatic／Background／UI</span></header></section><svg width="2407" height="839" aria-hidden="true"><defs><marker id="arrow-2-neutral" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="neutral" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-2-success" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="success" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-2-danger" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="danger" d="M0,0 L8,4 L0,8 Z"/></marker></defs><path d="M287,251 L318,251 L318,251 L349,251" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><path d="M544,495 L575,495 L575,495 L606,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-success)"/><path d="M759.5,661 L1059.75,661 L1059.75,495 L1120,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1066.75" y="578">No</text><path d="M759.5,661 L811.25,661 L811.25,495 L863,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="818.25" y="578">Yes</text><path d="M1058,495 L1089,495 L1089,495 L1120,495" class="flowcraft-edge" data-tone="danger" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-danger)"/><path d="M1315,495 L1346,495 L1346,495 L1377,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><path d="M1572,495 L1623.75,495 L1623.75,495 L1675.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><path d="M1787.5,495 L1839.25,495 L1839.25,495 L1891,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-success)"/><text class="flowcraft-branch-label" data-tone="success" x="1827.25" y="487">Yes</text><path d="M1787.5,495 L1827.25,495 L1827.25,661 L1891,661" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1834.25" y="578">No</text><path d="M446.5,284 L446.5,373 L446.5,373 L446.5,462" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="453.5" y="328.5">① New selection</text><path d="M703.5,462 L703.5,373 L703.5,373 L703.5,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="710.5" y="417.5">② Explain ready</text><path d="M801,251 L832,251 L832,347 L790.5,347 L790.5,661 L759.5,661" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="839" y="299">③ Explain</text><path d="M1988.5,462 L1988.5,373 L1988.5,373 L1988.5,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1995.5" y="417.5">④ New answer</text><path d="M544,251 L575,251 L575,347 L575,347 L575,661 L544,661" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="582" y="299">Click elsewhere</text><path d="M349,661 L297,661 L297,770 L313,770 L313,251 L349,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="304" y="715.5">Reselect</text><path d="M2245.5,284 L2245.5,373 L2245.5,373 L2245.5,462" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="2252.5" y="328.5">⑤ SKU changed</text><path d="M2148,495 L2100,495 L2100,784 L301,784 L301,251 L349,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="2107" y="639.5">Reselect under new SKU</text></svg><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:92px;top:218px;width:195px;height:66px" data-node-id="U1">讀完第一段解釋</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:349px;top:218px;width:195px;height:66px" data-node-id="U2">反白另一段文字</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:606px;top:218px;width:195px;height:66px" data-node-id="U3">點擊 Explain</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1891px;top:218px;width:195px;height:66px" data-node-id="U4">讀到取代後的新解釋</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:2148px;top:218px;width:195px;height:66px" data-node-id="U5">切換 SKU 規格</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:349px;top:462px;width:195px;height:66px" data-node-id="S1">解析新的選取文字與同一容器 SKU</div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:606px;top:462px;width:195px;height:66px" data-node-id="S2">在新選取旁顯示 Explain</div><div class="flowcraft-decision-diamond" style="left:647.5px;top:605px;width:112px;height:112px" data-node-id="S3"><span>前一次請求是否仍在進行？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:1120px;top:462px;width:195px;height:66px" data-node-id="S4">建立全新獨立 Selection Request</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:863px;top:462px;width:195px;height:66px" data-node-id="X1">放棄前一次產生</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:1377px;top:462px;width:195px;height:66px" data-node-id="S5">External LLM 使用 Web Search 產生新解釋</div><div class="flowcraft-decision-diamond" style="left:1675.5px;top:439px;width:112px;height:112px" data-node-id="D2"><span>回應是否來自最新請求？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:1891px;top:462px;width:195px;height:66px" data-node-id="R1">接在既有對話下方＋固定 AI 免責文字</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:1891px;top:628px;width:195px;height:66px" data-node-id="X2">丟棄過期回應；不接進對話紀錄</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:349px;top:628px;width:195px;height:66px" data-node-id="X3">移除 Explain；對話紀錄保留</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:2148px;top:462px;width:195px;height:66px" data-node-id="X4">先前解釋留在紀錄；標示屬於先前 SKU</div></div></div></section></main></body></html>

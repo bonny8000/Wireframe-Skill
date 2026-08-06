@@ -779,6 +779,21 @@
         "dark": "#626262"
       },
       {
+        "name": "wire-context-meta-ink",
+        "light": "#4a4a52",
+        "dark": "#4a4a52"
+      },
+      {
+        "name": "wire-disclaimer-ink",
+        "light": "#5a5a61",
+        "dark": "#5a5a61"
+      },
+      {
+        "name": "wire-disclaimer-rule",
+        "light": "#c2c5ca",
+        "dark": "#c2c5ca"
+      },
+      {
         "name": "wire-frame-bezel",
         "light": "#e4e4e7",
         "dark": "#000000"
@@ -802,6 +817,11 @@
         "name": "wire-heading-bar",
         "light": "#7d7e81",
         "dark": "#7d7e81"
+      },
+      {
+        "name": "wire-invalid",
+        "light": "#e23d3d",
+        "dark": "#e23d3d"
       },
       {
         "name": "wire-line",

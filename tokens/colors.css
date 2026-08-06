@@ -73,19 +73,24 @@
 --wire-url-ink:#d6d6d6;
 --wire-chrome:#ffffff;
 /* The frame's own surface shows only in the 9px between the page column and
-   the assistant edge. It is white, and that strip is the divider between them. */
+   the panel edge. It is white, and that strip is the divider between them. */
 --wire-frame-surface:#ffffff;
 /* Selection is the only saturated fill allowed inside a wireframe frame: it
-   marks what the user actually picked, which is the subject of these flows. */
+   marks the content a flow is actually about. */
 --wire-selection-fill:rgba(104,162,255,.30);
 --wire-selection-border:#68a2ff;
+/* A field the product has marked as needing correction. The one other place a
+   wireframe is allowed colour, because an error the reviewer has to be told
+   about in prose is an error the design has not actually shown. */
+--wire-invalid:#e23d3d;
 --wire-trigger:#494949;
 --wire-trigger-border:#9d9d9d;
 --wire-trigger-ink:#ededed;
 --wire-trigger-glyph:#c9c9c9;
 --wire-scroll-dot-active:#979797;
-/* Expanded assistant panel. Bubbles stay neutral gray: the panel is still a
-   wireframe, and the only saturated thing on screen must remain the selection. */
+/* Expanded side panel. Bubbles stay neutral gray: the panel is still a
+   wireframe, and the only saturated thing on screen must remain the content
+   the user actually picked. */
 --wire-panel-header:#edeef0;
 --wire-panel-surface:#f7f8fa;
 --wire-panel-header-ink:#5f6063;
@@ -102,11 +107,20 @@
 --wire-context-chip:#edeef0;
 --wire-context-label-ink:#626262;
 --wire-context-ink:#6a6a70;
+/* The context's meta line — the record, account or version an entry belongs to.
+   Darker than the value under it: once a thread keeps earlier entries, this is
+   what says which one each is about, so it has to survive a glance. */
+--wire-context-meta-ink:#4a4a52;
 --wire-placeholder:#6f6f76;
 --wire-send:#dddddd;
 --wire-send-glyph:#9b9b9b;
 --wire-board-canvas:#fdfdfd;
 --wire-transition:#8b8b93;
+/* A standing disclaimer that a product shows under every reply. It is furniture
+   rather than emphasis: quieter than the message it qualifies, separated by a
+   rule so it never reads as another sentence of that message. */
+--wire-disclaimer-rule:#c2c5ca;
+--wire-disclaimer-ink:#5a5a61;
 /* Chrome the renderers draw around an artifact: the page a board or diagram
    sits on, not the artifact itself. */
 --page-canvas:#f5f6f8;
