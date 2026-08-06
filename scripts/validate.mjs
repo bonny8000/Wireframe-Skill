@@ -42,6 +42,27 @@ async function scanForRawColor(directory) {
 }
 for (const directory of SCANNED) await scanForRawColor(directory);
 
+// A class the renderers emit with no rule behind it renders as nothing — an
+// unstyled bubble is invisible, not obviously broken, so it survives review.
+// The reverse is just as bad: a rule nothing emits is the dead CSS that made
+// the leader lines a promise the spec kept and the output did not.
+const stylesheets = (await Promise.all(['styles/formal-flow.css', 'styles/formal-wireframe.css']
+  .map(file => readFile(resolve(root, file), 'utf8')))).join('\n');
+const rendered = (await Promise.all(['examples/flow-1-selection-trigger.html', 'examples/flow-2-explain-this.html', 'examples/aia-user-flows.html']
+  .map(file => readFile(resolve(root, file), 'utf8').catch(() => '')))).join('\n');
+const emitted = new Set([...rendered.matchAll(/class="([^"]*flowcraft[^"]*)"/g)]
+  .flatMap(match => match[1].split(/\s+/)).filter(name => name.startsWith('flowcraft')));
+// Matched on a selector boundary: `.a-b` contains `.a`, so a substring test
+// silently passes when a class has been renamed.
+for (const name of emitted) {
+  if (!new RegExp(`\.${name}(?![\w-])`).test(stylesheets)) failures.push(`Class with no rule: .${name} is rendered but styled nowhere.`);
+}
+// Components may legitimately declare classes the current examples never reach,
+// so an unused rule is reported rather than failed.
+const declared = new Set([...stylesheets.matchAll(/\.(flowcraft-[\w-]+)/g)].map(match => match[1]));
+const unused = [...declared].filter(name => !emitted.has(name));
+if (unused.length) console.warn(`Rules not exercised by any example: ${unused.join(', ')}`);
+
 // Figma cannot read CSS, so its copy of the tokens is compiled. A compiled
 // copy is only as good as the guarantee that it was recompiled.
 const { light } = await readTokens();

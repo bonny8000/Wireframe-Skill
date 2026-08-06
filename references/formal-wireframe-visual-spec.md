@@ -120,7 +120,13 @@ handed to engineering.
   composer and becomes part of what the user said, so the thread records what
   each answer was about rather than only the words typed. A conversation whose
   history does not say what was selected cannot be reviewed later.
-- The answer is the longest text on screen, so it sits on the lightest surface.
+- A bubble has two jobs at once, and they pull in opposite directions: its copy
+  must be readable on it, and it must be visibly a bubble on the panel behind
+  it. The fill sits between the panel and the ink — far enough from the ink to
+  read, far enough from the panel to still be a bubble. Lightening it until the
+  copy is comfortable dissolves it into the panel and leaves the answer
+  floating on the background.
+- The answer is the longest text on screen, so it sits on the lighter surface.
   A mid-grey bubble under grey body copy is the worst pairing available; body
   text in a bubble clears 4.5:1 against its own fill, and secondary lines such
   as the echoed selection clear it too. Secondary does not mean unreadable —

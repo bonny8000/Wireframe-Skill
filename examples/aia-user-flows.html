@@ -86,14 +86,15 @@
 --wire-panel-header:#edeef0;
 --wire-panel-surface:#f7f8fa;
 --wire-panel-header-ink:#5f6063;
-/* The answer is the longest text on screen, so it gets the lightest surface.
-   A mid-grey bubble under grey body copy is the worst pairing available. */
---wire-bubble-assistant:#eef0f2;
---wire-bubble-user:#e2e4e7;
---wire-bubble-ink:#3f3f46;
---wire-sent-context:#e9ebee;
---wire-avatar:#edeef0;
---wire-chip:#edeef0;
+/* A bubble has two jobs at once: its text must be readable on it, and it must
+   be visibly a bubble on the panel behind it. Lightening the fill until the
+   copy was comfortable dissolved the bubble into the panel — the fill has to
+   sit between the panel and the ink, far enough from both. */
+--wire-bubble-assistant:#d9dce0;
+--wire-bubble-user:#e7e9ec;
+--wire-bubble-ink:#33333a;
+--wire-avatar:#d9dce0;
+--wire-chip:#e7e9ec;
 --wire-composer-border:#979797;
 --wire-context-chip:#edeef0;
 --wire-context-label-ink:#626262;

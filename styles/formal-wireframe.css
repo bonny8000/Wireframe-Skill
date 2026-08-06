@@ -161,6 +161,35 @@
 .flowcraft-wire-message{display:flex;align-items:flex-start;gap:6px}
 .flowcraft-wire-message[data-role='user']{justify-content:flex-end}
 
+.flowcraft-wire-avatar{
+  flex:none;
+  width:31px;
+  height:31px;
+  border-radius:999px;
+  background:var(--wire-avatar);
+}
+
+/* A bubble has two jobs at once: its copy must be readable on it, and it must
+   be visibly a bubble on the panel behind it. The fill sits between the panel
+   and the ink — far enough from the ink to read, far enough from the panel to
+   still be a bubble. Lightening it until the copy was comfortable dissolved it
+   into the panel and left the answer floating on the background. */
+.flowcraft-wire-bubble{
+  max-width:calc(100% - 37px);
+  min-height:32px;
+  padding:7px 13.66px;
+  border-radius:7.59px;
+  background:var(--wire-bubble-assistant);
+  color:var(--wire-bubble-ink);
+  font:400 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+  overflow-wrap:anywhere;
+  box-sizing:border-box;
+}
+
+.flowcraft-wire-bubble[data-role='user']{background:var(--wire-bubble-user)}
+.flowcraft-wire-message[data-role='user'] .flowcraft-wire-bubble{max-width:100%}
+
 /* Submitting sends the selection with the question, so the thread records what
    each answer was about. It is the same selection component the composer uses:
    one object the user learns once, in both places it can appear. */

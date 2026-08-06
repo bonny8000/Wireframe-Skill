@@ -700,8 +700,8 @@
     "Wireframe": [
       {
         "name": "wire-avatar",
-        "light": "#edeef0",
-        "dark": "#edeef0"
+        "light": "#d9dce0",
+        "dark": "#d9dce0"
       },
       {
         "name": "wire-band",
@@ -735,23 +735,23 @@
       },
       {
         "name": "wire-bubble-assistant",
-        "light": "#eef0f2",
-        "dark": "#eef0f2"
+        "light": "#d9dce0",
+        "dark": "#d9dce0"
       },
       {
         "name": "wire-bubble-ink",
-        "light": "#3f3f46",
-        "dark": "#3f3f46"
+        "light": "#33333a",
+        "dark": "#33333a"
       },
       {
         "name": "wire-bubble-user",
-        "light": "#e2e4e7",
-        "dark": "#e2e4e7"
+        "light": "#e7e9ec",
+        "dark": "#e7e9ec"
       },
       {
         "name": "wire-chip",
-        "light": "#edeef0",
-        "dark": "#edeef0"
+        "light": "#e7e9ec",
+        "dark": "#e7e9ec"
       },
       {
         "name": "wire-chrome",
@@ -877,11 +877,6 @@
         "name": "wire-send-glyph",
         "light": "#9b9b9b",
         "dark": "#9b9b9b"
-      },
-      {
-        "name": "wire-sent-context",
-        "light": "#e9ebee",
-        "dark": "#e9ebee"
       },
       {
         "name": "wire-state-fail",

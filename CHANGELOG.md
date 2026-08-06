@@ -2,6 +2,9 @@
 
 ## 0.5.0
 
+- Fixed message bubbles and the avatar rendering with no fill at all: their rules had been destroyed by an earlier edit, leaving the answer floating on the panel background. Bubble fills now sit between the panel and the ink so a bubble reads as a bubble and its copy still clears 9:1.
+- Added a `npm run validate` guard for classes rendered with no rule behind them, and a report for rules no example exercises. An unstyled element is invisible rather than obviously broken, which is why this one survived review.
+
 - Changed the selection to one component shown identically in the composer and the thread, matching the supplied Frame 4 spec, rather than a second look-alike for the same idea.
 - Added two annotation writing rules to the wireframe spec: write what a thing is rather than what it is not, and keep internal codes out of visible copy. Node ids are now data attributes only.
 
