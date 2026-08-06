@@ -88,6 +88,11 @@ handed to engineering.
   - `UX Note` `#5748E5` — why a decision was made, so the next person does not
     quietly undo it.
 - A card with no chip is a note nobody owns. Do not ship one.
+- A leader touches the **edge** of what it describes, never the middle. A dot
+  dropped on a component covers the thing the note is about, and the reader
+  loses both the component and the point.
+- Each leader turns in its own vertical channel. Two leaders sharing a bend
+  column overlap into a single ambiguous line.
 - Every note names the element it is about. The card is then placed at that
   element's height in the gutter, and a leader — dot on the target, no
   arrowhead, in the chip's colour — runs from it to the card's chip. It is an
@@ -111,6 +116,15 @@ handed to engineering.
   board has a black-outlined state for it.
 - The assistant rail is present and identical on every state.
 - Every contextual control is anchored to the content that triggered it.
+- Nothing scrolls. A scroll container hides part of a board behind an
+  interaction, and a reviewer comparing two states then does it from memory —
+  the exact failure the board exists to prevent. The page is as wide as the
+  widest artifact.
+- Copy is never pre-measured. A box sized from an estimated glyph width and
+  then checked against that same estimate always looks correct while the
+  browser draws the text outside it. Fixed furniture may be positioned by
+  coordinate; anything whose size depends on its copy is laid out by the
+  browser.
 - At 100% zoom every label and every annotation is readable. This is why
   annotation cards are drawn at reading size rather than at the scale of a
   Figma board export — an 8 px note fails the rule that the rest of the system

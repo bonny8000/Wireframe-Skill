@@ -210,18 +210,6 @@
         {
           "step": 2,
           "id": "flow-2-使用-explain-this-取得說明-3-ui-2",
-          "sourceNodeId": "X1",
-          "label": "Context 失效",
-          "type": "error-state",
-          "surface": "assistant-panel",
-          "surfaceConfidence": "derived",
-          "component": "ChatPanel + MessageBubble (inline failure)",
-          "confidence": "suggested",
-          "requiresDesignReview": true
-        },
-        {
-          "step": 3,
-          "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
           "sourceNodeId": "U2",
           "label": "閱讀回答／限制",
           "type": "interaction",
@@ -232,8 +220,8 @@
           "requiresDesignReview": true
         },
         {
-          "step": 4,
-          "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
+          "step": 3,
+          "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
           "sourceNodeId": "R1",
           "label": "顯示可信說明",
           "type": "feedback-state",
@@ -244,8 +232,8 @@
           "requiresDesignReview": true
         },
         {
-          "step": 5,
-          "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
+          "step": 4,
+          "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
           "sourceNodeId": "R2",
           "label": "顯示可確認內容＋查證步驟",
           "type": "feedback-state",
@@ -256,26 +244,38 @@
           "requiresDesignReview": true
         },
         {
+          "step": 5,
+          "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
+          "sourceNodeId": "X2",
+          "label": "暫時無法回答；保留 Context",
+          "type": "blocked-state",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "continues-previous",
+          "component": "Inline unchanged state on the originating surface",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
           "step": 6,
           "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
-          "sourceNodeId": "X2",
-          "label": "暫時無法回答",
-          "type": "error-state",
-          "surface": "assistant-panel",
+          "sourceNodeId": "U3",
+          "label": "改選其他內容或清除 Context",
+          "type": "interaction",
+          "surface": "host-page",
           "surfaceConfidence": "derived",
-          "component": "ChatPanel + MessageBubble (inline failure)",
+          "component": "SelectionHighlight + FloatingTrigger",
           "confidence": "suggested",
           "requiresDesignReview": true
         },
         {
           "step": 7,
           "id": "flow-2-使用-explain-this-取得說明-3-ui-7",
-          "sourceNodeId": "U3",
-          "label": "重新選取或重試",
-          "type": "interaction",
-          "surface": "host-page",
+          "sourceNodeId": "R3",
+          "label": "以新選取取代或清空 Context；保留對話",
+          "type": "feedback-state",
+          "surface": "assistant-panel",
           "surfaceConfidence": "derived",
-          "component": "SelectionHighlight + FloatingTrigger",
+          "component": "ChatPanel + MessageBubble",
           "confidence": "suggested",
           "requiresDesignReview": true
         }
@@ -299,10 +299,10 @@
               "requiresDesignReview": true
             },
             {
-              "step": 7,
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-7",
+              "step": 6,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
               "sourceNodeId": "U3",
-              "label": "重新選取或重試",
+              "label": "改選其他內容或清除 Context",
               "type": "interaction",
               "surface": "host-page",
               "surfaceConfidence": "derived",
@@ -320,18 +320,6 @@
             {
               "step": 2,
               "id": "flow-2-使用-explain-this-取得說明-3-ui-2",
-              "sourceNodeId": "X1",
-              "label": "Context 失效",
-              "type": "error-state",
-              "surface": "assistant-panel",
-              "surfaceConfidence": "derived",
-              "component": "ChatPanel + MessageBubble (inline failure)",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
-              "step": 3,
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
               "sourceNodeId": "U2",
               "label": "閱讀回答／限制",
               "type": "interaction",
@@ -342,8 +330,8 @@
               "requiresDesignReview": true
             },
             {
-              "step": 4,
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
+              "step": 3,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
               "sourceNodeId": "R1",
               "label": "顯示可信說明",
               "type": "feedback-state",
@@ -354,8 +342,8 @@
               "requiresDesignReview": true
             },
             {
-              "step": 5,
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
+              "step": 4,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
               "sourceNodeId": "R2",
               "label": "顯示可確認內容＋查證步驟",
               "type": "feedback-state",
@@ -366,14 +354,26 @@
               "requiresDesignReview": true
             },
             {
-              "step": 6,
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
+              "step": 5,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
               "sourceNodeId": "X2",
-              "label": "暫時無法回答",
-              "type": "error-state",
+              "label": "暫時無法回答；保留 Context",
+              "type": "blocked-state",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "continues-previous",
+              "component": "Inline unchanged state on the originating surface",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 7,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-7",
+              "sourceNodeId": "R3",
+              "label": "以新選取取代或清空 Context；保留對話",
+              "type": "feedback-state",
               "surface": "assistant-panel",
               "surfaceConfidence": "derived",
-              "component": "ChatPanel + MessageBubble (inline failure)",
+              "component": "ChatPanel + MessageBubble",
               "confidence": "suggested",
               "requiresDesignReview": true
             }
@@ -390,13 +390,13 @@
         {
           "from": "flow-2-使用-explain-this-取得說明-3-ui-2",
           "to": "flow-2-使用-explain-this-取得說明-3-ui-3",
-          "trigger": "system feedback",
+          "trigger": "user action",
           "requiresReview": true
         },
         {
           "from": "flow-2-使用-explain-this-取得說明-3-ui-3",
           "to": "flow-2-使用-explain-this-取得說明-3-ui-4",
-          "trigger": "user action",
+          "trigger": "system feedback",
           "requiresReview": true
         },
         {
@@ -414,19 +414,14 @@
         {
           "from": "flow-2-使用-explain-this-取得說明-3-ui-6",
           "to": "flow-2-使用-explain-this-取得說明-3-ui-7",
-          "trigger": "system feedback",
+          "trigger": "user action",
           "requiresReview": true
         }
       ],
       "excludedBackgroundBehavior": [
         {
           "id": "S1",
-          "label": "驗證 Context＋建立 Explain contract",
-          "reason": "Background system/evidence behavior; do not draw as a user action."
-        },
-        {
-          "id": "D1",
-          "label": "Context 仍有效？",
+          "label": "沿用既有 Selection Context＋建立 Explain contract",
           "reason": "Background system/evidence behavior; do not draw as a user action."
         },
         {

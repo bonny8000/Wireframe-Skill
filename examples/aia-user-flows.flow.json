@@ -555,7 +555,7 @@
         },
         {
           "id": "U3",
-          "label": "重新選取或重試",
+          "label": "改選其他內容或清除 Context",
           "shape": "action",
           "className": "user",
           "kind": "user-action",
@@ -567,23 +567,11 @@
         },
         {
           "id": "S1",
-          "label": "驗證 Context＋建立 Explain contract",
+          "label": "沿用既有 Selection Context＋建立 Explain contract",
           "shape": "action",
           "className": "system",
           "kind": "system-action",
           "tone": "category",
-          "lane": "SYSTEM",
-          "laneType": "system",
-          "visibleToUser": false,
-          "uiCandidate": false
-        },
-        {
-          "id": "D1",
-          "label": "Context 仍有效？",
-          "shape": "decision",
-          "className": "decision",
-          "kind": "decision",
-          "tone": "warning",
           "lane": "SYSTEM",
           "laneType": "system",
           "visibleToUser": false,
@@ -600,18 +588,6 @@
           "laneType": "system",
           "visibleToUser": false,
           "uiCandidate": false
-        },
-        {
-          "id": "X1",
-          "label": "Context 失效",
-          "shape": "action",
-          "className": "fail",
-          "kind": "error",
-          "tone": "danger",
-          "lane": "SYSTEM",
-          "laneType": "system",
-          "visibleToUser": true,
-          "uiCandidate": true
         },
         {
           "id": "D2",
@@ -651,11 +627,23 @@
         },
         {
           "id": "X2",
-          "label": "暫時無法回答",
+          "label": "暫時無法回答；保留 Context",
           "shape": "action",
           "className": "fail",
           "kind": "error",
           "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "R3",
+          "label": "以新選取取代或清空 Context；保留對話",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
           "lane": "SYSTEM",
           "laneType": "system",
           "visibleToUser": true,
@@ -686,7 +674,7 @@
         {
           "id": "e3",
           "from": "S1",
-          "to": "D1",
+          "to": "S2",
           "label": "",
           "style": "solid",
           "handoff": false,
@@ -695,26 +683,6 @@
         },
         {
           "id": "e4",
-          "from": "D1",
-          "to": "S2",
-          "label": "Yes",
-          "style": "solid",
-          "handoff": false,
-          "recovery": false,
-          "tone": "warning"
-        },
-        {
-          "id": "e5",
-          "from": "D1",
-          "to": "X1",
-          "label": "No",
-          "style": "solid",
-          "handoff": false,
-          "recovery": false,
-          "tone": "warning"
-        },
-        {
-          "id": "e6",
           "from": "S2",
           "to": "D2",
           "label": "",
@@ -724,7 +692,7 @@
           "tone": "category"
         },
         {
-          "id": "e7",
+          "id": "e5",
           "from": "D2",
           "to": "R1",
           "label": "Validated",
@@ -734,7 +702,7 @@
           "tone": "success"
         },
         {
-          "id": "e8",
+          "id": "e6",
           "from": "D2",
           "to": "R2",
           "label": "Limited evidence",
@@ -744,7 +712,7 @@
           "tone": "success"
         },
         {
-          "id": "e9",
+          "id": "e7",
           "from": "D2",
           "to": "X2",
           "label": "Service failure",
@@ -754,7 +722,7 @@
           "tone": "warning"
         },
         {
-          "id": "e10",
+          "id": "e8",
           "from": "U1",
           "to": "S1",
           "label": "① Explain",
@@ -764,7 +732,7 @@
           "tone": "neutral"
         },
         {
-          "id": "e11",
+          "id": "e9",
           "from": "R1",
           "to": "U2",
           "label": "② Answer",
@@ -774,7 +742,7 @@
           "tone": "neutral"
         },
         {
-          "id": "e12",
+          "id": "e10",
           "from": "R2",
           "to": "U2",
           "label": "② Limited answer",
@@ -784,17 +752,7 @@
           "tone": "neutral"
         },
         {
-          "id": "e13",
-          "from": "X1",
-          "to": "U3",
-          "label": "③ Reselect",
-          "style": "dashed",
-          "handoff": true,
-          "recovery": true,
-          "tone": "danger"
-        },
-        {
-          "id": "e14",
+          "id": "e11",
           "from": "X2",
           "to": "U3",
           "label": "③ Retry",
@@ -802,6 +760,16 @@
           "handoff": true,
           "recovery": true,
           "tone": "danger"
+        },
+        {
+          "id": "e12",
+          "from": "U3",
+          "to": "R3",
+          "label": "④ Replace／Clear",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "success"
         }
       ]
     },
@@ -1488,15 +1456,6 @@
           {
             "id": "flow-2-使用-explain-this-取得說明-3-ui-2",
             "order": 2,
-            "sourceNodeId": "X1",
-            "label": "Context 失效",
-            "type": "error-state",
-            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
-            "reviewRequired": true
-          },
-          {
-            "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
-            "order": 3,
             "sourceNodeId": "U2",
             "label": "閱讀回答／限制",
             "type": "interaction",
@@ -1504,8 +1463,8 @@
             "reviewRequired": true
           },
           {
-            "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
-            "order": 4,
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
+            "order": 3,
             "sourceNodeId": "R1",
             "label": "顯示可信說明",
             "type": "feedback-state",
@@ -1513,8 +1472,8 @@
             "reviewRequired": true
           },
           {
-            "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
-            "order": 5,
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
+            "order": 4,
             "sourceNodeId": "R2",
             "label": "顯示可確認內容＋查證步驟",
             "type": "feedback-state",
@@ -1522,33 +1481,37 @@
             "reviewRequired": true
           },
           {
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
+            "order": 5,
+            "sourceNodeId": "X2",
+            "label": "暫時無法回答；保留 Context",
+            "type": "blocked-state",
+            "suggestedComponent": "Inline unchanged state on the originating surface",
+            "reviewRequired": true
+          },
+          {
             "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
             "order": 6,
-            "sourceNodeId": "X2",
-            "label": "暫時無法回答",
-            "type": "error-state",
-            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
+            "sourceNodeId": "U3",
+            "label": "改選其他內容或清除 Context",
+            "type": "interaction",
+            "suggestedComponent": "SelectionHighlight + FloatingTrigger",
             "reviewRequired": true
           },
           {
             "id": "flow-2-使用-explain-this-取得說明-3-ui-7",
             "order": 7,
-            "sourceNodeId": "U3",
-            "label": "重新選取或重試",
-            "type": "interaction",
-            "suggestedComponent": "SelectionHighlight + FloatingTrigger",
+            "sourceNodeId": "R3",
+            "label": "以新選取取代或清空 Context；保留對話",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + MessageBubble",
             "reviewRequired": true
           }
         ],
         "backgroundNodes": [
           {
             "id": "S1",
-            "label": "驗證 Context＋建立 Explain contract",
-            "reason": "Background system/evidence behavior; do not draw as a user action."
-          },
-          {
-            "id": "D1",
-            "label": "Context 仍有效？",
+            "label": "沿用既有 Selection Context＋建立 Explain contract",
             "reason": "Background system/evidence behavior; do not draw as a user action."
           },
           {

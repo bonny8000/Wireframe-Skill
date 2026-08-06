@@ -44,28 +44,32 @@ flowchart BT
 
 ## Flow 2：使用 Explain this 取得說明
 
+Selection Context is sticky. Once a selection is captured it stays in the
+composer even after the user clears the highlight on the page, so there is no
+"context expired" state to report. It is replaced by choosing other text, or
+dropped by dismissing the chip — a control revealed on hover.
+
 ```mermaid
 flowchart BT
   subgraph USER["LINE 1 — USER ACTION｜只放使用者主動操作"]
     direction LR
     U1["點擊 Explain this"]:::user ~~~ U2["閱讀回答／限制"]:::user
-    U2 ~~~ U3["重新選取或重試"]:::user
+    U2 ~~~ U3["改選其他內容或清除 Context"]:::user
   end
   subgraph SYSTEM["LINE 2 — SYSTEM FLOW｜Automatic／Background／UI"]
     direction LR
-    S1["驗證 Context＋建立 Explain contract"]:::system --> D1{"Context 仍有效？"}:::decision
-    D1 -->|Yes| S2["開啟 AIA＋執行 Grounded Answer"]:::system
-    D1 -->|No| X1["Context 失效"]:::fail
+    S1["沿用既有 Selection Context＋建立 Explain contract"]:::system --> S2["開啟 AIA＋執行 Grounded Answer"]:::system
     S2 --> D2{"回答 outcome？"}:::decision
     D2 -->|Validated| R1["顯示可信說明"]:::response
     D2 -->|Limited evidence| R2["顯示可確認內容＋查證步驟"]:::response
-    D2 -->|Service failure| X2["暫時無法回答"]:::fail
+    D2 -->|Service failure| X2["暫時無法回答；保留 Context"]:::fail
+    R3["以新選取取代或清空 Context；保留對話"]:::response
   end
   U1 -. "① Explain" .-> S1
   R1 -. "② Answer" .-> U2
   R2 -. "② Limited answer" .-> U2
-  X1 -. "③ Reselect" .-> U3
   X2 -. "③ Retry" .-> U3
+  U3 -. "④ Replace／Clear" .-> R3
 ```
 
 ## Flow 3：使用 Ask about this 提出問題

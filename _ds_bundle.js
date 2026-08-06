@@ -115,6 +115,9 @@
     for (const node of diagram.nodes) if (!state.get(node.id)) visit(node.id);
     return found;
   }
+  function labelWidth(label = "") {
+    return [...label].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 8), 0);
+  }
   function rankDiagram(diagram) {
     return rankNodes(diagram);
   }
@@ -142,6 +145,11 @@
     const glyphs = [...label].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 7.6), 0);
     const inscribed = Math.sqrt(Math.max(glyphs, 1) * lineHeight);
     return Math.max(minimum, Math.ceil(inscribed * 1.414 / 4) * 4);
+  }
+  function actionHeightFor(label = "", width, minimum) {
+    const glyphs = [...label].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 7.8), 0);
+    const lines = Math.max(1, Math.ceil(glyphs / (width - 26)));
+    return Math.max(minimum, lines * 21 + 18);
   }
   function crossesNode(points, nodes, endpointIds) {
     const excluded = new Set(endpointIds);
@@ -181,19 +189,29 @@
       slotCounts.set(lane, Math.max(slotCounts.get(lane) || 1, slot + 1));
       const decision = node.kind === "decision" || node.shape === "decision";
       const size = decision ? decisionSizeFor(node.label, decisionSize) : 0;
-      return { ...node, rank, laneIndex: lane, slot, width: decision ? size : nodeWidth, height: decision ? size : nodeHeight };
+      return {
+        ...node,
+        rank,
+        laneIndex: lane,
+        slot,
+        width: decision ? size : nodeWidth,
+        height: decision ? size : actionHeightFor(node.label, nodeWidth, nodeHeight)
+      };
     });
     const slotHeights = /* @__PURE__ */ new Map();
     for (const node of rankedNodes) {
       const key = `${node.laneIndex}:${node.slot}`;
       slotHeights.set(key, Math.max(slotHeights.get(key) || nodeHeight, node.height));
     }
+    const recoveryIds = diagram.edges.filter((edge) => edge.style !== "alignment" && edge.recovery).map((edge) => edge.id);
+    const recoveryGutter = recoveryIds.length ? recoveryLane + recoveryIds.length * recoveryStep : 0;
     const laneMetrics = diagram.lanes.map((lane, index) => {
       const slots = slotCounts.get(index) || 1;
       const heights = Array.from({ length: slots }, (_value, slot) => slotHeights.get(`${index}:${slot}`) || nodeHeight);
       const contentHeight = heights.reduce((sum, value) => sum + value, 0) + Math.max(0, slots - 1) * 54;
       const minHeight = lane.type === "user" ? 185 : 207;
-      return { heights, height: Math.max(minHeight, laneHeaderHeight + contentHeight + 40) };
+      const channel = index === diagram.lanes.length - 1 ? recoveryGutter : 0;
+      return { heights, height: Math.max(minHeight, laneHeaderHeight + contentHeight + 40) + channel };
     });
     const lanes = diagram.lanes.map((lane, index) => {
       const y = laneMetrics.slice(0, index).reduce((sum, metric) => sum + metric.height + laneGap, padding + titleHeight + titleGap);
@@ -210,21 +228,21 @@
     const byId = new Map(nodes.map((node) => [node.id, node]));
     const routeUse = /* @__PURE__ */ new Map();
     const lanesBottom = Math.max(padding, ...lanes.map((lane) => lane.y + lane.height));
-    const recoveryChannels = diagram.edges.filter((edge) => edge.style !== "alignment" && edge.recovery).map((edge) => edge.id);
-    const recoveryGutter = recoveryChannels.length ? recoveryLane + recoveryChannels.length * recoveryStep : 0;
+    const recoveryChannels = recoveryIds;
+    const recoveryTop = lanesBottom - recoveryGutter;
     const rows = [...new Set(nodes.map((node) => node.y))].sort((a, b) => a - b);
     const detourBands = rows.slice(0, -1).map((top, index) => {
       const rowBottom = Math.max(...nodes.filter((node) => node.y === top).map((node) => node.y + node.height));
       return (rowBottom + rows[index + 1]) / 2;
     }).filter((band) => nodes.every((node) => band <= node.y || band >= node.y + node.height));
-    detourBands.push(lanesBottom + recoveryLane + recoveryChannels.length * recoveryStep + recoveryStep);
+    if (recoveryGutter) detourBands.push(recoveryTop + recoveryLane / 2 + recoveryChannels.length * recoveryStep);
     const edges = diagram.edges.filter((edge) => edge.style !== "alignment").map((edge) => {
       const from = byId.get(edge.from);
       const to = byId.get(edge.to);
       if (!from || !to) return { ...edge, points: [] };
       if (edge.recovery) {
         const channel = Math.max(0, recoveryChannels.indexOf(edge.id));
-        const recoveryY = lanesBottom + recoveryLane + channel * recoveryStep;
+        const recoveryY = recoveryTop + recoveryLane / 2 + channel * recoveryStep;
         const gutter = 36 + channel * 12;
         const exitX = from.x - gutter - (from.x === to.x ? 16 : 0);
         const enterX = to.x - gutter;
@@ -290,15 +308,33 @@
     });
     const maxRank = Math.max(0, ...nodes.map((node) => node.rank));
     const points = edges.flatMap((edge) => edge.points || []);
-    const labelExtents = edges.filter((edge) => edge.label && edge.points?.length).map((edge) => {
-      const anchor = edge.points[2] || edge.points[1];
-      const glyphs = [...edge.label].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 8), 0);
-      return anchor.x + 7 + glyphs;
-    });
+    const labelClear = (x, y, width2) => !nodes.some((node) => x < node.x + node.width && x + width2 > node.x && y - 15 < node.y + node.height && y + 4 > node.y);
+    for (const edge of edges) {
+      if (!edge.label || !edge.points?.length) continue;
+      const width2 = labelWidth(edge.label);
+      const riser = edge.points.slice(1).findIndex((point, index) => point.x === edge.points[index].x && point.y !== edge.points[index].y);
+      const candidates = [];
+      if (riser >= 0) {
+        const a2 = edge.points[riser], b2 = edge.points[riser + 1];
+        const mid = (a2.y + b2.y) / 2;
+        const near = Math.min(a2.y, b2.y) + 18, far = Math.max(a2.y, b2.y) - 6;
+        for (const y of [mid, near, far]) candidates.push({ x: a2.x + 7, y }, { x: a2.x - width2 - 7, y });
+      }
+      const a = edge.points[0], b = edge.points.at(-1);
+      const from = byId.get(edge.from), to = byId.get(edge.to);
+      const rowTop = Math.min(from?.y ?? a.y, to?.y ?? b.y);
+      candidates.push(
+        { x: (a.x + b.x) / 2 - width2 / 2, y: Math.min(a.y, b.y) - 8 },
+        { x: Math.min(a.x, b.x) + 4, y: rowTop - 8 },
+        { x: Math.min(a.x, b.x) + 4, y: Math.max(from?.y + from?.height || 0, to?.y + to?.height || 0) + 18 }
+      );
+      edge.labelPoint = candidates.find((point) => labelClear(point.x, point.y, width2)) || candidates[0];
+    }
+    const labelExtents = edges.filter((edge) => edge.labelPoint).map((edge) => edge.labelPoint.x + labelWidth(edge.label));
     const contentRight = Math.max(0, ...nodes.map((node) => node.x + node.width), ...points.map((point) => point.x), ...labelExtents);
     const contentBottom = Math.max(0, ...nodes.map((node) => node.y + node.height), ...points.map((point) => point.y));
     const rankWidth = padding * 2 + 64 + (maxRank + 1) * nodeWidth + maxRank * rankGap + 36;
-    const laneBottom = (lanes.at(-1)?.y || padding) + (lanes.at(-1)?.height || 220) + recoveryGutter;
+    const laneBottom = (lanes.at(-1)?.y || padding) + (lanes.at(-1)?.height || 220);
     const width = Math.max(980, rankWidth, contentRight + padding);
     const height = Math.max(360, laneBottom + padding, contentBottom + padding);
     return { ...diagram, lanes, nodes, edges, width, height, nodeWidth, nodeHeight, laneGap, laneHeaderHeight, titleHeight, titleGap, padding, recoveryGutter };
@@ -362,8 +398,8 @@
     return /* @__PURE__ */ react_default.createElement("section", { className: "flowcraft-auto-page flowcraft-formal-flow", "aria-label": diagram.title, style: { minWidth: layout.width, height: layout.height, position: "relative", overflow: "clip", background: "#fff", contentVisibility: "auto", containIntrinsicSize: `auto ${layout.width}px auto ${layout.height}px` } }, /* @__PURE__ */ react_default.createElement("header", { className: "flowcraft-section-title", style: { position: "absolute", left: layout.padding, right: layout.padding, top: layout.padding, height: layout.titleHeight, minHeight: 0, boxSizing: "border-box" } }, diagram.title), layout.lanes.map((lane) => /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-formal-lane", "data-lane": lane.type, key: lane.id, style: { position: "absolute", left: layout.padding, right: layout.padding, top: lane.y, height: lane.height } }, /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-lane-heading", style: { position: "absolute", left: 14, top: 14 } }, /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-lane-index" }, lane.index), /* @__PURE__ */ react_default.createElement("span", null, lane.label)))), /* @__PURE__ */ react_default.createElement("svg", { "aria-hidden": "true", width: layout.width, height: layout.height, style: { position: "absolute", inset: 0, overflow: "visible" } }, /* @__PURE__ */ react_default.createElement("defs", null, ["neutral", "success", "danger"].map((name) => /* @__PURE__ */ react_default.createElement("marker", { key: name, id: `${marker}-${name}`, markerWidth: "8", markerHeight: "8", refX: "7", refY: "4", orient: "auto" }, /* @__PURE__ */ react_default.createElement("path", { d: "M0,0 L8,4 L0,8 Z", fill: STROKE[name] || "var(--flow-formal-line)" })))), layout.edges.map((edge) => {
       const semantic = semanticTone(edge.tone);
       const stroke = STROKE[semantic] || (edge.handoff ? "var(--flow-formal-handoff)" : "var(--flow-formal-line)");
-      const labelPoint = edge.points[2] || edge.points[1];
-      return /* @__PURE__ */ react_default.createElement("g", { key: edge.id }, /* @__PURE__ */ react_default.createElement("path", { d: pathFromPoints(edge.points), fill: "none", stroke, strokeWidth: "1.25", strokeDasharray: edge.recovery || edge.style === "dashed" ? "6 5" : void 0, markerEnd: `url(#${marker}-${semantic})` }), edge.label && labelPoint && /* @__PURE__ */ react_default.createElement("text", { className: "flowcraft-branch-label", "data-tone": semantic, x: labelPoint.x + 7, y: labelPoint.y - 7 }, edge.label));
+      const labelPoint = edge.labelPoint;
+      return /* @__PURE__ */ react_default.createElement("g", { key: edge.id }, /* @__PURE__ */ react_default.createElement("path", { d: pathFromPoints(edge.points), fill: "none", stroke, strokeWidth: "1.25", strokeDasharray: edge.recovery || edge.style === "dashed" ? "6 5" : void 0, markerEnd: `url(#${marker}-${semantic})` }), edge.label && labelPoint && /* @__PURE__ */ react_default.createElement("text", { className: "flowcraft-branch-label", "data-tone": semantic, x: labelPoint.x, y: labelPoint.y }, edge.label));
     })), layout.nodes.map((node) => {
       const decision = node.kind === "decision" || node.shape === "decision";
       if (decision) return /* @__PURE__ */ react_default.createElement("div", { key: node.id, role: "listitem", "data-node-kind": node.kind, className: "flowcraft-decision-diamond", style: { position: "absolute", left: node.x, top: node.y, width: node.width, height: node.height } }, /* @__PURE__ */ react_default.createElement("span", null, node.label));
@@ -1133,6 +1169,8 @@
     if (/交給|既有流程|handoff|hand off|existing flow|downstream/i.test(label)) return "Existing downstream journey \u2014 out of scope for this wireframe";
     if (/繼續|比較|推薦|continue|compare|recommend/i.test(label)) return "ChatPanel + MessageBubble";
     if (/澄清|補充|追問|clarif|follow[- ]?up/i.test(label)) return "ChatPanel + WireInput + WireButton";
+    if (/改選|重新選取|reselect|select another/i.test(label)) return "SelectionHighlight + FloatingTrigger";
+    if (/清除 context|clear context|取代 context|replace context|清空 context/i.test(label)) return "ChatPanel + MessageBubble";
     if (type === "blocked-state") return "Inline unchanged state on the originating surface";
     if (kind === "error") return /modal|dialog|彈窗|對話框/i.test(label) ? "WireModal or inline error state" : "ChatPanel + MessageBubble (inline failure)";
     if (/選取|反白|selection/i.test(label)) return "SelectionHighlight + FloatingTrigger";

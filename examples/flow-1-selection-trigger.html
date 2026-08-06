@@ -80,15 +80,22 @@
 --wire-scroll-dot-active:#979797;
 /* Expanded assistant panel. Bubbles stay neutral gray: the panel is still a
    wireframe, and the only saturated thing on screen must remain the selection. */
---wire-panel-header:#f0f0f0;
---wire-panel-surface:#ffffff;
---wire-bubble:#ededed;
---wire-bubble-ink:#3f3f46;
---wire-avatar:#d9d9d9;
---wire-composer-border:#d0d0d0;
---wire-placeholder:#c9c9c9;
---wire-context-ink:#8a8a8a;
---wire-send:#494949;
+--wire-panel-header:#edeef0;
+--wire-panel-surface:#f7f8fa;
+--wire-panel-header-ink:#7d7e81;
+/* The assistant bubble is the darker of the two. The user's own words need no
+   emphasis; the answer is the thing being reviewed. */
+--wire-bubble-assistant:#bbbcbe;
+--wire-bubble-user:#edeef0;
+--wire-bubble-ink:#626262;
+--wire-avatar:#edeef0;
+--wire-chip:#edeef0;
+--wire-composer-border:#979797;
+--wire-context-chip:#edeef0;
+--wire-context-ink:#a1a1a1;
+--wire-placeholder:#f5f5f5;
+--wire-send:#dddddd;
+--wire-send-glyph:#9b9b9b;
 --wire-board-canvas:#fdfdfd;
 /* Chrome the renderers draw around an artifact: the page a board or diagram
    sits on, not the artifact itself. */
@@ -219,7 +226,8 @@
 --wire-rail-width:43px;
 /* The panel opens onto the same edge the rail reserves, so the host page keeps
    the exact pixels it had while collapsed and the trigger never moves. */
---wire-panel-width:275px;
+--wire-panel-width:285px;
+--wire-panel-header-height:52px;
 --wire-page-width:567px;
 --wire-bar-radius:5px;
 /* Annotation cards are drawn at reading size rather than at the board scale of
@@ -398,6 +406,60 @@
 .flowcraft-branch-label[data-tone='success']{fill:var(--flow-formal-success);color:var(--flow-formal-success)}
 .flowcraft-branch-label[data-tone='danger']{fill:var(--flow-formal-danger-label);color:var(--flow-formal-danger-label)}
 
+/* --- Flow page and connectors -------------------------------------------
+   These belong to the design system, not to one renderer. A diagram's markup
+   travels — the wireframe board splices the generated Flow 1 and Flow 2
+   diagrams beside their states — and markup that arrives without these rules
+   renders as filled black polygons on an unclipped, overflowing canvas.
+   Any host that inlines styles.css can draw a Flowcraft diagram correctly. */
+
+.flowcraft-diagram{
+  width:max-content;
+  background:#fff;
+  border:1px solid var(--page-border);
+  border-radius:18px;
+  padding:22px;
+}
+
+.flowcraft-legend{
+  display:flex;
+  justify-content:flex-end;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-block-end:10px;
+  color:var(--flow-formal-label);
+  font-size:12px;
+}
+
+.flowcraft-legend .success-key{color:var(--flow-formal-success)}
+.flowcraft-legend .danger-key{color:var(--flow-formal-danger)}
+
+/* Nothing scrolls. A review artifact is read whole: a scroll container hides
+   part of the flow behind an interaction, and a reviewer comparing two branches
+   then does it from memory. The page is simply as wide as the widest diagram. */
+.flowcraft-flow-scroll{display:block;width:max-content}
+
+.flowcraft-flow-page{position:relative;background:#fff}
+.flowcraft-flow-page>svg{position:absolute;inset:0;overflow:visible}
+.flowcraft-flow-page .flowcraft-section-title,
+.flowcraft-flow-page .flowcraft-formal-lane,
+.flowcraft-flow-page .flowcraft-formal-node,
+.flowcraft-flow-page .flowcraft-decision-diamond{position:absolute}
+.flowcraft-flow-page .flowcraft-lane-heading{position:absolute;left:14px;top:14px}
+
+/* `fill:none` is not decoration. A connector is an open polyline, and a filled
+   one paints the whole area its bends enclose. */
+.flowcraft-edge{
+  fill:none;
+  stroke:var(--flow-formal-line);
+  stroke-width:1.25;
+}
+
+.flowcraft-edge[data-tone='success']{stroke:var(--flow-formal-success)}
+.flowcraft-edge[data-tone='danger']{stroke:var(--flow-formal-danger)}
+.flowcraft-edge[data-handoff='true']{stroke:var(--flow-formal-handoff)}
+.flowcraft-edge[data-dashed='true']{stroke-dasharray:6 5}
+
 @media(max-width:760px){
   .flowcraft-section-title{min-height:64px;padding:10px 20px;font-size:18px}
   .flowcraft-formal-lane{min-width:960px}
@@ -412,6 +474,7 @@
    UX specification annotated in the gutter beside it. */
 
 .flowcraft-wire-board{
+  width:max-content;
   display:flex;
   align-items:flex-start;
   gap:var(--wire-state-gap);
@@ -518,29 +581,32 @@
   background:var(--wire-page);
 }
 
-/* --- Expanded assistant panel -------------------------------------------- */
+/* --- Expanded assistant panel -------------------------------------------
 
-/* The panel opens onto the edge the rail reserves. The host page keeps exactly
-   the pixels it had while collapsed, which is what lets a selection trigger
-   stay put between Flow 1 and Flow 2 instead of jumping when the panel opens. */
+   Fixed furniture keeps the reference coordinates. Anything whose size depends
+   on its copy is laid out by the browser: pre-computing a text box from an
+   estimated glyph width is how answers ended up spilling out of their
+   bubbles, and a box checked against its own estimate always looks right. */
+
 .flowcraft-wire-panel{
   position:absolute;
-  inset-block:0;
-  right:0;
+  left:576px;
+  top:0;
   width:var(--wire-panel-width);
+  height:100%;
   display:flex;
   flex-direction:column;
+  border-radius:var(--wire-frame-radius);
   background:var(--wire-panel-surface);
-  border-inline-start:1px solid var(--wire-frame-border);
 }
 
 .flowcraft-wire-panel-header{
   flex:none;
+  height:var(--wire-panel-header-height);
   display:grid;
   place-items:center;
-  height:44px;
   background:var(--wire-panel-header);
-  color:var(--flow-formal-ink);
+  color:var(--wire-panel-header-ink);
   font:600 13px/1.5 var(--font-ui);
 }
 
@@ -549,94 +615,153 @@
   min-height:0;
   display:flex;
   flex-direction:column;
-  gap:10px;
-  padding:16px;
+  padding:33px 15px 13.55px;
 }
 
-/* Pushes whatever follows to the bottom of the panel, so suggestions and the
-   composer sit on the composer edge while the conversation stays at the top. */
-.flowcraft-wire-panel-spacer{flex:1;min-height:8px}
+/* The conversation grows from the top; suggestions and the composer stay on
+   the bottom edge, which is where the reference anchors them. */
+.flowcraft-wire-messages{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:7px;
+}
 
-.flowcraft-wire-message{display:flex;align-items:flex-start;gap:8px}
+.flowcraft-wire-message{display:flex;align-items:flex-start;gap:6px}
 .flowcraft-wire-message[data-role='user']{justify-content:flex-end}
 
 .flowcraft-wire-avatar{
   flex:none;
-  width:26px;
-  height:26px;
+  width:31px;
+  height:31px;
   border-radius:999px;
   background:var(--wire-avatar);
 }
 
+/* The assistant bubble is the darker of the two. The user's own words need no
+   emphasis; the answer is the thing under review. */
 .flowcraft-wire-bubble{
-  max-width:84%;
-  padding:8px 12px;
-  border-radius:14px;
-  background:var(--wire-bubble);
+  max-width:calc(100% - 37px);
+  min-height:32px;
+  padding:6px 13.66px;
+  border-radius:7.59px;
+  background:var(--wire-bubble-assistant);
   color:var(--wire-bubble-ink);
-  font:400 12px/1.6 var(--font-ui);
-  text-wrap:pretty;
+  font:400 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+  overflow-wrap:anywhere;
+  box-sizing:border-box;
 }
 
-/* A limited-evidence answer has to look different from a confident one, or the
-   two read as equally certain. The verification steps are separated from the
-   answer rather than appended to it. */
-.flowcraft-wire-verify{
-  margin:8px 0 0;
-  padding:8px 0 0 18px;
-  border-top:1px solid var(--wire-composer-border);
-  font:400 12px/1.6 var(--font-ui);
-}
+.flowcraft-wire-bubble[data-role='user']{background:var(--wire-bubble-user)}
+.flowcraft-wire-message[data-role='user'] .flowcraft-wire-bubble{max-width:100%}
 
+/* Verification steps are separated from the answer by a rule. Run together,
+   what was confirmed and what still needs checking read as equally certain. */
 .flowcraft-wire-verify-title{
-  margin:8px 0 0;
-  font:600 12px/1.6 var(--font-ui);
-  color:var(--flow-formal-ink);
+  display:block;
+  margin-block-start:8px;
+  padding-block-start:6px;
+  border-block-start:1px solid var(--wire-composer-border);
+  font-weight:600;
 }
 
-.flowcraft-wire-suggestions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.flowcraft-wire-verify{margin:2px 0 0;padding-inline-start:16px}
 
-.flowcraft-wire-chip{
-  padding:8px 12px;
-  border-radius:14px;
-  background:var(--wire-bubble);
-  color:var(--wire-bubble-ink);
-  font:400 12px/1.4 var(--font-ui);
-  text-align:start;
-}
-
-/* The composer carries the Context. Echoing the selection inside the input is
-   what makes Context a thing the user can see and lose, rather than invisible
-   state the system silently drops. */
-.flowcraft-wire-composer{
+.flowcraft-wire-suggestions{
   flex:none;
   display:flex;
   flex-direction:column;
-  gap:6px;
-  min-height:120px;
-  padding:12px;
-  border:1px solid var(--wire-composer-border);
-  border-radius:10px;
-  background:var(--wire-panel-surface);
+  align-items:flex-start;
+  gap:10.63px;
+  margin-block-start:12px;
 }
 
-.flowcraft-wire-context{font:600 12px/1.5 var(--font-ui);color:var(--flow-formal-ink)}
-.flowcraft-wire-context-value{font:400 12px/1.5 var(--font-ui);color:var(--wire-context-ink);overflow-wrap:anywhere}
-.flowcraft-wire-composer[data-context='lost'] .flowcraft-wire-context-value{text-decoration:line-through}
-.flowcraft-wire-placeholder{font:400 12px/1.5 var(--font-ui);color:var(--wire-placeholder)}
+.flowcraft-wire-chip{
+  max-width:100%;
+  min-height:31.88px;
+  display:flex;
+  align-items:center;
+  padding:6px 13.66px;
+  border-radius:7.59px;
+  background:var(--wire-chip);
+  color:var(--wire-bubble-ink);
+  font:400 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+  box-sizing:border-box;
+}
+
+.flowcraft-wire-composer{
+  position:relative;
+  flex:none;
+  height:153.33px;
+  margin-block-start:19.73px;
+  padding:7.6px 9.1px;
+  border:.76px solid var(--wire-composer-border);
+  border-radius:15.18px;
+  box-sizing:border-box;
+}
+
+/* The context chip is a dismissible object, not a caption: it is the only
+   thing telling the user which selection the assistant is still holding. */
+.flowcraft-wire-context{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:3px;
+  height:59.21px;
+  padding:0 11.4px;
+  border-radius:12.14px;
+  background:var(--wire-context-chip);
+  box-sizing:border-box;
+}
+
+.flowcraft-wire-context-label{color:var(--wire-bubble-ink);font:400 12px/1.4 var(--font-ui)}
+.flowcraft-wire-context-value{color:var(--wire-context-ink);font:400 12px/1.4 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Revealed on hover only. A control that is always visible invites a dismissal
+   the user did not intend; one that never appears strands the context. */
+.flowcraft-wire-context-dismiss{
+  position:absolute;
+  top:5px;
+  right:7px;
+  width:15px;
+  height:15px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  background:var(--wire-panel-surface);
+  color:var(--wire-bubble-ink);
+  font:400 11px/1 var(--font-ui);
+  opacity:0;
+}
+
+.flowcraft-wire-context:hover .flowcraft-wire-context-dismiss,
+.flowcraft-wire-context-dismiss[data-hover='true']{opacity:1}
+
+.flowcraft-wire-placeholder{
+  display:block;
+  margin:10px 0 0 2.4px;
+  color:var(--wire-placeholder);
+  font:400 12px/1.4 var(--font-ui);
+}
 
 .flowcraft-wire-send{
-  align-self:flex-end;
-  margin-block-start:auto;
-  width:28px;
-  height:28px;
+  position:absolute;
+  right:7.6px;
+  bottom:7.6px;
+  width:30.36px;
+  height:30.36px;
   display:grid;
   place-items:center;
   border-radius:999px;
   background:var(--wire-send);
 }
 
-.flowcraft-wire-send svg{width:13px;height:13px;fill:#fff}
+.flowcraft-wire-send svg{width:15px;height:15px;fill:var(--wire-send-glyph)}
 
 /* --- Selection and trigger --------------------------------------------- */
 
@@ -756,7 +881,7 @@
 :root{background:var(--page-canvas);color:var(--flow-formal-ink);font-family:var(--font-ui)}
 *{box-sizing:border-box}
 body{margin:0;padding:32px}
-main{max-width:1600px;margin:auto;display:grid;gap:28px}
+main{width:max-content;min-width:100%;display:grid;gap:28px}
 /* Wide content scrolls inside its own container; the page body never does. */
 main>*,.section-card{min-width:0}
 h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balance}
@@ -764,11 +889,12 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 .section-card{background:#fff;border:1px solid var(--page-border);border-radius:22px;padding:clamp(18px,3vw,32px)}
 .section-card>h2{margin:0 0 6px;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em}
 .section-card>p.hint{margin:0 0 20px;color:var(--flow-formal-label);max-width:720px;text-wrap:pretty}
-.board-scroll{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;border:1px solid var(--page-border);border-radius:16px}
-.flowcraft-wire-board{width:max-content}
+
+
 .flowcraft-wire-state{width:max-content}
+.section-card{width:max-content;min-width:100%}
 .state-source{margin:18px 0 0;color:var(--flow-formal-label);font-size:12px;letter-spacing:.04em}
-.diagram{border:1px solid var(--page-border);border-radius:16px;padding:18px;margin:0}
+
 .mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
 .mapping h3{margin:0 0 8px;font-size:15px}
 .mapping ul{margin:0;padding-inline-start:18px;color:var(--page-ink-strong);font-size:13px;line-height:1.7}
@@ -776,10 +902,10 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 .legend b{display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px;vertical-align:-1px}
 </style></head><body><main>
 <header><h1>Flow 1：選取規格並取得 Selection Trigger</h1><p class="lede">使用者在產品頁選取規格，系統判讀選取範圍是否合法，合法才建立 Context 並顯示 Selection Trigger。AIA 回答屬於後續 Explain／Ask flow，不在這張 wireframe 展開。</p></header>
-<section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p><section class="diagram" aria-label="Flow 1：選取規格並取得 Selection Trigger"><div class="legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flow-scroll"><div class="flow-page flowcraft-formal-flow" style="width:1379px;height:779px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">Flow 1：選取規格並取得 Selection Trigger</header><section class="flowcraft-formal-lane" data-lane="user" style="left:28px;right:28px;top:144px;height:185px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>LINE 1 — USER ACTION｜只放使用者主動操作</span></header></section><section class="flowcraft-formal-lane" data-lane="system" style="left:28px;right:28px;top:365px;height:346px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">2</span><span>LINE 2 — SYSTEM FLOW｜Automatic／Background／UI</span></header></section><svg width="1379" height="779" aria-hidden="true"><defs><marker id="arrow-1-neutral" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-line)"/></marker><marker id="arrow-1-success" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-success)"/></marker><marker id="arrow-1-danger" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-danger)"/></marker></defs><path d="M287,251 L318,251 L318,251 L349,251" class="edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M544,495 L575,495 L575,495 L606,495" class="edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M801,495 L852.75,495 L852.75,495 L904.5,495" class="edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M1016.5,495 L1068.25,495 L1068.25,495 L1120,495" class="edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-success)"/><text class="flowcraft-branch-label" data-tone="success" x="1075.25" y="488">Yes</text><path d="M1016.5,495 L1056.25,495 L1056.25,638 L1120,638" class="edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1063.25" y="631">No</text><path d="M446.5,284 L446.5,373 L446.5,373 L446.5,462" class="edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="453.5" y="366">① Selection</text><path d="M1217.5,462 L1217.5,373 L1217.5,373 L1217.5,284" class="edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1224.5" y="366">② Trigger ready</text><path d="M1120,638 L1084,638 L1084,737 L313,737 L313,251 L349,251" class="edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="1091" y="730">Reselect</text></svg><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:92px;top:218px;width:195px;height:66px" data-node-id="U1">開啟產品頁</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:349px;top:218px;width:195px;height:66px" data-node-id="U2">反白 1–5 項規格</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1120px;top:218px;width:195px;height:66px" data-node-id="U3">點擊 Explain／Ask</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:349px;top:462px;width:195px;height:66px" data-node-id="S1">讀取 Selection Range</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:606px;top:462px;width:195px;height:66px" data-node-id="S2">解析 exact SKU 與 content units</div><div class="flowcraft-decision-diamond" style="left:904.5px;top:439px;width:112px;height:112px" data-node-id="S3"><span>符合 Selection 規則？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:1120px;top:462px;width:195px;height:66px" data-node-id="S4">建立 Context 並顯示 Trigger</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:1120px;top:605px;width:195px;height:66px" data-node-id="X1">不建立 Context／不顯示 Trigger</div></div></div></section></section>
+<section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p><section class="flowcraft-diagram" aria-label="Flow 1：選取規格並取得 Selection Trigger"><div class="flowcraft-legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flowcraft-flow-scroll"><div class="flowcraft-flow-page flowcraft-formal-flow" style="width:1379px;height:779px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">Flow 1：選取規格並取得 Selection Trigger</header><section class="flowcraft-formal-lane" data-lane="user" style="left:28px;right:28px;top:144px;height:185px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>LINE 1 — USER ACTION｜只放使用者主動操作</span></header></section><section class="flowcraft-formal-lane" data-lane="system" style="left:28px;right:28px;top:365px;height:386px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">2</span><span>LINE 2 — SYSTEM FLOW｜Automatic／Background／UI</span></header></section><svg width="1379" height="779" aria-hidden="true"><defs><marker id="arrow-1-neutral" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-line)"/></marker><marker id="arrow-1-success" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-success)"/></marker><marker id="arrow-1-danger" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-danger)"/></marker></defs><path d="M287,251 L318,251 L318,251 L349,251" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M544,495 L575,495 L575,495 L606,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M801,495 L852.75,495 L852.75,495 L904.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M1016.5,495 L1068.25,495 L1068.25,495 L1120,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-success)"/><text class="flowcraft-branch-label" data-tone="success" x="1056.25" y="487">Yes</text><path d="M1016.5,495 L1056.25,495 L1056.25,638 L1120,638" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1063.25" y="566.5">No</text><path d="M446.5,284 L446.5,373 L446.5,373 L446.5,462" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="453.5" y="328.5">① Selection</text><path d="M1217.5,462 L1217.5,373 L1217.5,373 L1217.5,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1224.5" y="417.5">② Trigger ready</text><path d="M1120,638 L1084,638 L1084,724 L313,724 L313,251 L349,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="1013" y="681">Reselect</text></svg><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:92px;top:218px;width:195px;height:66px" data-node-id="U1">開啟產品頁</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:349px;top:218px;width:195px;height:66px" data-node-id="U2">反白 1–5 項規格</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1120px;top:218px;width:195px;height:66px" data-node-id="U3">點擊 Explain／Ask</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:349px;top:462px;width:195px;height:66px" data-node-id="S1">讀取 Selection Range</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:606px;top:462px;width:195px;height:66px" data-node-id="S2">解析 exact SKU 與 content units</div><div class="flowcraft-decision-diamond" style="left:904.5px;top:439px;width:112px;height:112px" data-node-id="S3"><span>符合 Selection 規則？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:1120px;top:462px;width:195px;height:66px" data-node-id="S4">建立 Context 並顯示 Trigger</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:1120px;top:605px;width:195px;height:66px" data-node-id="X1">不建立 Context／不顯示 Trigger</div></div></div></section></section>
 <section class="section-card"><h2>Wireframe states</h2><p class="hint">所有必要狀態直接攤在同一條 board 上，依 flow 順序由左至右閱讀；藍框是 happy path，黑框是 fail mode。規格說明放在每個 state 右側的 annotation rail。</p>
 <ul class="legend"><li><b style="background:var(--annotation-interaction)"></b>Interaction — 設計與工程要實作的行為</li><li><b style="background:var(--annotation-content)"></b>Content — 給文案／PM 的內容請求</li><li><b style="background:var(--annotation-note)"></b>UX Note — 決策理由與注意事項</li></ul>
-<div class="board-scroll"><div class="flowcraft-wire-board"><article class="flowcraft-wire-state" data-source-node-id="U1">
+<div class="flowcraft-wire-board"><article class="flowcraft-wire-state" data-source-node-id="U1">
   <header class="flowcraft-wire-state-label" data-outcome="happy">使用者開啟頁面</header>
   <div class="flowcraft-wire-state-body" style="height:698px;width:911px"><div class="flowcraft-wire-frame" style="width:619px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
@@ -788,7 +914,7 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span>
     <span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>
   </div>
-    <svg class="flowcraft-annotation-leader" width="911" height="698" aria-hidden="true"><g data-kind="note"><circle cx="424" cy="140" r="3"/><path d="M424,140 L633,140 L633,140 L651,140" fill="none"/></g><g data-kind="note"><circle cx="283.5" cy="198.5" r="3"/><path d="M283.5,198.5 L633,198.5 L633,264 L651,264" fill="none"/></g><g data-kind="note"><circle cx="597" cy="349" r="3"/><path d="M597,349 L633,349 L633,388 L651,388" fill="none"/></g></svg>
+    <svg class="flowcraft-annotation-leader" width="911" height="698" aria-hidden="true"><g data-kind="note"><circle cx="536" cy="140" r="3"/><path d="M536,140 L629,140 L629,140 L651,140" fill="none"/></g><g data-kind="note"><circle cx="572" cy="198.5" r="3"/><path d="M572,198.5 L638,198.5 L638,264 L651,264" fill="none"/></g><g data-kind="note"><circle cx="613" cy="349" r="3"/><path d="M613,349 L647,349 L647,388 L651,388" fill="none"/></g></svg>
     <article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:651px;top:112px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>灰色長條為頁面上的文字，不是最終文案。</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:651px;top:236px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>網頁頁面以 MVP 的範圍為例，此頁面可以為 L3 與 L4。</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:651px;top:360px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>頁面右邊是 AIA，目前狀態是尚未展開的形式。每個 state 都保留同一條邊，之後 Explain／Ask 展開時 Trigger 不需要搬家。</p></div></article></div>
   <p class="state-source">Flow node · U1</p>
 </article><article class="flowcraft-wire-state" data-source-node-id="U2 → S4">
@@ -800,7 +926,7 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-selection" style="left:314px;top:128px;width:220px;height:24px"></span><span class="flowcraft-wire-selection" style="left:314px;top:152px;width:166px;height:24px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span><span class="flowcraft-wire-trigger" role="img" aria-label="Selection trigger" style="left:527px;top:120px"></span>
     <span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>
   </div>
-    <svg class="flowcraft-annotation-leader" width="911" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="531" cy="126" r="3"/><path d="M531,126 L633,126 L633,126 L651,126" fill="none"/></g><g data-kind="content"><circle cx="424" cy="202.5" r="3"/><path d="M424,202.5 L633,202.5 L633,310 L651,310" fill="none"/></g></svg>
+    <svg class="flowcraft-annotation-leader" width="911" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="539" cy="126" r="3"/><path d="M539,126 L629,126 L629,126 L651,126" fill="none"/></g><g data-kind="content"><circle cx="536" cy="202.5" r="3"/><path d="M536,202.5 L638,202.5 L638,310 L651,310" fill="none"/></g></svg>
     <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:651px;top:98px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>判斷符合 selection trigger 的條件後，右上方的 selection trigger 會以圓點 + icon 的形式出現。目的是為了不要遮擋住 user browsing 的視線。</p></div></article><article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:651px;top:282px"><span class="flowcraft-annotation-chip">Content</span><div><p>L3 → 感知到的選取文字以 user 直接選到的文字為主。L4 → 頁面內如果有比較難判斷到的文字，可以根據頁面的 sections 直接抓取該 section 的內容來回答 user 提出的問題。</p></div></article></div>
   <p class="state-source">Flow node · U2 → S4</p>
 </article><article class="flowcraft-wire-state" data-source-node-id="U3">
@@ -812,7 +938,7 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-selection" style="left:314px;top:128px;width:220px;height:24px"></span><span class="flowcraft-wire-selection" style="left:314px;top:152px;width:166px;height:24px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span><span class="flowcraft-wire-trigger-actions" role="group" aria-label="Selection trigger" style="left:415px;top:97px"><span style="width:58px">解釋這段</span><span style="width:58px">快速提問</span></span>
     <span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>
   </div>
-    <svg class="flowcraft-annotation-leader" width="911" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="531" cy="107" r="3"/><path d="M531,107 L633,107 L633,107 L651,107" fill="none"/></g></svg>
+    <svg class="flowcraft-annotation-leader" width="911" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="539" cy="107" r="3"/><path d="M539,107 L629,107 L629,107 L651,107" fill="none"/></g></svg>
     <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:651px;top:79px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>當 user 點擊 selection trigger 後，圓點與 icon 會轉變成兩個相連的 button。左邊是「解釋這段」(Explain this)，右邊是「快速提問」(Quick question)。</p></div></article></div>
   <p class="state-source">Flow node · U3</p>
 </article><article class="flowcraft-wire-state" data-source-node-id="X1">
@@ -824,10 +950,10 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-selection" style="left:314px;top:128px;width:220px;height:24px"></span><span class="flowcraft-wire-selection" style="left:314px;top:152px;width:166px;height:24px"></span><span class="flowcraft-wire-selection" style="left:314px;top:193.5px;width:220px;height:18px"></span><span class="flowcraft-wire-selection" style="left:314px;top:212.5px;width:220px;height:18px"></span><span class="flowcraft-wire-selection" style="left:314px;top:231.5px;width:220px;height:18px"></span><span class="flowcraft-wire-selection" style="left:314px;top:250.5px;width:148px;height:18px"></span><span class="flowcraft-wire-selection" style="left:94px;top:537.5px;width:380px;height:18px"></span><span class="flowcraft-wire-selection" style="left:94px;top:556.5px;width:380px;height:18px"></span><span class="flowcraft-wire-selection" style="left:157px;top:575.5px;width:254px;height:18px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span>
     <span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>
   </div>
-    <svg class="flowcraft-annotation-leader" width="911" height="702.5" aria-hidden="true"><g data-kind="note"><circle cx="284" cy="546.5" r="3"/><path d="M284,546.5 L633,546.5 L633,546.5 L651,546.5" fill="none"/></g></svg>
+    <svg class="flowcraft-annotation-leader" width="911" height="702.5" aria-hidden="true"><g data-kind="note"><circle cx="476" cy="546.5" r="3"/><path d="M476,546.5 L629,546.5 L629,546.5 L651,546.5" fill="none"/></g></svg>
     <article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:651px;top:518.5px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>當 user 選擇的 spec 多於 5 項 (&gt;6) 時，系統不會顯示 Selection Trigger。具體幾項不顯示可以再由 RD 定義，UX 建議是 5 項內，避免產出的回答過長。</p></div></article></div>
   <p class="state-source">Flow node · X1</p>
-</article></div></div></section>
+</article></div></section>
 <section class="section-card"><h2>What became UI — and what did not</h2><p class="hint">系統節點不會變成 wireframe 狀態；它們只以 annotation 或實作參考的形式存在。</p>
 <div class="mapping"><div><h3>User-visible UI</h3><ul><li>U1 開啟產品頁 — 產品頁本身，AIA 收合</li><li>U2 反白 1–5 項規格 — 選取範圍高亮</li><li>U3 點擊 Explain／Ask — Trigger 展開為兩個動作</li><li>S4 建立 Context 並顯示 Trigger — 只有「顯示 Trigger」這一半是可見的</li><li>X1 不建立 Context／不顯示 Trigger — 以「Trigger 不出現」呈現</li></ul></div><div><h3>Background only</h3><ul><li>S1 讀取 Selection Range</li><li>S2 解析 exact SKU 與 content units</li><li>S3 符合 Selection 規則？</li></ul></div><div><h3>Explicitly out of Flow 1</h3><ul><li>AIA 面板展開後的對話（Flow 2 Explain this）</li><li>自由提問與 Intent Router（Flow 3 Ask about this）</li><li>Grounded Answer 的產生與驗證（System Reference）</li></ul></div></div></section>
 </main></body></html>

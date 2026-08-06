@@ -2,6 +2,13 @@
 
 ## 0.5.0
 
+- Changed the assistant panel so message bubbles, chips and the composer are laid out by the browser instead of pre-measured. Sizing a box from an estimated glyph width and then verifying it against that same estimate always looks correct while the browser draws the copy outside the box.
+- Changed action cards to grow to the number of lines their label needs, so a long step name no longer spills over the diagram.
+- Changed recovery routes to run inside the last lane card rather than in the white space beneath it, and grew that lane to hold the channel.
+- Changed annotation leaders to touch the edge of what they describe rather than its centre, each turning in its own vertical channel so two leaders cannot overlap.
+- Removed every scroll container: the flow canvas, the board, and the page wrapper are all `width:max-content`.
+- Added invariants for connectors leaving the lane band and for node boxes too short for their labels.
+
 - Added the expanded assistant panel: header, neutral message bubbles with avatar, stacked suggestion chips, and a composer that carries the Context (`From your selection →`, struck through when expired). Opening the panel grows the frame from 619 px to 851 px and leaves the host page pixel-identical, so a selection trigger never moves between flows.
 - Added `examples/flow-2-explain-this.board.json` and its generated board — all six Flow 2 states including both fail modes, with 查證步驟 rendered as a separated numbered list.
 - Changed error routing: failures now arrive inline in the panel as assistant messages rather than defaulting to `WireModal`. An answer and a failure are outcomes of the same request and belong in the same place.

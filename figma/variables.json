@@ -695,8 +695,8 @@
     "Wireframe": [
       {
         "name": "wire-avatar",
-        "light": "#d9d9d9",
-        "dark": "#d9d9d9"
+        "light": "#edeef0",
+        "dark": "#edeef0"
       },
       {
         "name": "wire-band",
@@ -729,14 +729,24 @@
         "dark": "#bbbcbe"
       },
       {
-        "name": "wire-bubble",
-        "light": "#ededed",
-        "dark": "#ededed"
+        "name": "wire-bubble-assistant",
+        "light": "#bbbcbe",
+        "dark": "#bbbcbe"
       },
       {
         "name": "wire-bubble-ink",
-        "light": "#3f3f46",
-        "dark": "#3f3f46"
+        "light": "#626262",
+        "dark": "#626262"
+      },
+      {
+        "name": "wire-bubble-user",
+        "light": "#edeef0",
+        "dark": "#edeef0"
+      },
+      {
+        "name": "wire-chip",
+        "light": "#edeef0",
+        "dark": "#edeef0"
       },
       {
         "name": "wire-chrome",
@@ -745,13 +755,18 @@
       },
       {
         "name": "wire-composer-border",
-        "light": "#d0d0d0",
-        "dark": "#d0d0d0"
+        "light": "#979797",
+        "dark": "#979797"
+      },
+      {
+        "name": "wire-context-chip",
+        "light": "#edeef0",
+        "dark": "#edeef0"
       },
       {
         "name": "wire-context-ink",
-        "light": "#8a8a8a",
-        "dark": "#8a8a8a"
+        "light": "#a1a1a1",
+        "dark": "#a1a1a1"
       },
       {
         "name": "wire-frame-bezel",
@@ -790,23 +805,33 @@
       },
       {
         "name": "wire-panel-header",
-        "light": "#f0f0f0",
-        "dark": "#f0f0f0"
+        "light": "#edeef0",
+        "dark": "#edeef0"
+      },
+      {
+        "name": "wire-panel-header-height",
+        "light": "52px",
+        "dark": "52px"
+      },
+      {
+        "name": "wire-panel-header-ink",
+        "light": "#7d7e81",
+        "dark": "#7d7e81"
       },
       {
         "name": "wire-panel-surface",
-        "light": "#ffffff",
-        "dark": "#ffffff"
+        "light": "#f7f8fa",
+        "dark": "#f7f8fa"
       },
       {
         "name": "wire-panel-width",
-        "light": "275px",
-        "dark": "275px"
+        "light": "285px",
+        "dark": "285px"
       },
       {
         "name": "wire-placeholder",
-        "light": "#c9c9c9",
-        "dark": "#c9c9c9"
+        "light": "#f5f5f5",
+        "dark": "#f5f5f5"
       },
       {
         "name": "wire-rail-width",
@@ -835,8 +860,13 @@
       },
       {
         "name": "wire-send",
-        "light": "#494949",
-        "dark": "#494949"
+        "light": "#dddddd",
+        "dark": "#dddddd"
+      },
+      {
+        "name": "wire-send-glyph",
+        "light": "#9b9b9b",
+        "dark": "#9b9b9b"
       },
       {
         "name": "wire-state-fail",

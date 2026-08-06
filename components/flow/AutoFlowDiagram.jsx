@@ -25,8 +25,8 @@ function FlowPage({ diagram }) {
       {layout.edges.map(edge => {
         const semantic = semanticTone(edge.tone);
         const stroke = STROKE[semantic] || (edge.handoff ? 'var(--flow-formal-handoff)' : 'var(--flow-formal-line)');
-        const labelPoint = edge.points[2] || edge.points[1];
-        return <g key={edge.id}><path d={pathFromPoints(edge.points)} fill="none" stroke={stroke} strokeWidth="1.25" strokeDasharray={edge.recovery || edge.style === 'dashed' ? '6 5' : undefined} markerEnd={`url(#${marker}-${semantic})`}/>{edge.label && labelPoint && <text className="flowcraft-branch-label" data-tone={semantic} x={labelPoint.x + 7} y={labelPoint.y - 7}>{edge.label}</text>}</g>;
+        const labelPoint = edge.labelPoint;
+        return <g key={edge.id}><path d={pathFromPoints(edge.points)} fill="none" stroke={stroke} strokeWidth="1.25" strokeDasharray={edge.recovery || edge.style === 'dashed' ? '6 5' : undefined} markerEnd={`url(#${marker}-${semantic})`}/>{edge.label && labelPoint && <text className="flowcraft-branch-label" data-tone={semantic} x={labelPoint.x} y={labelPoint.y}>{edge.label}</text>}</g>;
       })}
     </svg>
     {layout.nodes.map(node => {

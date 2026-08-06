@@ -50,6 +50,9 @@
     for (const node of diagram.nodes) if (!state.get(node.id)) visit(node.id);
     return found;
   }
+  function labelWidth(label = "") {
+    return [...label].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 8), 0);
+  }
   function rankNodes(diagram) {
     const ranks = new Map(diagram.nodes.map((node) => [node.id, 0]));
     const candidates = diagram.edges.filter((edge) => !edge.recovery);
@@ -75,6 +78,11 @@
     const inscribed = Math.sqrt(Math.max(glyphs, 1) * lineHeight);
     return Math.max(minimum, Math.ceil(inscribed * 1.414 / 4) * 4);
   }
+  function actionHeightFor(label = "", width, minimum) {
+    const glyphs = [...label].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 7.8), 0);
+    const lines = Math.max(1, Math.ceil(glyphs / (width - 26)));
+    return Math.max(minimum, lines * 21 + 18);
+  }
   function crossesNode(points, nodes, endpointIds) {
     const excluded = new Set(endpointIds);
     for (let index = 1; index < points.length; index += 1) {
@@ -89,7 +97,7 @@
     return false;
   }
   function layoutDiagram(diagram, options = {}) {
-    var _a, _b;
+    var _a, _b, _c, _d, _e;
     const nodeWidth = options.nodeWidth || 195;
     const nodeHeight = options.nodeHeight || 66;
     const decisionSize = options.decisionSize || 112;
@@ -115,19 +123,28 @@
       slotCounts.set(lane, Math.max(slotCounts.get(lane) || 1, slot + 1));
       const decision = node.kind === "decision" || node.shape === "decision";
       const size = decision ? decisionSizeFor(node.label, decisionSize) : 0;
-      return __spreadProps(__spreadValues({}, node), { rank, laneIndex: lane, slot, width: decision ? size : nodeWidth, height: decision ? size : nodeHeight });
+      return __spreadProps(__spreadValues({}, node), {
+        rank,
+        laneIndex: lane,
+        slot,
+        width: decision ? size : nodeWidth,
+        height: decision ? size : actionHeightFor(node.label, nodeWidth, nodeHeight)
+      });
     });
     const slotHeights = /* @__PURE__ */ new Map();
     for (const node of rankedNodes) {
       const key = `${node.laneIndex}:${node.slot}`;
       slotHeights.set(key, Math.max(slotHeights.get(key) || nodeHeight, node.height));
     }
+    const recoveryIds = diagram.edges.filter((edge) => edge.style !== "alignment" && edge.recovery).map((edge) => edge.id);
+    const recoveryGutter = recoveryIds.length ? recoveryLane + recoveryIds.length * recoveryStep : 0;
     const laneMetrics = diagram.lanes.map((lane, index) => {
       const slots = slotCounts.get(index) || 1;
       const heights = Array.from({ length: slots }, (_value, slot) => slotHeights.get(`${index}:${slot}`) || nodeHeight);
       const contentHeight = heights.reduce((sum, value) => sum + value, 0) + Math.max(0, slots - 1) * 54;
       const minHeight = lane.type === "user" ? 185 : 207;
-      return { heights, height: Math.max(minHeight, laneHeaderHeight + contentHeight + 40) };
+      const channel = index === diagram.lanes.length - 1 ? recoveryGutter : 0;
+      return { heights, height: Math.max(minHeight, laneHeaderHeight + contentHeight + 40) + channel };
     });
     const lanes = diagram.lanes.map((lane, index) => {
       const y = laneMetrics.slice(0, index).reduce((sum, metric) => sum + metric.height + laneGap, padding + titleHeight + titleGap);
@@ -144,21 +161,21 @@
     const byId = new Map(nodes.map((node) => [node.id, node]));
     const routeUse = /* @__PURE__ */ new Map();
     const lanesBottom = Math.max(padding, ...lanes.map((lane) => lane.y + lane.height));
-    const recoveryChannels = diagram.edges.filter((edge) => edge.style !== "alignment" && edge.recovery).map((edge) => edge.id);
-    const recoveryGutter = recoveryChannels.length ? recoveryLane + recoveryChannels.length * recoveryStep : 0;
+    const recoveryChannels = recoveryIds;
+    const recoveryTop = lanesBottom - recoveryGutter;
     const rows = [...new Set(nodes.map((node) => node.y))].sort((a, b) => a - b);
     const detourBands = rows.slice(0, -1).map((top, index) => {
       const rowBottom = Math.max(...nodes.filter((node) => node.y === top).map((node) => node.y + node.height));
       return (rowBottom + rows[index + 1]) / 2;
     }).filter((band) => nodes.every((node) => band <= node.y || band >= node.y + node.height));
-    detourBands.push(lanesBottom + recoveryLane + recoveryChannels.length * recoveryStep + recoveryStep);
+    if (recoveryGutter) detourBands.push(recoveryTop + recoveryLane / 2 + recoveryChannels.length * recoveryStep);
     const edges = diagram.edges.filter((edge) => edge.style !== "alignment").map((edge) => {
       const from = byId.get(edge.from);
       const to = byId.get(edge.to);
       if (!from || !to) return __spreadProps(__spreadValues({}, edge), { points: [] });
       if (edge.recovery) {
         const channel = Math.max(0, recoveryChannels.indexOf(edge.id));
-        const recoveryY = lanesBottom + recoveryLane + channel * recoveryStep;
+        const recoveryY = recoveryTop + recoveryLane / 2 + channel * recoveryStep;
         const gutter = 36 + channel * 12;
         const exitX = from.x - gutter - (from.x === to.x ? 16 : 0);
         const enterX = to.x - gutter;
@@ -224,18 +241,33 @@
     });
     const maxRank = Math.max(0, ...nodes.map((node) => node.rank));
     const points = edges.flatMap((edge) => edge.points || []);
-    const labelExtents = edges.filter((edge) => {
-      var _a2;
-      return edge.label && ((_a2 = edge.points) == null ? void 0 : _a2.length);
-    }).map((edge) => {
-      const anchor = edge.points[2] || edge.points[1];
-      const glyphs = [...edge.label].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 8), 0);
-      return anchor.x + 7 + glyphs;
-    });
+    const labelClear = (x, y, width2) => !nodes.some((node) => x < node.x + node.width && x + width2 > node.x && y - 15 < node.y + node.height && y + 4 > node.y);
+    for (const edge of edges) {
+      if (!edge.label || !((_a = edge.points) == null ? void 0 : _a.length)) continue;
+      const width2 = labelWidth(edge.label);
+      const riser = edge.points.slice(1).findIndex((point, index) => point.x === edge.points[index].x && point.y !== edge.points[index].y);
+      const candidates = [];
+      if (riser >= 0) {
+        const a2 = edge.points[riser], b2 = edge.points[riser + 1];
+        const mid = (a2.y + b2.y) / 2;
+        const near = Math.min(a2.y, b2.y) + 18, far = Math.max(a2.y, b2.y) - 6;
+        for (const y of [mid, near, far]) candidates.push({ x: a2.x + 7, y }, { x: a2.x - width2 - 7, y });
+      }
+      const a = edge.points[0], b = edge.points.at(-1);
+      const from = byId.get(edge.from), to = byId.get(edge.to);
+      const rowTop = Math.min((_b = from == null ? void 0 : from.y) != null ? _b : a.y, (_c = to == null ? void 0 : to.y) != null ? _c : b.y);
+      candidates.push(
+        { x: (a.x + b.x) / 2 - width2 / 2, y: Math.min(a.y, b.y) - 8 },
+        { x: Math.min(a.x, b.x) + 4, y: rowTop - 8 },
+        { x: Math.min(a.x, b.x) + 4, y: Math.max((from == null ? void 0 : from.y) + (from == null ? void 0 : from.height) || 0, (to == null ? void 0 : to.y) + (to == null ? void 0 : to.height) || 0) + 18 }
+      );
+      edge.labelPoint = candidates.find((point) => labelClear(point.x, point.y, width2)) || candidates[0];
+    }
+    const labelExtents = edges.filter((edge) => edge.labelPoint).map((edge) => edge.labelPoint.x + labelWidth(edge.label));
     const contentRight = Math.max(0, ...nodes.map((node) => node.x + node.width), ...points.map((point) => point.x), ...labelExtents);
     const contentBottom = Math.max(0, ...nodes.map((node) => node.y + node.height), ...points.map((point) => point.y));
     const rankWidth = padding * 2 + 64 + (maxRank + 1) * nodeWidth + maxRank * rankGap + 36;
-    const laneBottom = (((_a = lanes.at(-1)) == null ? void 0 : _a.y) || padding) + (((_b = lanes.at(-1)) == null ? void 0 : _b.height) || 220) + recoveryGutter;
+    const laneBottom = (((_d = lanes.at(-1)) == null ? void 0 : _d.y) || padding) + (((_e = lanes.at(-1)) == null ? void 0 : _e.height) || 220);
     const width = Math.max(980, rankWidth, contentRight + padding);
     const height = Math.max(360, laneBottom + padding, contentBottom + padding);
     return __spreadProps(__spreadValues({}, diagram), { lanes, nodes, edges, width, height, nodeWidth, nodeHeight, laneGap, laneHeaderHeight, titleHeight, titleGap, padding, recoveryGutter });
@@ -364,15 +396,20 @@
         "--wire-trigger-ink": "#ededed",
         "--wire-trigger-glyph": "#c9c9c9",
         "--wire-scroll-dot-active": "#979797",
-        "--wire-panel-header": "#f0f0f0",
-        "--wire-panel-surface": "#ffffff",
-        "--wire-bubble": "#ededed",
-        "--wire-bubble-ink": "#3f3f46",
-        "--wire-avatar": "#d9d9d9",
-        "--wire-composer-border": "#d0d0d0",
-        "--wire-placeholder": "#c9c9c9",
-        "--wire-context-ink": "#8a8a8a",
-        "--wire-send": "#494949",
+        "--wire-panel-header": "#edeef0",
+        "--wire-panel-surface": "#f7f8fa",
+        "--wire-panel-header-ink": "#7d7e81",
+        "--wire-bubble-assistant": "#bbbcbe",
+        "--wire-bubble-user": "#edeef0",
+        "--wire-bubble-ink": "#626262",
+        "--wire-avatar": "#edeef0",
+        "--wire-chip": "#edeef0",
+        "--wire-composer-border": "#979797",
+        "--wire-context-chip": "#edeef0",
+        "--wire-context-ink": "#a1a1a1",
+        "--wire-placeholder": "#f5f5f5",
+        "--wire-send": "#dddddd",
+        "--wire-send-glyph": "#9b9b9b",
         "--wire-board-canvas": "#fdfdfd",
         "--page-canvas": "#f5f6f8",
         "--page-border": "#e4e4e7",
@@ -436,7 +473,8 @@
         "--wire-state-gap": "120px",
         "--wire-frame-radius": "5px",
         "--wire-rail-width": "43px",
-        "--wire-panel-width": "275px",
+        "--wire-panel-width": "285px",
+        "--wire-panel-header-height": "52px",
         "--wire-page-width": "567px",
         "--wire-bar-radius": "5px",
         "--annotation-card-width": "260px",
@@ -528,15 +566,20 @@
         "--wire-trigger-ink": "#ededed",
         "--wire-trigger-glyph": "#c9c9c9",
         "--wire-scroll-dot-active": "#979797",
-        "--wire-panel-header": "#f0f0f0",
-        "--wire-panel-surface": "#ffffff",
-        "--wire-bubble": "#ededed",
-        "--wire-bubble-ink": "#3f3f46",
-        "--wire-avatar": "#d9d9d9",
-        "--wire-composer-border": "#d0d0d0",
-        "--wire-placeholder": "#c9c9c9",
-        "--wire-context-ink": "#8a8a8a",
-        "--wire-send": "#494949",
+        "--wire-panel-header": "#edeef0",
+        "--wire-panel-surface": "#f7f8fa",
+        "--wire-panel-header-ink": "#7d7e81",
+        "--wire-bubble-assistant": "#bbbcbe",
+        "--wire-bubble-user": "#edeef0",
+        "--wire-bubble-ink": "#626262",
+        "--wire-avatar": "#edeef0",
+        "--wire-chip": "#edeef0",
+        "--wire-composer-border": "#979797",
+        "--wire-context-chip": "#edeef0",
+        "--wire-context-ink": "#a1a1a1",
+        "--wire-placeholder": "#f5f5f5",
+        "--wire-send": "#dddddd",
+        "--wire-send-glyph": "#9b9b9b",
         "--wire-board-canvas": "#fdfdfd",
         "--page-canvas": "#f5f6f8",
         "--page-border": "#e4e4e7",
@@ -600,7 +643,8 @@
         "--wire-state-gap": "120px",
         "--wire-frame-radius": "5px",
         "--wire-rail-width": "43px",
-        "--wire-panel-width": "275px",
+        "--wire-panel-width": "285px",
+        "--wire-panel-header-height": "52px",
         "--wire-page-width": "567px",
         "--wire-bar-radius": "5px",
         "--annotation-card-width": "260px",

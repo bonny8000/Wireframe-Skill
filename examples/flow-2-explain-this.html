@@ -80,15 +80,22 @@
 --wire-scroll-dot-active:#979797;
 /* Expanded assistant panel. Bubbles stay neutral gray: the panel is still a
    wireframe, and the only saturated thing on screen must remain the selection. */
---wire-panel-header:#f0f0f0;
---wire-panel-surface:#ffffff;
---wire-bubble:#ededed;
---wire-bubble-ink:#3f3f46;
---wire-avatar:#d9d9d9;
---wire-composer-border:#d0d0d0;
---wire-placeholder:#c9c9c9;
---wire-context-ink:#8a8a8a;
---wire-send:#494949;
+--wire-panel-header:#edeef0;
+--wire-panel-surface:#f7f8fa;
+--wire-panel-header-ink:#7d7e81;
+/* The assistant bubble is the darker of the two. The user's own words need no
+   emphasis; the answer is the thing being reviewed. */
+--wire-bubble-assistant:#bbbcbe;
+--wire-bubble-user:#edeef0;
+--wire-bubble-ink:#626262;
+--wire-avatar:#edeef0;
+--wire-chip:#edeef0;
+--wire-composer-border:#979797;
+--wire-context-chip:#edeef0;
+--wire-context-ink:#a1a1a1;
+--wire-placeholder:#f5f5f5;
+--wire-send:#dddddd;
+--wire-send-glyph:#9b9b9b;
 --wire-board-canvas:#fdfdfd;
 /* Chrome the renderers draw around an artifact: the page a board or diagram
    sits on, not the artifact itself. */
@@ -219,7 +226,8 @@
 --wire-rail-width:43px;
 /* The panel opens onto the same edge the rail reserves, so the host page keeps
    the exact pixels it had while collapsed and the trigger never moves. */
---wire-panel-width:275px;
+--wire-panel-width:285px;
+--wire-panel-header-height:52px;
 --wire-page-width:567px;
 --wire-bar-radius:5px;
 /* Annotation cards are drawn at reading size rather than at the board scale of
@@ -398,6 +406,60 @@
 .flowcraft-branch-label[data-tone='success']{fill:var(--flow-formal-success);color:var(--flow-formal-success)}
 .flowcraft-branch-label[data-tone='danger']{fill:var(--flow-formal-danger-label);color:var(--flow-formal-danger-label)}
 
+/* --- Flow page and connectors -------------------------------------------
+   These belong to the design system, not to one renderer. A diagram's markup
+   travels — the wireframe board splices the generated Flow 1 and Flow 2
+   diagrams beside their states — and markup that arrives without these rules
+   renders as filled black polygons on an unclipped, overflowing canvas.
+   Any host that inlines styles.css can draw a Flowcraft diagram correctly. */
+
+.flowcraft-diagram{
+  width:max-content;
+  background:#fff;
+  border:1px solid var(--page-border);
+  border-radius:18px;
+  padding:22px;
+}
+
+.flowcraft-legend{
+  display:flex;
+  justify-content:flex-end;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-block-end:10px;
+  color:var(--flow-formal-label);
+  font-size:12px;
+}
+
+.flowcraft-legend .success-key{color:var(--flow-formal-success)}
+.flowcraft-legend .danger-key{color:var(--flow-formal-danger)}
+
+/* Nothing scrolls. A review artifact is read whole: a scroll container hides
+   part of the flow behind an interaction, and a reviewer comparing two branches
+   then does it from memory. The page is simply as wide as the widest diagram. */
+.flowcraft-flow-scroll{display:block;width:max-content}
+
+.flowcraft-flow-page{position:relative;background:#fff}
+.flowcraft-flow-page>svg{position:absolute;inset:0;overflow:visible}
+.flowcraft-flow-page .flowcraft-section-title,
+.flowcraft-flow-page .flowcraft-formal-lane,
+.flowcraft-flow-page .flowcraft-formal-node,
+.flowcraft-flow-page .flowcraft-decision-diamond{position:absolute}
+.flowcraft-flow-page .flowcraft-lane-heading{position:absolute;left:14px;top:14px}
+
+/* `fill:none` is not decoration. A connector is an open polyline, and a filled
+   one paints the whole area its bends enclose. */
+.flowcraft-edge{
+  fill:none;
+  stroke:var(--flow-formal-line);
+  stroke-width:1.25;
+}
+
+.flowcraft-edge[data-tone='success']{stroke:var(--flow-formal-success)}
+.flowcraft-edge[data-tone='danger']{stroke:var(--flow-formal-danger)}
+.flowcraft-edge[data-handoff='true']{stroke:var(--flow-formal-handoff)}
+.flowcraft-edge[data-dashed='true']{stroke-dasharray:6 5}
+
 @media(max-width:760px){
   .flowcraft-section-title{min-height:64px;padding:10px 20px;font-size:18px}
   .flowcraft-formal-lane{min-width:960px}
@@ -412,6 +474,7 @@
    UX specification annotated in the gutter beside it. */
 
 .flowcraft-wire-board{
+  width:max-content;
   display:flex;
   align-items:flex-start;
   gap:var(--wire-state-gap);
@@ -518,29 +581,32 @@
   background:var(--wire-page);
 }
 
-/* --- Expanded assistant panel -------------------------------------------- */
+/* --- Expanded assistant panel -------------------------------------------
 
-/* The panel opens onto the edge the rail reserves. The host page keeps exactly
-   the pixels it had while collapsed, which is what lets a selection trigger
-   stay put between Flow 1 and Flow 2 instead of jumping when the panel opens. */
+   Fixed furniture keeps the reference coordinates. Anything whose size depends
+   on its copy is laid out by the browser: pre-computing a text box from an
+   estimated glyph width is how answers ended up spilling out of their
+   bubbles, and a box checked against its own estimate always looks right. */
+
 .flowcraft-wire-panel{
   position:absolute;
-  inset-block:0;
-  right:0;
+  left:576px;
+  top:0;
   width:var(--wire-panel-width);
+  height:100%;
   display:flex;
   flex-direction:column;
+  border-radius:var(--wire-frame-radius);
   background:var(--wire-panel-surface);
-  border-inline-start:1px solid var(--wire-frame-border);
 }
 
 .flowcraft-wire-panel-header{
   flex:none;
+  height:var(--wire-panel-header-height);
   display:grid;
   place-items:center;
-  height:44px;
   background:var(--wire-panel-header);
-  color:var(--flow-formal-ink);
+  color:var(--wire-panel-header-ink);
   font:600 13px/1.5 var(--font-ui);
 }
 
@@ -549,94 +615,153 @@
   min-height:0;
   display:flex;
   flex-direction:column;
-  gap:10px;
-  padding:16px;
+  padding:33px 15px 13.55px;
 }
 
-/* Pushes whatever follows to the bottom of the panel, so suggestions and the
-   composer sit on the composer edge while the conversation stays at the top. */
-.flowcraft-wire-panel-spacer{flex:1;min-height:8px}
+/* The conversation grows from the top; suggestions and the composer stay on
+   the bottom edge, which is where the reference anchors them. */
+.flowcraft-wire-messages{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:7px;
+}
 
-.flowcraft-wire-message{display:flex;align-items:flex-start;gap:8px}
+.flowcraft-wire-message{display:flex;align-items:flex-start;gap:6px}
 .flowcraft-wire-message[data-role='user']{justify-content:flex-end}
 
 .flowcraft-wire-avatar{
   flex:none;
-  width:26px;
-  height:26px;
+  width:31px;
+  height:31px;
   border-radius:999px;
   background:var(--wire-avatar);
 }
 
+/* The assistant bubble is the darker of the two. The user's own words need no
+   emphasis; the answer is the thing under review. */
 .flowcraft-wire-bubble{
-  max-width:84%;
-  padding:8px 12px;
-  border-radius:14px;
-  background:var(--wire-bubble);
+  max-width:calc(100% - 37px);
+  min-height:32px;
+  padding:6px 13.66px;
+  border-radius:7.59px;
+  background:var(--wire-bubble-assistant);
   color:var(--wire-bubble-ink);
-  font:400 12px/1.6 var(--font-ui);
-  text-wrap:pretty;
+  font:400 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+  overflow-wrap:anywhere;
+  box-sizing:border-box;
 }
 
-/* A limited-evidence answer has to look different from a confident one, or the
-   two read as equally certain. The verification steps are separated from the
-   answer rather than appended to it. */
-.flowcraft-wire-verify{
-  margin:8px 0 0;
-  padding:8px 0 0 18px;
-  border-top:1px solid var(--wire-composer-border);
-  font:400 12px/1.6 var(--font-ui);
-}
+.flowcraft-wire-bubble[data-role='user']{background:var(--wire-bubble-user)}
+.flowcraft-wire-message[data-role='user'] .flowcraft-wire-bubble{max-width:100%}
 
+/* Verification steps are separated from the answer by a rule. Run together,
+   what was confirmed and what still needs checking read as equally certain. */
 .flowcraft-wire-verify-title{
-  margin:8px 0 0;
-  font:600 12px/1.6 var(--font-ui);
-  color:var(--flow-formal-ink);
+  display:block;
+  margin-block-start:8px;
+  padding-block-start:6px;
+  border-block-start:1px solid var(--wire-composer-border);
+  font-weight:600;
 }
 
-.flowcraft-wire-suggestions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.flowcraft-wire-verify{margin:2px 0 0;padding-inline-start:16px}
 
-.flowcraft-wire-chip{
-  padding:8px 12px;
-  border-radius:14px;
-  background:var(--wire-bubble);
-  color:var(--wire-bubble-ink);
-  font:400 12px/1.4 var(--font-ui);
-  text-align:start;
-}
-
-/* The composer carries the Context. Echoing the selection inside the input is
-   what makes Context a thing the user can see and lose, rather than invisible
-   state the system silently drops. */
-.flowcraft-wire-composer{
+.flowcraft-wire-suggestions{
   flex:none;
   display:flex;
   flex-direction:column;
-  gap:6px;
-  min-height:120px;
-  padding:12px;
-  border:1px solid var(--wire-composer-border);
-  border-radius:10px;
-  background:var(--wire-panel-surface);
+  align-items:flex-start;
+  gap:10.63px;
+  margin-block-start:12px;
 }
 
-.flowcraft-wire-context{font:600 12px/1.5 var(--font-ui);color:var(--flow-formal-ink)}
-.flowcraft-wire-context-value{font:400 12px/1.5 var(--font-ui);color:var(--wire-context-ink);overflow-wrap:anywhere}
-.flowcraft-wire-composer[data-context='lost'] .flowcraft-wire-context-value{text-decoration:line-through}
-.flowcraft-wire-placeholder{font:400 12px/1.5 var(--font-ui);color:var(--wire-placeholder)}
+.flowcraft-wire-chip{
+  max-width:100%;
+  min-height:31.88px;
+  display:flex;
+  align-items:center;
+  padding:6px 13.66px;
+  border-radius:7.59px;
+  background:var(--wire-chip);
+  color:var(--wire-bubble-ink);
+  font:400 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+  box-sizing:border-box;
+}
+
+.flowcraft-wire-composer{
+  position:relative;
+  flex:none;
+  height:153.33px;
+  margin-block-start:19.73px;
+  padding:7.6px 9.1px;
+  border:.76px solid var(--wire-composer-border);
+  border-radius:15.18px;
+  box-sizing:border-box;
+}
+
+/* The context chip is a dismissible object, not a caption: it is the only
+   thing telling the user which selection the assistant is still holding. */
+.flowcraft-wire-context{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:3px;
+  height:59.21px;
+  padding:0 11.4px;
+  border-radius:12.14px;
+  background:var(--wire-context-chip);
+  box-sizing:border-box;
+}
+
+.flowcraft-wire-context-label{color:var(--wire-bubble-ink);font:400 12px/1.4 var(--font-ui)}
+.flowcraft-wire-context-value{color:var(--wire-context-ink);font:400 12px/1.4 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Revealed on hover only. A control that is always visible invites a dismissal
+   the user did not intend; one that never appears strands the context. */
+.flowcraft-wire-context-dismiss{
+  position:absolute;
+  top:5px;
+  right:7px;
+  width:15px;
+  height:15px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  background:var(--wire-panel-surface);
+  color:var(--wire-bubble-ink);
+  font:400 11px/1 var(--font-ui);
+  opacity:0;
+}
+
+.flowcraft-wire-context:hover .flowcraft-wire-context-dismiss,
+.flowcraft-wire-context-dismiss[data-hover='true']{opacity:1}
+
+.flowcraft-wire-placeholder{
+  display:block;
+  margin:10px 0 0 2.4px;
+  color:var(--wire-placeholder);
+  font:400 12px/1.4 var(--font-ui);
+}
 
 .flowcraft-wire-send{
-  align-self:flex-end;
-  margin-block-start:auto;
-  width:28px;
-  height:28px;
+  position:absolute;
+  right:7.6px;
+  bottom:7.6px;
+  width:30.36px;
+  height:30.36px;
   display:grid;
   place-items:center;
   border-radius:999px;
   background:var(--wire-send);
 }
 
-.flowcraft-wire-send svg{width:13px;height:13px;fill:#fff}
+.flowcraft-wire-send svg{width:15px;height:15px;fill:var(--wire-send-glyph)}
 
 /* --- Selection and trigger --------------------------------------------- */
 
@@ -756,7 +881,7 @@
 :root{background:var(--page-canvas);color:var(--flow-formal-ink);font-family:var(--font-ui)}
 *{box-sizing:border-box}
 body{margin:0;padding:32px}
-main{max-width:1600px;margin:auto;display:grid;gap:28px}
+main{width:max-content;min-width:100%;display:grid;gap:28px}
 /* Wide content scrolls inside its own container; the page body never does. */
 main>*,.section-card{min-width:0}
 h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balance}
@@ -764,22 +889,23 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 .section-card{background:#fff;border:1px solid var(--page-border);border-radius:22px;padding:clamp(18px,3vw,32px)}
 .section-card>h2{margin:0 0 6px;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em}
 .section-card>p.hint{margin:0 0 20px;color:var(--flow-formal-label);max-width:720px;text-wrap:pretty}
-.board-scroll{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;border:1px solid var(--page-border);border-radius:16px}
-.flowcraft-wire-board{width:max-content}
+
+
 .flowcraft-wire-state{width:max-content}
+.section-card{width:max-content;min-width:100%}
 .state-source{margin:18px 0 0;color:var(--flow-formal-label);font-size:12px;letter-spacing:.04em}
-.diagram{border:1px solid var(--page-border);border-radius:16px;padding:18px;margin:0}
+
 .mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
 .mapping h3{margin:0 0 8px;font-size:15px}
 .mapping ul{margin:0;padding-inline-start:18px;color:var(--page-ink-strong);font-size:13px;line-height:1.7}
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 18px;padding:0;list-style:none;color:var(--page-ink-muted);font-size:12px}
 .legend b{display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px;vertical-align:-1px}
 </style></head><body><main>
-<header><h1>Flow 2：使用 Explain this 取得說明</h1><p class="lede">使用者對已選取的規格按下「解釋這段」，系統驗證 Context 後執行 Grounded Answer。回答有三種結果：可信說明、可確認內容＋查證步驟、暫時無法回答；Context 失效則要求重新選取。所有結果都在 AIA 面板內呈現，不用 modal 打斷。</p></header>
-<section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p><section class="diagram" aria-label="Flow 2：使用 Explain this 取得說明"><div class="legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flow-scroll"><div class="flow-page flowcraft-formal-flow" style="width:1636px;height:913px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">Flow 2：使用 Explain this 取得說明</header><section class="flowcraft-formal-lane" data-lane="user" style="left:28px;right:28px;top:144px;height:185px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>LINE 1 — USER ACTION｜只放使用者主動操作</span></header></section><section class="flowcraft-formal-lane" data-lane="system" style="left:28px;right:28px;top:365px;height:466px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">2</span><span>LINE 2 — SYSTEM FLOW｜Automatic／Background／UI</span></header></section><svg width="1636" height="913" aria-hidden="true"><defs><marker id="arrow-2-neutral" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-line)"/></marker><marker id="arrow-2-success" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-success)"/></marker><marker id="arrow-2-danger" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-danger)"/></marker></defs><path d="M287,495 L338.75,495 L338.75,495 L390.5,495" class="edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><path d="M502.5,495 L554.25,495 L554.25,495 L606,495" class="edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="561.25" y="488">Yes</text><path d="M502.5,495 L542.25,495 L542.25,638 L606,638" class="edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="549.25" y="631">No</text><path d="M801,495 L852.75,495 L852.75,495 L904.5,495" class="edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><path d="M1016.5,495 L1068.25,495 L1068.25,495 L1120,495" class="edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-success)"/><text class="flowcraft-branch-label" data-tone="success" x="1075.25" y="488">Validated</text><path d="M1016.5,495 L1056.25,495 L1056.25,638 L1120,638" class="edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-success)"/><text class="flowcraft-branch-label" data-tone="success" x="1063.25" y="631">Limited evidence</text><path d="M1016.5,495 L1080.25,495 L1080.25,758 L1120,758" class="edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1087.25" y="751">Service failure</text><path d="M189.5,284 L189.5,373 L189.5,373 L189.5,462" class="edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="196.5" y="366">① Explain</text><path d="M1217.5,462 L1217.5,373 L1217.5,373 L1217.5,284" class="edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1224.5" y="366">② Answer</text><path d="M1315,638 L1346,638 L1346,347 L1346,347 L1346,251 L1315,251" class="edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1353" y="340">② Limited answer</text><path d="M606,638 L570,638 L570,857 L1341,857 L1341,251 L1377,251" class="edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="577" y="850">③ Reselect</text><path d="M1120,758 L1072,758 L1072,871 L1329,871 L1329,251 L1377,251" class="edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="1079" y="864">③ Retry</text></svg><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:92px;top:218px;width:195px;height:66px" data-node-id="U1">點擊 Explain this</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1120px;top:218px;width:195px;height:66px" data-node-id="U2">閱讀回答／限制</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1377px;top:218px;width:195px;height:66px" data-node-id="U3">重新選取或重試</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:92px;top:462px;width:195px;height:66px" data-node-id="S1">驗證 Context＋建立 Explain contract</div><div class="flowcraft-decision-diamond" style="left:390.5px;top:439px;width:112px;height:112px" data-node-id="D1"><span>Context 仍有效？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:606px;top:462px;width:195px;height:66px" data-node-id="S2">開啟 AIA＋執行 Grounded Answer</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:606px;top:605px;width:195px;height:66px" data-node-id="X1">Context 失效</div><div class="flowcraft-decision-diamond" style="left:904.5px;top:439px;width:112px;height:112px" data-node-id="D2"><span>回答 outcome？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:1120px;top:462px;width:195px;height:66px" data-node-id="R1">顯示可信說明</div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:1120px;top:605px;width:195px;height:66px" data-node-id="R2">顯示可確認內容＋查證步驟</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:1120px;top:725px;width:195px;height:66px" data-node-id="X2">暫時無法回答</div></div></div></section></section>
+<header><h1>Flow 2：使用 Explain this 取得說明</h1><p class="lede">使用者對已選取的規格按下「解釋這段」，系統沿用既有 Selection Context 執行 Grounded Answer。回答有三種結果：可信說明、可確認內容＋查證步驟、暫時無法回答。Context 是黏著的 — 使用者在頁面上取消反白後仍然保留，只有改選其他內容或點掉 chip 才會變，因此沒有「Context 失效」這種狀態。</p></header>
+<section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p><section class="flowcraft-diagram" aria-label="Flow 2：使用 Explain this 取得說明"><div class="flowcraft-legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flowcraft-flow-scroll"><div class="flowcraft-flow-page flowcraft-formal-flow" style="width:1379px;height:899px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">Flow 2：使用 Explain this 取得說明</header><section class="flowcraft-formal-lane" data-lane="user" style="left:28px;right:28px;top:144px;height:185px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>LINE 1 — USER ACTION｜只放使用者主動操作</span></header></section><section class="flowcraft-formal-lane" data-lane="system" style="left:28px;right:28px;top:365px;height:506px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">2</span><span>LINE 2 — SYSTEM FLOW｜Automatic／Background／UI</span></header></section><svg width="1379" height="899" aria-hidden="true"><defs><marker id="arrow-2-neutral" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-line)"/></marker><marker id="arrow-2-success" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-success)"/></marker><marker id="arrow-2-danger" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--flow-formal-danger)"/></marker></defs><path d="M287,495 L318,495 L318,495 L349,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><path d="M544,495 L595.75,495 L595.75,495 L647.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><path d="M759.5,495 L811.25,495 L811.25,495 L863,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-success)"/><text class="flowcraft-branch-label" data-tone="success" x="775.25" y="487">Validated</text><path d="M759.5,495 L799.25,495 L799.25,638 L863,638" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-success)"/><text class="flowcraft-branch-label" data-tone="success" x="806.25" y="566.5">Limited evidence</text><path d="M759.5,495 L823.25,495 L823.25,758 L863,758" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="696.25" y="626.5">Service failure</text><path d="M189.5,284 L189.5,369.25 L189.5,369.25 L189.5,454.5" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="196.5" y="326.625">① Explain</text><path d="M960.5,462 L960.5,373 L960.5,373 L960.5,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="967.5" y="417.5">② Answer</text><path d="M1058,638 L1089,638 L1089,347 L1089,347 L1089,251 L1058,251" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1096" y="365">② Limited answer</text><path d="M863,758 L827,758 L827,844 L1084,844 L1084,251 L1120,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="764" y="801">③ Retry</text><path d="M1217.5,284 L1217.5,373 L1217.5,373 L1217.5,462" class="flowcraft-edge" data-tone="success" data-handoff="true" data-dashed="true" marker-end="url(#arrow-2-success)"/><text class="flowcraft-branch-label" data-tone="success" x="1224.5" y="328.5">④ Replace／Clear</text></svg><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:92px;top:218px;width:195px;height:66px" data-node-id="U1">點擊 Explain this</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:863px;top:218px;width:195px;height:66px" data-node-id="U2">閱讀回答／限制</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1120px;top:218px;width:195px;height:66px" data-node-id="U3">改選其他內容或清除 Context</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:92px;top:454.5px;width:195px;height:81px" data-node-id="S1">沿用既有 Selection Context＋建立 Explain contract</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:349px;top:462px;width:195px;height:66px" data-node-id="S2">開啟 AIA＋執行 Grounded Answer</div><div class="flowcraft-decision-diamond" style="left:647.5px;top:439px;width:112px;height:112px" data-node-id="D2"><span>回答 outcome？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:863px;top:462px;width:195px;height:66px" data-node-id="R1">顯示可信說明</div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:863px;top:605px;width:195px;height:66px" data-node-id="R2">顯示可確認內容＋查證步驟</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:863px;top:725px;width:195px;height:66px" data-node-id="X2">暫時無法回答；保留 Context</div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:1120px;top:462px;width:195px;height:66px" data-node-id="R3">以新選取取代或清空 Context；保留對話</div></div></div></section></section>
 <section class="section-card"><h2>Wireframe states</h2><p class="hint">所有必要狀態直接攤在同一條 board 上，依 flow 順序由左至右閱讀；藍框是 happy path，黑框是 fail mode。規格說明放在每個 state 右側的 annotation rail。</p>
 <ul class="legend"><li><b style="background:var(--annotation-interaction)"></b>Interaction — 設計與工程要實作的行為</li><li><b style="background:var(--annotation-content)"></b>Content — 給文案／PM 的內容請求</li><li><b style="background:var(--annotation-note)"></b>UX Note — 決策理由與注意事項</li></ul>
-<div class="board-scroll"><div class="flowcraft-wire-board"><article class="flowcraft-wire-state" data-source-node-id="U1">
+<div class="flowcraft-wire-board"><article class="flowcraft-wire-state" data-source-node-id="U1">
   <header class="flowcraft-wire-state-label" data-outcome="happy">使用者點擊「解釋這段」</header>
   <div class="flowcraft-wire-state-body" style="height:698px;width:911px"><div class="flowcraft-wire-frame" style="width:619px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
@@ -788,110 +914,140 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-selection" style="left:314px;top:128px;width:220px;height:24px"></span><span class="flowcraft-wire-selection" style="left:314px;top:152px;width:166px;height:24px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span><span class="flowcraft-wire-trigger-actions" role="group" aria-label="Selection trigger" style="left:415px;top:97px"><span style="width:58px">解釋這段</span><span style="width:58px">快速提問</span></span>
     <span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>
   </div>
-    <svg class="flowcraft-annotation-leader" width="911" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="531" cy="107" r="3"/><path d="M531,107 L633,107 L633,107 L651,107" fill="none"/></g><g data-kind="note"><circle cx="597" cy="349" r="3"/><path d="M597,349 L633,349 L633,349 L651,349" fill="none"/></g></svg>
+    <svg class="flowcraft-annotation-leader" width="911" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="539" cy="107" r="3"/><path d="M539,107 L629,107 L629,107 L651,107" fill="none"/></g><g data-kind="note"><circle cx="613" cy="349" r="3"/><path d="M613,349 L638,349 L638,349 L651,349" fill="none"/></g></svg>
     <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:651px;top:79px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>此狀態與 Flow 1 的最後一個狀態完全相同。Flow 2 從這裡接手，Trigger 位置不變。</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:651px;top:321px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>AIA 仍是收合狀態。面板尚未展開，頁面內容維持原樣。</p></div></article></div>
   <p class="state-source">Flow node · U1</p>
 </article><article class="flowcraft-wire-state" data-source-node-id="R1">
   <header class="flowcraft-wire-state-label" data-outcome="happy">顯示可信說明</header>
-  <div class="flowcraft-wire-state-body" style="height:746px;width:1143px"><div class="flowcraft-wire-frame" style="width:851px">
+  <div class="flowcraft-wire-state-body" style="height:736px;width:1153px"><div class="flowcraft-wire-frame" style="width:861px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
-    <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:227px"></span><span class="flowcraft-wire-band" style="left:141px;top:366px;width:286px;height:147px"></span><span class="flowcraft-wire-band" style="left:0px;top:670px;width:567px;height:28px"></span><div class="flowcraft-wire-chrome" style="right:299px">https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/</div>
+    <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:227px"></span><span class="flowcraft-wire-band" style="left:141px;top:366px;width:286px;height:147px"></span><span class="flowcraft-wire-band" style="left:0px;top:670px;width:567px;height:28px"></span><div class="flowcraft-wire-chrome" style="right:309px">https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/</div>
     <div class="flowcraft-wire-title">ROG Zephyrus G14 (2026) GU405</div>
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-selection" style="left:314px;top:128px;width:220px;height:24px"></span><span class="flowcraft-wire-selection" style="left:314px;top:152px;width:166px;height:24px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span>
     <aside class="flowcraft-wire-panel" aria-label="AI assistant panel">
     <header class="flowcraft-wire-panel-header">AI Assistant</header>
-    <div class="flowcraft-wire-panel-body"><div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-bubble">解釋這段</div></div><div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 記憶體，負責處理遊戲與繪圖運算，效能高於內建顯示晶片。</div></div><span class="flowcraft-wire-panel-spacer"></span><div class="flowcraft-wire-composer" data-context="held">
-    <span class="flowcraft-wire-context">From your selection →</span>
-    <span class="flowcraft-wire-context-value">NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片</span>
+    <div class="flowcraft-wire-panel-body">
+      <div class="flowcraft-wire-messages"><div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-bubble">解釋這段</div></div><div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 記憶體，負責處理遊戲與繪圖運算，效能高於內建顯示晶片。</div></div></div>
+      <div class="flowcraft-wire-composer">
+    <span class="flowcraft-wire-context">
+      <span class="flowcraft-wire-context-label">From your selection →</span>
+      <span class="flowcraft-wire-context-value">NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片</span>
+      <span class="flowcraft-wire-context-dismiss" data-hover="false" aria-label="Clear selection">×</span>
+    </span>
     <span class="flowcraft-wire-placeholder">有什麼想問的嗎？</span>
-    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 15 15 8 1 1l3 7z"/></svg></span>
-  </div></div>
+    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
+  </div>
+    </div>
   </aside>
   </div>
-    <svg class="flowcraft-annotation-leader" width="1143" height="746" aria-hidden="true"><g data-kind="interaction"><circle cx="713.5" cy="120" r="3"/><path d="M713.5,120 L865,120 L865,120 L883,120" fill="none"/></g><g data-kind="note"><circle cx="713.5" cy="200" r="3"/><path d="M713.5,200 L865,200 L865,264 L883,264" fill="none"/></g><g data-kind="content"><circle cx="713.5" cy="610" r="3"/><path d="M713.5,610 L865,610 L865,610 L883,610" fill="none"/></g></svg>
-    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:883px;top:92px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>AIA 從收合的 43px 邊緣展開為 275px 面板。左側頁面像素完全不變，Trigger 不會位移。</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:883px;top:236px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>可信說明＝所有內容都能綁定到官方規格來源，因此不需要附加查證步驟。</p></div></article><article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:883px;top:582px"><span class="flowcraft-annotation-chip">Content</span><div><p>Context 以「From your selection →」持續顯示在輸入框內。使用者隨時看得到 AI 正在依據哪一段內容回答。</p></div></article></div>
+    <svg class="flowcraft-annotation-leader" width="1153" height="736" aria-hidden="true"><g data-kind="interaction"><circle cx="855" cy="26" r="3"/><path d="M855,26 L871,26 L871,28 L893,28" fill="none"/></g><g data-kind="note"><circle cx="855" cy="150" r="3"/><path d="M855,150 L880,150 L880,172 L893,172" fill="none"/></g><g data-kind="content"><circle cx="855" cy="600" r="3"/><path d="M855,600 L889,600 L889,600 L893,600" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:893px;top:0px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>AIA 從收合的 43px 邊緣展開為 275px 面板。左側頁面像素完全不變，Trigger 不會位移。</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:893px;top:144px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>可信說明＝所有內容都能綁定到官方規格來源，因此不需要附加查證步驟。</p></div></article><article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:893px;top:572px"><span class="flowcraft-annotation-chip">Content</span><div><p>Context 以「From your selection →」持續顯示在輸入框內。使用者隨時看得到 AI 正在依據哪一段內容回答。</p></div></article></div>
   <p class="state-source">Flow node · R1</p>
 </article><article class="flowcraft-wire-state" data-source-node-id="R2">
   <header class="flowcraft-wire-state-label" data-outcome="happy">顯示可確認內容＋查證步驟</header>
-  <div class="flowcraft-wire-state-body" style="height:726px;width:1143px"><div class="flowcraft-wire-frame" style="width:851px">
+  <div class="flowcraft-wire-state-body" style="height:716px;width:1153px"><div class="flowcraft-wire-frame" style="width:861px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
-    <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:227px"></span><span class="flowcraft-wire-band" style="left:141px;top:366px;width:286px;height:147px"></span><span class="flowcraft-wire-band" style="left:0px;top:670px;width:567px;height:28px"></span><div class="flowcraft-wire-chrome" style="right:299px">https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/</div>
+    <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:227px"></span><span class="flowcraft-wire-band" style="left:141px;top:366px;width:286px;height:147px"></span><span class="flowcraft-wire-band" style="left:0px;top:670px;width:567px;height:28px"></span><div class="flowcraft-wire-chrome" style="right:309px">https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/</div>
     <div class="flowcraft-wire-title">ROG Zephyrus G14 (2026) GU405</div>
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-selection" style="left:314px;top:128px;width:220px;height:24px"></span><span class="flowcraft-wire-selection" style="left:314px;top:152px;width:166px;height:24px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span>
     <aside class="flowcraft-wire-panel" aria-label="AI assistant panel">
     <header class="flowcraft-wire-panel-header">AI Assistant</header>
-    <div class="flowcraft-wire-panel-body"><div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-bubble">解釋這段</div></div><div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">可以確認的是：這台筆電使用 GeForce RTX 5070 Laptop GPU，顯示記憶體為 8GB GDDR7。實際效能還取決於本機的 TGP 設定，這一項頁面上沒有標示。<p class="flowcraft-wire-verify-title">查證步驟</p><ol class="flowcraft-wire-verify"><li>在規格表確認「顯示卡最大電力 (TGP)」欄位</li><li>比對同型號不同 SKU 的 TGP 差異</li><li>若頁面未標示，向客服確認出貨設定</li></ol></div></div><span class="flowcraft-wire-panel-spacer"></span><div class="flowcraft-wire-composer" data-context="held">
-    <span class="flowcraft-wire-context">From your selection →</span>
-    <span class="flowcraft-wire-context-value">NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片</span>
+    <div class="flowcraft-wire-panel-body">
+      <div class="flowcraft-wire-messages"><div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-bubble">解釋這段</div></div><div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">可以確認的是：這台筆電使用 GeForce RTX 5070 Laptop GPU，顯示記憶體為 8GB GDDR7。實際效能還取決於本機的 TGP 設定，這一項頁面上沒有標示。<span class="flowcraft-wire-verify-title">查證步驟</span><ol class="flowcraft-wire-verify"><li>在規格表確認「顯示卡最大電力 (TGP)」欄位</li><li>比對同型號不同 SKU 的 TGP 差異</li><li>若頁面未標示，向客服確認出貨設定</li></ol></div></div></div>
+      <div class="flowcraft-wire-composer">
+    <span class="flowcraft-wire-context">
+      <span class="flowcraft-wire-context-label">From your selection →</span>
+      <span class="flowcraft-wire-context-value">NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片</span>
+      <span class="flowcraft-wire-context-dismiss" data-hover="false" aria-label="Clear selection">×</span>
+    </span>
     <span class="flowcraft-wire-placeholder">有什麼想問的嗎？</span>
-    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 15 15 8 1 1l3 7z"/></svg></span>
-  </div></div>
+    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
+  </div>
+    </div>
   </aside>
   </div>
-    <svg class="flowcraft-annotation-leader" width="1143" height="726" aria-hidden="true"><g data-kind="interaction"><circle cx="713.5" cy="200" r="3"/><path d="M713.5,200 L865,200 L865,200 L883,200" fill="none"/></g><g data-kind="note"><circle cx="713.5" cy="200" r="3"/><path d="M713.5,200 L865,200 L865,364 L883,364" fill="none"/></g><g data-kind="content"><circle cx="713.5" cy="610" r="3"/><path d="M713.5,610 L865,610 L865,610 L883,610" fill="none"/></g></svg>
-    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:883px;top:172px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>查證步驟以分隔線與編號清單和答案本體區隔。不能直接接在答案後面 — 那會讓「已確認」與「待確認」看起來一樣可信。</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:883px;top:336px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>這是 Flow 2 最重要的狀態：系統承認證據不足，但仍然給出可用的下一步，而不是拒答。這不是錯誤狀態，屬於 happy path。</p></div></article><article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:883px;top:582px"><span class="flowcraft-annotation-chip">Content</span><div><p>查證步驟的文案需要 PM 與客服確認：步驟必須是使用者真的做得到的動作，不能只是「請洽詢客服」。</p></div></article></div>
+    <svg class="flowcraft-annotation-leader" width="1153" height="716" aria-hidden="true"><g data-kind="interaction"><circle cx="855" cy="150" r="3"/><path d="M855,150 L871,150 L871,150 L893,150" fill="none"/></g><g data-kind="note"><circle cx="855" cy="150" r="3"/><path d="M855,150 L880,150 L880,314 L893,314" fill="none"/></g><g data-kind="content"><circle cx="855" cy="600" r="3"/><path d="M855,600 L889,600 L889,600 L893,600" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:893px;top:122px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>查證步驟以分隔線與編號清單和答案本體區隔。不能直接接在答案後面 — 那會讓「已確認」與「待確認」看起來一樣可信。</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:893px;top:286px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>這是 Flow 2 最重要的狀態：系統承認證據不足，但仍然給出可用的下一步，而不是拒答。這不是錯誤狀態，屬於 happy path。</p></div></article><article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:893px;top:572px"><span class="flowcraft-annotation-chip">Content</span><div><p>查證步驟的文案需要 PM 與客服確認：步驟必須是使用者真的做得到的動作，不能只是「請洽詢客服」。</p></div></article></div>
   <p class="state-source">Flow node · R2</p>
-</article><article class="flowcraft-wire-state" data-source-node-id="X1">
-  <header class="flowcraft-wire-state-label" data-outcome="fail">Fail Mode: Context 失效</header>
-  <div class="flowcraft-wire-state-body" style="height:746px;width:1143px"><div class="flowcraft-wire-frame" style="width:851px">
-    <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
-    <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:227px"></span><span class="flowcraft-wire-band" style="left:141px;top:366px;width:286px;height:147px"></span><span class="flowcraft-wire-band" style="left:0px;top:670px;width:567px;height:28px"></span><div class="flowcraft-wire-chrome" style="right:299px">https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/</div>
-    <div class="flowcraft-wire-title">ROG Zephyrus G14 (2026) GU405</div>
-    <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span>
-    <aside class="flowcraft-wire-panel" aria-label="AI assistant panel">
-    <header class="flowcraft-wire-panel-header">AI Assistant</header>
-    <div class="flowcraft-wire-panel-body"><div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">剛才選取的內容已經失效，可能是頁面已更新或選取範圍已變更。請重新選取想了解的規格。</div></div><span class="flowcraft-wire-panel-spacer"></span><div class="flowcraft-wire-composer" data-context="lost">
-    <span class="flowcraft-wire-context">From your selection →</span>
-    <span class="flowcraft-wire-context-value">（已失效）先前選取的規格內容</span>
-    <span class="flowcraft-wire-placeholder">請重新選取要詢問的內容</span>
-    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 15 15 8 1 1l3 7z"/></svg></span>
-  </div></div>
-  </aside>
-  </div>
-    <svg class="flowcraft-annotation-leader" width="1143" height="746" aria-hidden="true"><g data-kind="note"><circle cx="713.5" cy="200" r="3"/><path d="M713.5,200 L865,200 L865,200 L883,200" fill="none"/></g><g data-kind="interaction"><circle cx="713.5" cy="610" r="3"/><path d="M713.5,610 L865,610 L865,610 L883,610" fill="none"/></g></svg>
-    <article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:883px;top:172px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>不使用 modal。失敗訊息與正常回答出現在同一個位置，面板是所有結果的唯一去處。</p></div></article><article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:883px;top:582px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>Context 失效以刪除線呈現在輸入框內，而不是直接清空。使用者要看得見「失去了什麼」，才知道要重新選什麼。</p></div></article></div>
-  <p class="state-source">Flow node · X1</p>
 </article><article class="flowcraft-wire-state" data-source-node-id="X2">
   <header class="flowcraft-wire-state-label" data-outcome="fail">Fail Mode: 暫時無法回答</header>
-  <div class="flowcraft-wire-state-body" style="height:746px;width:1143px"><div class="flowcraft-wire-frame" style="width:851px">
+  <div class="flowcraft-wire-state-body" style="height:716px;width:1153px"><div class="flowcraft-wire-frame" style="width:861px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
-    <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:227px"></span><span class="flowcraft-wire-band" style="left:141px;top:366px;width:286px;height:147px"></span><span class="flowcraft-wire-band" style="left:0px;top:670px;width:567px;height:28px"></span><div class="flowcraft-wire-chrome" style="right:299px">https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/</div>
+    <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:227px"></span><span class="flowcraft-wire-band" style="left:141px;top:366px;width:286px;height:147px"></span><span class="flowcraft-wire-band" style="left:0px;top:670px;width:567px;height:28px"></span><div class="flowcraft-wire-chrome" style="right:309px">https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/</div>
     <div class="flowcraft-wire-title">ROG Zephyrus G14 (2026) GU405</div>
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-selection" style="left:314px;top:128px;width:220px;height:24px"></span><span class="flowcraft-wire-selection" style="left:314px;top:152px;width:166px;height:24px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span>
     <aside class="flowcraft-wire-panel" aria-label="AI assistant panel">
     <header class="flowcraft-wire-panel-header">AI Assistant</header>
-    <div class="flowcraft-wire-panel-body"><div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-bubble">解釋這段</div></div><div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">目前暫時無法產生回答，請稍後再試一次。你選取的內容仍然保留。</div></div><span class="flowcraft-wire-panel-spacer"></span><div class="flowcraft-wire-composer" data-context="held">
-    <span class="flowcraft-wire-context">From your selection →</span>
-    <span class="flowcraft-wire-context-value">NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片</span>
+    <div class="flowcraft-wire-panel-body">
+      <div class="flowcraft-wire-messages"><div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-bubble">解釋這段</div></div><div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">目前暫時無法產生回答，請稍後再試一次。你選取的內容仍然保留。</div></div></div>
+      <div class="flowcraft-wire-composer">
+    <span class="flowcraft-wire-context">
+      <span class="flowcraft-wire-context-label">From your selection →</span>
+      <span class="flowcraft-wire-context-value">NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片</span>
+      <span class="flowcraft-wire-context-dismiss" data-hover="false" aria-label="Clear selection">×</span>
+    </span>
     <span class="flowcraft-wire-placeholder">有什麼想問的嗎？</span>
-    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 15 15 8 1 1l3 7z"/></svg></span>
-  </div></div>
+    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
+  </div>
+    </div>
   </aside>
   </div>
-    <svg class="flowcraft-annotation-leader" width="1143" height="746" aria-hidden="true"><g data-kind="note"><circle cx="713.5" cy="200" r="3"/><path d="M713.5,200 L865,200 L865,200 L883,200" fill="none"/></g><g data-kind="interaction"><circle cx="713.5" cy="610" r="3"/><path d="M713.5,610 L865,610 L865,610 L883,610" fill="none"/></g></svg>
-    <article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:883px;top:172px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>不說明失敗原因，只說明使用者能做什麼。技術原因屬於 system lane，不進 wireframe。</p></div></article><article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:883px;top:582px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>服務失敗時 Context 必須保留 — 使用者重試時不應該被要求重新選取一次。這是與 Context 失效最重要的差別。</p></div></article></div>
+    <svg class="flowcraft-annotation-leader" width="1153" height="716" aria-hidden="true"><g data-kind="note"><circle cx="855" cy="150" r="3"/><path d="M855,150 L871,150 L871,150 L893,150" fill="none"/></g><g data-kind="interaction"><circle cx="855" cy="600" r="3"/><path d="M855,600 L880,600 L880,600 L893,600" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:893px;top:122px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>不說明失敗原因，只說明使用者能做什麼。技術原因屬於 system lane，不進 wireframe。</p></div></article><article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:893px;top:572px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>服務失敗時 Context 保留在輸入框，使用者直接重試即可，不需要重新選取。</p></div></article></div>
   <p class="state-source">Flow node · X2</p>
 </article><article class="flowcraft-wire-state" data-source-node-id="U3">
-  <header class="flowcraft-wire-state-label" data-outcome="happy">使用者重新選取或重試</header>
-  <div class="flowcraft-wire-state-body" style="height:706px;width:1143px"><div class="flowcraft-wire-frame" style="width:851px">
+  <header class="flowcraft-wire-state-label" data-outcome="happy">使用者改選其他內容</header>
+  <div class="flowcraft-wire-state-body" style="height:716px;width:1153px"><div class="flowcraft-wire-frame" style="width:861px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
-    <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:227px"></span><span class="flowcraft-wire-band" style="left:141px;top:366px;width:286px;height:147px"></span><span class="flowcraft-wire-band" style="left:0px;top:670px;width:567px;height:28px"></span><div class="flowcraft-wire-chrome" style="right:299px">https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/</div>
+    <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:227px"></span><span class="flowcraft-wire-band" style="left:141px;top:366px;width:286px;height:147px"></span><span class="flowcraft-wire-band" style="left:0px;top:670px;width:567px;height:28px"></span><div class="flowcraft-wire-chrome" style="right:309px">https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/</div>
     <div class="flowcraft-wire-title">ROG Zephyrus G14 (2026) GU405</div>
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-selection" style="left:314px;top:193.5px;width:220px;height:18px"></span><span class="flowcraft-wire-selection" style="left:314px;top:212.5px;width:220px;height:18px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span><span class="flowcraft-wire-trigger" role="img" aria-label="Selection trigger" style="left:527px;top:185px"></span>
     <aside class="flowcraft-wire-panel" aria-label="AI assistant panel">
     <header class="flowcraft-wire-panel-header">AI Assistant</header>
-    <div class="flowcraft-wire-panel-body"><div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">剛才選取的內容已經失效，可能是頁面已更新或選取範圍已變更。請重新選取想了解的規格。</div></div><span class="flowcraft-wire-panel-spacer"></span><div class="flowcraft-wire-composer" data-context="held">
-    <span class="flowcraft-wire-context">From your selection →</span>
-    <span class="flowcraft-wire-context-value">重新選取後的內容</span>
+    <div class="flowcraft-wire-panel-body">
+      <div class="flowcraft-wire-messages"><div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-bubble">解釋這段</div></div><div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 記憶體，負責處理遊戲與繪圖運算，效能高於內建顯示晶片。</div></div></div>
+      <div class="flowcraft-wire-composer">
+    <span class="flowcraft-wire-context">
+      <span class="flowcraft-wire-context-label">From your selection →</span>
+      <span class="flowcraft-wire-context-value">AniMe Matrix™ LED 顯示‧鍵盤背光 規格說明</span>
+      <span class="flowcraft-wire-context-dismiss" data-hover="false" aria-label="Clear selection">×</span>
+    </span>
     <span class="flowcraft-wire-placeholder">有什麼想問的嗎？</span>
-    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 15 15 8 1 1l3 7z"/></svg></span>
-  </div></div>
+    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
+  </div>
+    </div>
   </aside>
   </div>
-    <svg class="flowcraft-annotation-leader" width="1143" height="706" aria-hidden="true"><g data-kind="interaction"><circle cx="531" cy="191" r="3"/><path d="M531,191 L865,191 L865,191 L883,191" fill="none"/></g><g data-kind="note"><circle cx="713.5" cy="610" r="3"/><path d="M713.5,610 L865,610 L865,610 L883,610" fill="none"/></g></svg>
-    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:883px;top:163px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>重新選取時 AIA 保持展開，Trigger 以收合的圓點形式出現在新的選取範圍旁 — 回到 Flow 1 的觸發狀態，但面板不關閉。</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:883px;top:582px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>Context 隨新的選取更新。舊的對話留在上方作為紀錄，不清空。</p></div></article></div>
+    <svg class="flowcraft-annotation-leader" width="1153" height="716" aria-hidden="true"><g data-kind="note"><circle cx="539" cy="191" r="3"/><path d="M539,191 L871,191 L871,191 L893,191" fill="none"/></g><g data-kind="interaction"><circle cx="855" cy="600" r="3"/><path d="M855,600 L880,600 L880,600 L893,600" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:893px;top:163px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>面板保持展開；Trigger 以收合圓點出現在新的選取旁。舊的對話留在上方作為紀錄。</p></div></article><article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:893px;top:572px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>改選其他內容時，Context 直接被新的選取取代，不需要任何提示或確認。使用者看到的就是他剛剛選的東西。</p></div></article></div>
   <p class="state-source">Flow node · U3</p>
-</article></div></div></section>
+</article><article class="flowcraft-wire-state" data-source-node-id="R3">
+  <header class="flowcraft-wire-state-label" data-outcome="happy">使用者清除 Context</header>
+  <div class="flowcraft-wire-state-body" style="height:880px;width:1153px"><div class="flowcraft-wire-frame" style="width:861px">
+    <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
+    <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:227px"></span><span class="flowcraft-wire-band" style="left:141px;top:366px;width:286px;height:147px"></span><span class="flowcraft-wire-band" style="left:0px;top:670px;width:567px;height:28px"></span><div class="flowcraft-wire-chrome" style="right:309px">https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/</div>
+    <div class="flowcraft-wire-title">ROG Zephyrus G14 (2026) GU405</div>
+    <span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:133px;width:214px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:317px;top:157px;width:160px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:198px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:217px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:236px;width:214px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:317px;top:255px;width:142px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:542px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:97px;top:561px;width:374px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:160px;top:580px;width:248px;height:9px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:327px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:344px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:361px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:378px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:395px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:412px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:429px"></span><span class="flowcraft-wire-scrollbar" style="left:531px;top:446px"></span>
+    <aside class="flowcraft-wire-panel" aria-label="AI assistant panel">
+    <header class="flowcraft-wire-panel-header">AI Assistant</header>
+    <div class="flowcraft-wire-panel-body">
+      <div class="flowcraft-wire-messages"><div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-bubble">解釋這段</div></div><div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 記憶體，負責處理遊戲與繪圖運算，效能高於內建顯示晶片。</div></div></div>
+      <div class="flowcraft-wire-composer">
+    <span class="flowcraft-wire-context">
+      <span class="flowcraft-wire-context-label">From your selection →</span>
+      <span class="flowcraft-wire-context-value">NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片</span>
+      <span class="flowcraft-wire-context-dismiss" data-hover="true" aria-label="Clear selection">×</span>
+    </span>
+    <span class="flowcraft-wire-placeholder">有什麼想問的嗎？</span>
+    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
+  </div>
+    </div>
+  </aside>
+  </div>
+    <svg class="flowcraft-annotation-leader" width="1153" height="880" aria-hidden="true"><g data-kind="note"><circle cx="855" cy="150" r="3"/><path d="M855,150 L871,150 L871,150 L893,150" fill="none"/></g><g data-kind="interaction"><circle cx="855" cy="600" r="3"/><path d="M855,600 L880,600 L880,600 L893,600" fill="none"/></g><g data-kind="content"><circle cx="855" cy="600" r="3"/><path d="M855,600 L889,600 L889,744 L893,744" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:893px;top:122px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>清除 Context 不會清空對話。使用者失去的是「下一個問題的依據」，不是已經得到的答案。</p></div></article><article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:893px;top:572px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>× 只在使用者 hover 到 Context chip 時出現。常駐的關閉鍵會誘發誤點，完全沒有則讓 Context 無法擺脫。</p></div></article><article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:893px;top:716px"><span class="flowcraft-annotation-chip">Content</span><div><p>Context chip 內的文字過長時以 ellipsis 截斷，完整內容需要 hover 或 tooltip 呈現 — 實際規則待 PM 確認。</p></div></article></div>
+  <p class="state-source">Flow node · R3</p>
+</article></div></section>
 <section class="section-card"><h2>What became UI — and what did not</h2><p class="hint">系統節點不會變成 wireframe 狀態；它們只以 annotation 或實作參考的形式存在。</p>
-<div class="mapping"><div><h3>User-visible UI</h3><ul><li>U1 點擊 Explain this — Trigger 展開狀態，與 Flow 1 結尾相同</li><li>R1 顯示可信說明 — 面板展開＋答案</li><li>R2 顯示可確認內容＋查證步驟 — 答案＋編號查證清單</li><li>X1 Context 失效 — 面板內訊息＋輸入框內 Context 刪除線</li><li>X2 暫時無法回答 — 面板內訊息，Context 保留</li><li>U3 重新選取或重試 — 面板保持展開，Trigger 回到收合圓點</li></ul></div><div><h3>Background only</h3><ul><li>S1 驗證 Context＋建立 Explain contract</li><li>D1 Context 仍有效？</li><li>S2 開啟 AIA＋執行 Grounded Answer</li><li>D2 回答 outcome？</li></ul></div><div><h3>Explicitly out of Flow 1</h3><ul><li>自由提問與 suggestion chips（Flow 3 Ask about this）</li><li>Grounded Answer 內部的 Facts／Claims 驗證（System Reference）</li><li>AIA 面板的收合與關閉行為</li></ul></div></div></section>
+<div class="mapping"><div><h3>User-visible UI</h3><ul><li>U1 點擊 Explain this — Trigger 展開狀態，與 Flow 1 結尾相同</li><li>R1 顯示可信說明 — 面板展開＋答案</li><li>R2 顯示可確認內容＋查證步驟 — 答案＋編號查證清單</li><li>X2 暫時無法回答 — 面板內訊息，Context 保留</li><li>U3 改選其他內容 — Context 直接被新選取取代</li><li>R3 清除 Context — hover 後出現 ×，對話保留</li></ul></div><div><h3>Background only</h3><ul><li>S1 沿用既有 Selection Context＋建立 Explain contract</li><li>S2 開啟 AIA＋執行 Grounded Answer</li><li>D2 回答 outcome？</li></ul></div><div><h3>Explicitly out of Flow 1</h3><ul><li>自由提問與 suggestion chips（Flow 3 Ask about this）</li><li>Grounded Answer 內部的 Facts／Claims 驗證（System Reference）</li><li>AIA 面板的收合與關閉行為</li></ul></div></div></section>
 </main></body></html>

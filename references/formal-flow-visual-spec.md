@@ -20,7 +20,7 @@ This is the default visual contract for review-ready Flowcraft diagrams. It is b
 - System action: 66 px minimum height, 12 px radius, `#F5F5F5` fill and neutral text. Do not use a category color merely because the action is automatic.
 - Decision: a true 112 × 112 px diamond with horizontal text. Do not use a pill or rounded action card for a condition.
 - Success and failure outcomes: retain the neutral system fill. Use green or red on the outline and connector, not as a full-card fill.
-- Copy: use 14 px bold diagram text with wrapping. Never reduce type to fit a large flow.
+- Copy: use 14 px bold diagram text with wrapping. Never reduce type to fit a large flow, and never clamp a card to one height and let the label spill — an action card grows to the number of lines its name needs.
 
 ## Connector grammar
 
@@ -29,8 +29,8 @@ This is the default visual contract for review-ready Flowcraft diagrams. It is b
 - Cross-lane handoff: vertical or orthogonal neutral line. Use dashed styling only when the relationship is asynchronous, inferred, or a recovery.
 - Success branch: green connector and label.
 - Failure branch: red connector and label.
-- Recovery: dashed red or neutral route outside the node field, returning to the exact action the user can retry.
-- Branch labels sit beside the branch, not over node text. Use explicit labels such as `YES`, `No`, `Retry`, or the actual business condition.
+- Recovery: dashed red or neutral route below every node but **inside** the lane card, returning to the exact action the user can retry. A route drawn in the white space under the card reads as unfinished and detaches the recovery from the responsibility that owns it.
+- Branch labels sit beside the branch, not over node text. A label is offered several positions along its own connector — either side of the vertical run, above the row, below the row — and takes the first that touches nothing. Use explicit labels such as `YES`, `No`, `Retry`, or the actual business condition.
 
 ## Layout and review gates
 

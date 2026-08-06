@@ -24,10 +24,10 @@ const SYSTEM_CSS = (await Promise.all([
 async function flowSection() {
   if (!flowArg) return '';
   const html = await readFile(resolve(flowArg), 'utf8');
-  const sections = html.split('<section class="diagram"');
+  const sections = html.split('<section class="flowcraft-diagram"');
   const match = sections.find(section => section.includes(`aria-label="${escape(board.title)}"`));
   if (!match) throw new Error(`No generated diagram found for ${board.title}`);
-  return `<section class="diagram"${match.slice(0, match.lastIndexOf('</section>'))}</section>`;
+  return `<section class="flowcraft-diagram"${match.slice(0, match.lastIndexOf('</section>'))}</section>`;
 }
 
 function frame(state) {
@@ -59,7 +59,7 @@ function frame(state) {
   // The host page is identical whether the panel is open or shut; only the
   // frame grows. That is the whole point of reserving the edge — a trigger
   // anchored to a selection must not move when the assistant appears.
-  const width = state.panel ? PAGE_WIDTH + 9 + PANEL_WIDTH : FRAME_WIDTH;
+  const width = state.panel ? FRAME_WIDTH_EXPANDED : FRAME_WIDTH;
   const edge = state.panel ? panel(state.panel) : '<span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>';
   return `<div class="flowcraft-wire-frame" style="width:${width}px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:${PAGE_WIDTH}px;height:${board.page.height || 698}px;background:var(--wire-page)"></span>
@@ -70,57 +70,90 @@ function frame(state) {
   </div>`;
 }
 
-const SEND_GLYPH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 15 15 8 1 1l3 7z"/></svg>';
+// Panel geometry, taken directly from the supplied reference frame rather than
+// approximated. Everything is placed absolutely in frame coordinates so the
+// rendered board can be compared against the reference pixel for pixel.
+const P = {
+  x: 576, width: 285, headerHeight: 52,
+  contentX: 591.12, contentRight: 846,
+  font: 13.66, lineHeight: 20, textPad: 13.66,
+  avatar: 31, avatarX: 589, assistantX: 626,
+  bubbleRadius: 7.59, bubbleMinHeight: 32, bubbleMaxWidth: 240,
+  messageTop: 85, messageGap: 7,
+  chipRadius: 7.59, chipMaxWidth: 233.79, chipGap: 10.63,
+  composer: { x: 591.12, y: 531.12, width: 255.04, height: 153.33, radius: 15.18 },
+  contextChip: { x: 600.22, y: 538.71, width: 238.35, height: 59.21, radius: 12.14 },
+  send: { size: 30.36, x: 808.21, y: 644.98 },
+};
 
-function message(entry) {
-  const verify = entry.verify
-    ? `<p class="flowcraft-wire-verify-title">查證步驟</p><ol class="flowcraft-wire-verify">${entry.verify.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`
-    : '';
-  const avatar = entry.role === 'user' ? '' : '<span class="flowcraft-wire-avatar"></span>';
-  return `<div class="flowcraft-wire-message" data-role="${escape(entry.role)}">${avatar}<div class="flowcraft-wire-bubble">${escape(entry.text)}${verify}</div></div>`;
-}
-
+// Message bubbles are laid out by the browser, not by arithmetic here. Guessing
+// a glyph width to pre-size a box is how the copy ended up spilling out of its
+// bubble: the estimate was smaller than the text the browser actually drew, and
+// a box measured against its own wrong estimate always looks correct.
+// The panel's fixed furniture keeps the reference coordinates; only the parts
+// whose size depends on copy are left to flow.
 function panel(model) {
-  const messages = (model.messages || []).map(message).join('');
+  const messages = (model.messages || []).map(entry => {
+    const steps = entry.verify || [];
+    const verify = steps.length
+      ? `<span class="flowcraft-wire-verify-title">查證步驟</span><ol class="flowcraft-wire-verify">${steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`
+      : '';
+    const avatar = entry.role === 'user' ? '' : '<span class="flowcraft-wire-avatar"></span>';
+    return `<div class="flowcraft-wire-message" data-role="${escape(entry.role)}">${avatar}<div class="flowcraft-wire-bubble">${escape(entry.text)}${verify}</div></div>`;
+  }).join('');
+
   const suggestions = (model.suggestions || []).length
     ? `<div class="flowcraft-wire-suggestions">${model.suggestions.map(item => `<span class="flowcraft-wire-chip">${escape(item)}</span>`).join('')}</div>`
     : '';
-  const composer = model.composer === false ? '' : `<div class="flowcraft-wire-composer" data-context="${model.contextLost ? 'lost' : 'held'}">
-    <span class="flowcraft-wire-context">From your selection →</span>
-    <span class="flowcraft-wire-context-value">${escape(model.context || '')}</span>
+
+  const composer = model.composer === false ? '' : `<div class="flowcraft-wire-composer">
+    ${model.context ? `<span class="flowcraft-wire-context">
+      <span class="flowcraft-wire-context-label">From your selection →</span>
+      <span class="flowcraft-wire-context-value">${escape(model.context)}</span>
+      <span class="flowcraft-wire-context-dismiss" data-hover="${model.contextHover ? 'true' : 'false'}" aria-label="Clear selection">×</span>
+    </span>` : ''}
     <span class="flowcraft-wire-placeholder">${escape(model.placeholder || '有什麼想問的嗎？')}</span>
-    <span class="flowcraft-wire-send">${SEND_GLYPH}</span>
+    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
   </div>`;
+
   return `<aside class="flowcraft-wire-panel" aria-label="AI assistant panel">
     <header class="flowcraft-wire-panel-header">${escape(model.title || 'AI Assistant')}</header>
-    <div class="flowcraft-wire-panel-body">${messages}<span class="flowcraft-wire-panel-spacer"></span>${suggestions}${composer}</div>
+    <div class="flowcraft-wire-panel-body">
+      <div class="flowcraft-wire-messages">${messages}</div>
+      ${suggestions}${composer}
+    </div>
   </aside>`;
 }
 
 const CARD_WIDTH = 260, GUTTER = 32, CARD_GAP = 18;
 // Vertical distance from a card's top edge to the centre of its owner chip.
 const CHIP_OFFSET = 28;
-const FRAME_WIDTH = 619, PAGE_WIDTH = 567, PANEL_WIDTH = 275;
+const FRAME_WIDTH = 619, PAGE_WIDTH = 567, FRAME_WIDTH_EXPANDED = 861;
 const RAIL_X = FRAME_WIDTH + GUTTER;
 
-/** The point on the frame that a note is about, in frame coordinates. */
-function frameWidth(state) { return state.panel ? PAGE_WIDTH + 9 + PANEL_WIDTH : FRAME_WIDTH; }
+/** The point on the frame a note is about — on the element's edge, never on
+ *  top of it. A dot dropped in the middle of a component covers the very thing
+ *  the note is describing, and the reader loses both. */
+function frameWidth(state) { return state.panel ? FRAME_WIDTH_EXPANDED : FRAME_WIDTH; }
+
+function edgeOf(box) { return { x: box.x + box.width + 5, y: box.y + box.height / 2 }; }
 
 function targetPoint(state, id) {
-  if (id === 'rail') return { x: frameWidth(state) - 22, y: 349 };
-  if (id === 'panel') return { x: PAGE_WIDTH + 9 + PANEL_WIDTH / 2, y: 120 };
-  if (id === 'composer') return { x: PAGE_WIDTH + 9 + PANEL_WIDTH / 2, y: 610 };
-  if (id === 'suggestions') return { x: PAGE_WIDTH + 9 + PANEL_WIDTH / 2, y: 470 };
-  if (id === 'answer') return { x: PAGE_WIDTH + 9 + PANEL_WIDTH / 2, y: 200 };
+  const width = frameWidth(state);
+  if (id === 'rail') return { x: width - 6, y: 349 };
+  if (id === 'panel') return { x: width - 6, y: 26 };
+  if (id === 'composer') return { x: width - 6, y: 600 };
+  if (id === 'suggestions') return { x: width - 6, y: 500 };
+  if (id === 'answer') return { x: width - 6, y: 150 };
   if (id === 'trigger') {
     const anchor = board.page.bars.find(bar => bar.id === state.trigger?.anchor);
     if (!anchor) return null;
-    return { x: anchor.x + anchor.width, y: state.trigger.expanded ? anchor.y - 26 : anchor.y - 7 };
+    return { x: anchor.x + anchor.width + 8, y: state.trigger.expanded ? anchor.y - 26 : anchor.y - 7 };
   }
   const bar = board.page.bars.find(item => item.id === id);
-  if (bar) return { x: bar.x + bar.width / 2, y: bar.y + bar.height / 2 };
+  if (bar) return edgeOf(bar);
   const band = board.page.bands.find(item => item.id === id);
-  if (band) return { x: band.x + band.width / 2, y: band.y + band.height / 2 };
+  if (band) return edgeOf(band);
   return null;
 }
 
@@ -149,8 +182,8 @@ function annotations(state) {
     cursor = note.y + note.height + CARD_GAP;
   }
   const cards = notes.map(note => `<article class="flowcraft-annotation-card" data-kind="${escape(note.kind)}" style="position:absolute;left:${railX}px;top:${note.y}px"><span class="flowcraft-annotation-chip">${escape({ interaction: 'Interaction', content: 'Content', note: 'UX Note' }[note.kind])}</span><div><p>${escape(note.body)}</p></div></article>`).join('');
-  const leaders = notes.filter(note => note.point).map(note => {
-    const bendX = frameWidth(state) + 14;
+  const leaders = notes.filter(note => note.point).map((note, index) => {
+    const bendX = frameWidth(state) + 10 + index * 9;
     const cardY = note.y + CHIP_OFFSET;
     const path = `M${note.point.x},${note.point.y} L${bendX},${note.point.y} L${bendX},${cardY} L${railX},${cardY}`;
     return `<g data-kind="${escape(note.kind)}"><circle cx="${note.point.x}" cy="${note.point.y}" r="3"/><path d="${path}" fill="none"/></g>`;
@@ -176,7 +209,7 @@ const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><m
 :root{background:var(--page-canvas);color:var(--flow-formal-ink);font-family:var(--font-ui)}
 *{box-sizing:border-box}
 body{margin:0;padding:32px}
-main{max-width:1600px;margin:auto;display:grid;gap:28px}
+main{width:max-content;min-width:100%;display:grid;gap:28px}
 /* Wide content scrolls inside its own container; the page body never does. */
 main>*,.section-card{min-width:0}
 h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balance}
@@ -184,11 +217,12 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 .section-card{background:#fff;border:1px solid var(--page-border);border-radius:22px;padding:clamp(18px,3vw,32px)}
 .section-card>h2{margin:0 0 6px;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em}
 .section-card>p.hint{margin:0 0 20px;color:var(--flow-formal-label);max-width:720px;text-wrap:pretty}
-.board-scroll{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;border:1px solid var(--page-border);border-radius:16px}
-.flowcraft-wire-board{width:max-content}
+
+
 .flowcraft-wire-state{width:max-content}
+.section-card{width:max-content;min-width:100%}
 .state-source{margin:18px 0 0;color:var(--flow-formal-label);font-size:12px;letter-spacing:.04em}
-.diagram{border:1px solid var(--page-border);border-radius:16px;padding:18px;margin:0}
+
 .mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
 .mapping h3{margin:0 0 8px;font-size:15px}
 .mapping ul{margin:0;padding-inline-start:18px;color:var(--page-ink-strong);font-size:13px;line-height:1.7}
@@ -199,7 +233,7 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 <section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p>${await flowSection()}</section>
 <section class="section-card"><h2>Wireframe states</h2><p class="hint">所有必要狀態直接攤在同一條 board 上，依 flow 順序由左至右閱讀；藍框是 happy path，黑框是 fail mode。規格說明放在每個 state 右側的 annotation rail。</p>
 <ul class="legend"><li><b style="background:var(--annotation-interaction)"></b>Interaction — 設計與工程要實作的行為</li><li><b style="background:var(--annotation-content)"></b>Content — 給文案／PM 的內容請求</li><li><b style="background:var(--annotation-note)"></b>UX Note — 決策理由與注意事項</li></ul>
-<div class="board-scroll"><div class="flowcraft-wire-board">${states}</div></div></section>
+<div class="flowcraft-wire-board">${states}</div></section>
 <section class="section-card"><h2>What became UI — and what did not</h2><p class="hint">系統節點不會變成 wireframe 狀態；它們只以 annotation 或實作參考的形式存在。</p>
 <div class="mapping"><div><h3>User-visible UI</h3>${list(board.mapping.visible)}</div><div><h3>Background only</h3>${list(board.mapping.background)}</div><div><h3>Explicitly out of Flow 1</h3>${list(board.mapping.outOfScope)}</div></div></section>
 </main></body></html>`;

@@ -80,6 +80,28 @@ assertNoCrossings(layout, 'fixture');
 
 // A lane card must contain the nodes assigned to it, including a diamond that
 // grew to fit a long condition.
+// Nothing may be drawn outside the lane band. A connector in the white space
+// under the last lane card reads as unfinished and detaches the route from the
+// responsibility that owns it.
+function assertEdgesInsideLaneBand(flow, label) {
+  const top = Math.min(...flow.lanes.map(lane => lane.y));
+  const bottom = Math.max(...flow.lanes.map(lane => lane.y + lane.height));
+  for (const edge of flow.edges) for (const point of edge.points || []) {
+    assert.ok(point.y >= top - 1 && point.y <= bottom + 1, `${label}: edge ${edge.id} leaves the lane band at y=${point.y}`);
+  }
+}
+
+// A node box must be tall enough for its own label. The renderers do not clip,
+// so a box that is too small simply lets the copy spill over the diagram.
+function assertNodesFitLabels(flow, label) {
+  for (const node of flow.nodes) {
+    if (node.kind === 'decision' || node.shape === 'decision') continue;
+    const glyphs = [...node.label].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 7.8), 0);
+    const lines = Math.max(1, Math.ceil(glyphs / (node.width - 26)));
+    assert.ok(node.height >= lines * 21 + 12, `${label}: ${node.id} is too short for its ${lines}-line label`);
+  }
+}
+
 function assertLanesContainNodes(flow, label) {
   for (const node of flow.nodes) {
     const lane = flow.lanes[node.laneIndex];
@@ -94,10 +116,16 @@ function assertNoOverlaps(flow, label) {
   }
 }
 assertLanesContainNodes(layout, 'fixture');
+assertEdgesInsideLaneBand(layout, 'fixture');
+assertNodesFitLabels(layout, 'fixture');
 
 // A recovery route belongs outside the node field, below every lane.
 const lanesBottom = Math.max(...layout.lanes.map(lane => lane.y + lane.height));
-assert.ok(recovery.points[2].y > lanesBottom, 'recovery route must be routed below every lane card');
+// The recovery channel lives inside the last lane, below every node but still
+// within the card that owns the responsibility.
+const lastLane = layout.lanes.at(-1);
+assert.ok(recovery.points[2].y > Math.max(...layout.nodes.map(n => n.y + n.height)), 'recovery route must clear every node');
+assert.ok(recovery.points[2].y < lastLane.y + lastLane.height, 'recovery route must stay inside the lane card');
 
 const partitioned = partitionDiagram({...diagram,nodes:[...diagram.nodes,...diagram.nodes.map(node=>({...node,id:`copy-${node.id}`}))]},8);
 assert.equal(partitioned.length >= 2,true);
@@ -130,6 +158,8 @@ for (const exampleDiagram of example.diagrams) {
     assertContained(pageLayout, page.title);
     assertNoOverlaps(pageLayout, page.title);
     assertLanesContainNodes(pageLayout, page.title);
+    assertEdgesInsideLaneBand(pageLayout, page.title);
+    assertNodesFitLabels(pageLayout, page.title);
     assertNoCrossings(pageLayout, page.title);
   }
 }
@@ -160,6 +190,8 @@ assert.equal(continues.surface, 'assistant-panel');
 // A failure arrives where answers arrive. Flow 2's two fail modes belong in the
 // panel beside the answers they replace, not behind a dialog.
 const flow2 = examplePlan.flows.find(flow => flow.title.startsWith('Flow 2'));
+// Sticky context: Flow 2 no longer has a "context expired" failure at all.
+assert.equal(flow2.sequence.some(state => /Context 失效/.test(state.label)), false, 'Selection Context is sticky; there is no expiry state');
 for (const failure of flow2.sequence.filter(state => state.type === 'error-state')) {
   assert.equal(failure.surface, 'assistant-panel', `${failure.label} should fail inline in the panel`);
 }

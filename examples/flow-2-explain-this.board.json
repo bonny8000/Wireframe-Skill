@@ -2,7 +2,7 @@
   "version": "1.0",
   "flowId": "flow-2-使用-explain-this-取得說明-3",
   "title": "Flow 2：使用 Explain this 取得說明",
-  "lede": "使用者對已選取的規格按下「解釋這段」，系統驗證 Context 後執行 Grounded Answer。回答有三種結果：可信說明、可確認內容＋查證步驟、暫時無法回答；Context 失效則要求重新選取。所有結果都在 AIA 面板內呈現，不用 modal 打斷。",
+  "lede": "使用者對已選取的規格按下「解釋這段」，系統沿用既有 Selection Context 執行 Grounded Answer。回答有三種結果：可信說明、可確認內容＋查證步驟、暫時無法回答。Context 是黏著的 — 使用者在頁面上取消反白後仍然保留，只有改選其他內容或點掉 chip 才會變，因此沒有「Context 失效」這種狀態。",
   "page": {
     "url": "https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/",
     "title": "ROG Zephyrus G14 (2026) GU405",
@@ -218,35 +218,6 @@
       ]
     },
     {
-      "sourceNodeId": "X1",
-      "label": "Fail Mode: Context 失效",
-      "outcome": "fail",
-      "selections": [],
-      "panel": {
-        "context": "（已失效）先前選取的規格內容",
-        "contextLost": true,
-        "placeholder": "請重新選取要詢問的內容",
-        "messages": [
-          {
-            "role": "assistant",
-            "text": "剛才選取的內容已經失效，可能是頁面已更新或選取範圍已變更。請重新選取想了解的規格。"
-          }
-        ]
-      },
-      "annotations": [
-        {
-          "kind": "interaction",
-          "target": "composer",
-          "body": "Context 失效以刪除線呈現在輸入框內，而不是直接清空。使用者要看得見「失去了什麼」，才知道要重新選什麼。"
-        },
-        {
-          "kind": "note",
-          "target": "answer",
-          "body": "不使用 modal。失敗訊息與正常回答出現在同一個位置，面板是所有結果的唯一去處。"
-        }
-      ]
-    },
-    {
       "sourceNodeId": "X2",
       "label": "Fail Mode: 暫時無法回答",
       "outcome": "fail",
@@ -271,7 +242,7 @@
         {
           "kind": "interaction",
           "target": "composer",
-          "body": "服務失敗時 Context 必須保留 — 使用者重試時不應該被要求重新選取一次。這是與 Context 失效最重要的差別。"
+          "body": "服務失敗時 Context 保留在輸入框，使用者直接重試即可，不需要重新選取。"
         },
         {
           "kind": "note",
@@ -282,7 +253,7 @@
     },
     {
       "sourceNodeId": "U3",
-      "label": "使用者重新選取或重試",
+      "label": "使用者改選其他內容",
       "outcome": "happy",
       "selections": [
         "spec-1",
@@ -293,25 +264,67 @@
         "expanded": false
       },
       "panel": {
-        "context": "重新選取後的內容",
+        "context": "AniMe Matrix™ LED 顯示‧鍵盤背光 規格說明",
         "placeholder": "有什麼想問的嗎？",
         "messages": [
           {
+            "role": "user",
+            "text": "解釋這段"
+          },
+          {
             "role": "assistant",
-            "text": "剛才選取的內容已經失效，可能是頁面已更新或選取範圍已變更。請重新選取想了解的規格。"
+            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 記憶體，負責處理遊戲與繪圖運算，效能高於內建顯示晶片。"
           }
         ]
       },
       "annotations": [
         {
           "kind": "interaction",
-          "target": "trigger",
-          "body": "重新選取時 AIA 保持展開，Trigger 以收合的圓點形式出現在新的選取範圍旁 — 回到 Flow 1 的觸發狀態，但面板不關閉。"
+          "target": "composer",
+          "body": "改選其他內容時，Context 直接被新的選取取代，不需要任何提示或確認。使用者看到的就是他剛剛選的東西。"
         },
         {
           "kind": "note",
+          "target": "trigger",
+          "body": "面板保持展開；Trigger 以收合圓點出現在新的選取旁。舊的對話留在上方作為紀錄。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "R3",
+      "label": "使用者清除 Context",
+      "outcome": "happy",
+      "selections": [],
+      "panel": {
+        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片",
+        "contextHover": true,
+        "placeholder": "有什麼想問的嗎？",
+        "messages": [
+          {
+            "role": "user",
+            "text": "解釋這段"
+          },
+          {
+            "role": "assistant",
+            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 記憶體，負責處理遊戲與繪圖運算，效能高於內建顯示晶片。"
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
           "target": "composer",
-          "body": "Context 隨新的選取更新。舊的對話留在上方作為紀錄，不清空。"
+          "body": "× 只在使用者 hover 到 Context chip 時出現。常駐的關閉鍵會誘發誤點，完全沒有則讓 Context 無法擺脫。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "清除 Context 不會清空對話。使用者失去的是「下一個問題的依據」，不是已經得到的答案。"
+        },
+        {
+          "kind": "content",
+          "target": "composer",
+          "body": "Context chip 內的文字過長時以 ellipsis 截斷，完整內容需要 hover 或 tooltip 呈現 — 實際規則待 PM 確認。"
         }
       ]
     }
@@ -321,13 +334,12 @@
       "U1 點擊 Explain this — Trigger 展開狀態，與 Flow 1 結尾相同",
       "R1 顯示可信說明 — 面板展開＋答案",
       "R2 顯示可確認內容＋查證步驟 — 答案＋編號查證清單",
-      "X1 Context 失效 — 面板內訊息＋輸入框內 Context 刪除線",
       "X2 暫時無法回答 — 面板內訊息，Context 保留",
-      "U3 重新選取或重試 — 面板保持展開，Trigger 回到收合圓點"
+      "U3 改選其他內容 — Context 直接被新選取取代",
+      "R3 清除 Context — hover 後出現 ×，對話保留"
     ],
     "background": [
-      "S1 驗證 Context＋建立 Explain contract",
-      "D1 Context 仍有效？",
+      "S1 沿用既有 Selection Context＋建立 Explain contract",
       "S2 開啟 AIA＋執行 Grounded Answer",
       "D2 回答 outcome？"
     ],

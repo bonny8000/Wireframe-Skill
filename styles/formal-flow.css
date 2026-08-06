@@ -121,6 +121,60 @@
 .flowcraft-branch-label[data-tone='success']{fill:var(--flow-formal-success);color:var(--flow-formal-success)}
 .flowcraft-branch-label[data-tone='danger']{fill:var(--flow-formal-danger-label);color:var(--flow-formal-danger-label)}
 
+/* --- Flow page and connectors -------------------------------------------
+   These belong to the design system, not to one renderer. A diagram's markup
+   travels — the wireframe board splices the generated Flow 1 and Flow 2
+   diagrams beside their states — and markup that arrives without these rules
+   renders as filled black polygons on an unclipped, overflowing canvas.
+   Any host that inlines styles.css can draw a Flowcraft diagram correctly. */
+
+.flowcraft-diagram{
+  width:max-content;
+  background:#fff;
+  border:1px solid var(--page-border);
+  border-radius:18px;
+  padding:22px;
+}
+
+.flowcraft-legend{
+  display:flex;
+  justify-content:flex-end;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-block-end:10px;
+  color:var(--flow-formal-label);
+  font-size:12px;
+}
+
+.flowcraft-legend .success-key{color:var(--flow-formal-success)}
+.flowcraft-legend .danger-key{color:var(--flow-formal-danger)}
+
+/* Nothing scrolls. A review artifact is read whole: a scroll container hides
+   part of the flow behind an interaction, and a reviewer comparing two branches
+   then does it from memory. The page is simply as wide as the widest diagram. */
+.flowcraft-flow-scroll{display:block;width:max-content}
+
+.flowcraft-flow-page{position:relative;background:#fff}
+.flowcraft-flow-page>svg{position:absolute;inset:0;overflow:visible}
+.flowcraft-flow-page .flowcraft-section-title,
+.flowcraft-flow-page .flowcraft-formal-lane,
+.flowcraft-flow-page .flowcraft-formal-node,
+.flowcraft-flow-page .flowcraft-decision-diamond{position:absolute}
+.flowcraft-flow-page .flowcraft-lane-heading{position:absolute;left:14px;top:14px}
+
+/* `fill:none` is not decoration. A connector is an open polyline, and a filled
+   one paints the whole area its bends enclose. */
+.flowcraft-edge{
+  fill:none;
+  stroke:var(--flow-formal-line);
+  stroke-width:1.25;
+}
+
+.flowcraft-edge[data-tone='success']{stroke:var(--flow-formal-success)}
+.flowcraft-edge[data-tone='danger']{stroke:var(--flow-formal-danger)}
+.flowcraft-edge[data-handoff='true']{stroke:var(--flow-formal-handoff)}
+.flowcraft-edge[data-dashed='true']{stroke-dasharray:6 5}
+
 @media(max-width:760px){
   .flowcraft-section-title{min-height:64px;padding:10px 20px;font-size:18px}
   .flowcraft-formal-lane{min-width:960px}
