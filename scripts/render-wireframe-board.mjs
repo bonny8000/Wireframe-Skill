@@ -124,7 +124,9 @@ function panel(model) {
 
   const composer = model.composer === false ? '' : `<div class="flowcraft-wire-composer">
     ${model.context ? contextChip(model, true) : ''}
-    <span class="flowcraft-wire-placeholder">${escape(model.placeholder || '有什麼想問的嗎？')}</span>
+    ${model.composerText
+      ? `<span class="flowcraft-wire-input">${escape(model.composerText)}</span>`
+      : `<span class="flowcraft-wire-placeholder">${escape(model.placeholder || '有什麼想問的嗎？')}</span>`}
     <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
   </div>`;
 

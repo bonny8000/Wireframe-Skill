@@ -16,6 +16,7 @@ export const EXAMPLES = [{
   boards: [
     { board: 'examples/flow-1-selection-trigger.board.json', output: 'examples/flow-1-selection-trigger.html' },
     { board: 'examples/flow-2-explain-this.board.json', output: 'examples/flow-2-explain-this.html' },
+    { board: 'examples/flow-3-ask-about-this.board.json', output: 'examples/flow-3-ask-about-this.html' },
   ],
 }];
 

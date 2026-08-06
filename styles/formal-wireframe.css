@@ -332,6 +332,26 @@
 .flowcraft-wire-context:hover .flowcraft-wire-context-dismiss,
 .flowcraft-wire-context-dismiss[data-hover='true']{opacity:1}
 
+/* Typed text sits exactly where the placeholder was, in the ink the user's own
+   words get, with a caret. A suggestion that has been chosen but not sent has
+   to look like something still editable. */
+.flowcraft-wire-input{
+  display:block;
+  margin:10px 0 0 2.4px;
+  color:var(--wire-bubble-ink);
+  font:400 12px/1.4 var(--font-ui);
+}
+
+.flowcraft-wire-input::after{
+  content:'';
+  display:inline-block;
+  width:1px;
+  height:12px;
+  margin-inline-start:2px;
+  background:var(--wire-bubble-ink);
+  vertical-align:-2px;
+}
+
 .flowcraft-wire-placeholder{
   display:block;
   margin:10px 0 0 2.4px;

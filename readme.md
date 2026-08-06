@@ -4,6 +4,7 @@ Flowcraft is a reusable visual system for readable user flows, system/evidence s
 
 ## What changed in v0.5
 
+- Added Flow 3 (`examples/flow-3-ask-about-this.html`): suggestion questions before typing, a chosen suggestion editable in the composer, submission carrying the selection into the thread, and the clarification and failure states.
 - Added the expanded AI assistant panel and a full Flow 2 board (`examples/flow-2-explain-this.html`): six states, both fail modes, and 查證步驟 shown as a separated numbered list. Opening the panel leaves the host page pixel-identical, which is what keeps a selection trigger anchored across flows.
 
 - `tokens/*.css` is now the single source for every tool. `npm run build:tokens` compiles it into `figma/tokens.generated.json` and `figma/variables.json`, and the Figma plugin is bundled from `lib/`, so Figma no longer keeps a hand-maintained copy of either the palette or the layout engine.

@@ -2,6 +2,10 @@
 
 ## 0.5.0
 
+- Added `examples/flow-3-ask-about-this.board.json` and its generated board: seven states covering suggestion questions, choosing one into the composer, submitting, the answer, a clarification, and the send failure. This is the first board to exercise the suggestion chips, which had been styled and never rendered.
+- Added a typed-input state to the composer, so a chosen suggestion reads as editable text with a caret rather than as a placeholder.
+- Fixed branch labels laid over lane headings, with an invariant covering it.
+
 - Fixed connector arrowheads disappearing outside a browser. Their fill was a `var()` in a presentation attribute, which only resolves where presentation attributes are treated as CSS; the markers also had no `viewBox` and defaulted to stroke-width units, putting the tip exactly on the clip edge. Arrowheads are now filled by a stylesheet rule with an explicit `viewBox` and absolute marker units, and `npm run validate` fails on a custom property in any paint attribute.
 
 - Fixed composer and send-button offsets that were out by up to 1.3px. Both are positioned inside a border-box element with a 0.76px border, so each inset had to be the reference gap minus that border. The panel now matches the supplied frame on all 22 measured values, worst delta 0.22px.

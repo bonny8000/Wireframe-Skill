@@ -41,7 +41,7 @@ This is the default visual contract for review-ready Flowcraft diagrams. It is b
 - One node equals one action, automatic operation, decision, or perceivable state.
 - Keep all user actions in the user lane and all automatic/background work in system or evidence lanes.
 - A user lane must not contain intent routing, data retrieval, validation, context resolution, or prompt assembly.
-- Connectors may not cross node labels. Route parallel branches on separate channels.
+- Connectors may not cross node labels, and a branch label may not sit on a lane heading. A heading is text too; a label routed clear of every node but laid over `LINE 2 — SYSTEM FLOW` has only traded one collision for another.
 - Two connectors may not run along the same vertical line. Several handoffs can arrive at one node, and entering on its centre draws them as a single line: the reader cannot tell how many relationships exist or where either one goes. Offset each approach within the node's width.
 - At 100% zoom, every label must be readable without zooming into a screenshot.
 - If a flow cannot remain readable in one frame, partition it at a complete rank boundary and add explicit continuation nodes.

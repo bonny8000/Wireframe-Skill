@@ -339,7 +339,14 @@
     });
     const maxRank = Math.max(0, ...nodes.map((node) => node.rank));
     const points = edges.flatMap((edge) => edge.points || []);
-    const labelClear = (x, y, width2) => !nodes.some((node) => x < node.x + node.width && x + width2 > node.x && y - 15 < node.y + node.height && y + 4 > node.y);
+    const headings = lanes.map((lane) => ({
+      x: padding + 14,
+      y: lane.y + 14,
+      width: 66 + labelWidth(lane.label),
+      height: 36
+    }));
+    const obstacles = [...nodes, ...headings];
+    const labelClear = (x, y, width2) => !obstacles.some((box) => x < box.x + box.width && x + width2 > box.x && y - 15 < box.y + box.height && y + 4 > box.y);
     for (const edge of edges) {
       if (!edge.label || !edge.points?.length) continue;
       const width2 = labelWidth(edge.label);

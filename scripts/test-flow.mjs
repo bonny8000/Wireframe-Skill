@@ -104,6 +104,22 @@ function assertNodesFitLabels(flow, label) {
 
 // Two connectors sharing a vertical line draw as one, so a reader cannot tell
 // how many relationships are there or where either of them goes.
+// Lane headings are text. A branch label routed clear of every node but laid
+// over "LINE 2 — SYSTEM FLOW" has traded one collision for another.
+function assertLabelsClearHeadings(flow, label) {
+  const width = text => [...String(text)].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 8), 0);
+  const headings = flow.lanes.map(lane => ({ x: flow.padding + 14, y: lane.y + 14, width: 66 + width(lane.label), height: 36 }));
+  for (const edge of flow.edges) {
+    if (!edge.label || !edge.labelPoint) continue;
+    const box = { x: edge.labelPoint.x, y: edge.labelPoint.y - 15, width: width(edge.label), height: 19 };
+    for (const heading of headings) {
+      const hit = box.x < heading.x + heading.width && box.x + box.width > heading.x
+        && box.y < heading.y + heading.height && box.y + box.height > heading.y;
+      assert.equal(hit, false, `${label}: branch label "${edge.label}" sits on a lane heading`);
+    }
+  }
+}
+
 function assertNoOverlappingRuns(flow, label) {
   const runs = [];
   for (const edge of flow.edges) {
@@ -134,6 +150,7 @@ function assertNoOverlaps(flow, label) {
 }
 assertLanesContainNodes(layout, 'fixture');
 assertNoOverlappingRuns(layout, 'fixture');
+assertLabelsClearHeadings(layout, 'fixture');
 assertEdgesInsideLaneBand(layout, 'fixture');
 assertNodesFitLabels(layout, 'fixture');
 
@@ -177,6 +194,7 @@ for (const exampleDiagram of example.diagrams) {
     assertNoOverlaps(pageLayout, page.title);
     assertLanesContainNodes(pageLayout, page.title);
     assertNoOverlappingRuns(pageLayout, page.title);
+    assertLabelsClearHeadings(pageLayout, page.title);
     assertEdgesInsideLaneBand(pageLayout, page.title);
     assertNodesFitLabels(pageLayout, page.title);
     assertNoCrossings(pageLayout, page.title);
