@@ -794,6 +794,11 @@
         "dark": "5px"
       },
       {
+        "name": "wire-frame-surface",
+        "light": "#ffffff",
+        "dark": "#ffffff"
+      },
+      {
         "name": "wire-heading-bar",
         "light": "#7d7e81",
         "dark": "#7d7e81"
