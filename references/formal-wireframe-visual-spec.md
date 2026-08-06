@@ -127,6 +127,11 @@ cheap; a frame carrying two moments at once is not readable.
   - `UX Note` `#5748E5` — why a decision was made, so the next person does not
     quietly undo it.
 - A card with no chip is a note nobody owns. Do not ship one.
+- A leader anchors to the element's own geometry, not to the frame edge. The
+  panel places its furniture at known positions — header at the top, composer on
+  the bottom edge, suggestions stacked above it, the conversation between — so a
+  note about one of them can point at it. Anchoring to a fixed spot near the
+  frame edge produces a dot that lands wherever it happens to land.
 - A leader touches the **edge** of what it describes, never the middle. A dot
   dropped on a component covers the thing the note is about, and the reader
   loses both the component and the point.

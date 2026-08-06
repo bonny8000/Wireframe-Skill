@@ -279,7 +279,12 @@
       height: 36
     }));
     const obstacles = [...nodes, ...headings];
-    const labelClear = (x, y, width2) => !obstacles.some((box) => x < box.x + box.width && x + width2 > box.x && y - 15 < box.y + box.height && y + 4 > box.y);
+    const labelCost = (x, y, width2) => obstacles.reduce((total, box) => {
+      const overlapX = Math.min(x + width2, box.x + box.width) - Math.max(x, box.x);
+      const overlapY = Math.min(y + 4, box.y + box.height) - Math.max(y - 15, box.y);
+      return total + (overlapX > 0 && overlapY > 0 ? overlapX * overlapY : 0);
+    }, 0);
+    const labelClear = (x, y, width2) => labelCost(x, y, width2) === 0;
     for (const edge of edges) {
       if (!edge.label || !((_a = edge.points) == null ? void 0 : _a.length)) continue;
       const width2 = labelWidth(edge.label);
@@ -299,7 +304,7 @@
         { x: Math.min(a.x, b.x) + 4, y: rowTop - 8 },
         { x: Math.min(a.x, b.x) + 4, y: Math.max((from == null ? void 0 : from.y) + (from == null ? void 0 : from.height) || 0, (to == null ? void 0 : to.y) + (to == null ? void 0 : to.height) || 0) + 18 }
       );
-      edge.labelPoint = candidates.find((point) => labelClear(point.x, point.y, width2)) || candidates[0];
+      edge.labelPoint = candidates.find((point) => labelClear(point.x, point.y, width2)) || candidates.reduce((best, point) => labelCost(point.x, point.y, width2) < labelCost(best.x, best.y, width2) ? point : best, candidates[0]);
     }
     const labelExtents = edges.filter((edge) => edge.labelPoint).map((edge) => edge.labelPoint.x + labelWidth(edge.label));
     const contentRight = Math.max(0, ...nodes.map((node) => node.x + node.width), ...points.map((point) => point.x), ...labelExtents);

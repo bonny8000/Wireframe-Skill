@@ -2,6 +2,9 @@
 
 ## 0.5.0
 
+- Fixed annotation leaders on the assistant panel pointing at fixed spots near the frame edge rather than at the component each note was about. The panel's furniture sits at known positions, so leaders now anchor to the header, the composer, the suggestion row and the conversation column directly.
+- Added a halo behind branch and transition labels so a label crossing a connector stays readable, and changed the fallback position to the least-covered candidate rather than the first tried.
+
 - Added `examples/flow-3-ask-about-this.board.json` and its generated board: seven states covering suggestion questions, choosing one into the composer, submitting, the answer, a clarification, and the send failure. This is the first board to exercise the suggestion chips, which had been styled and never rendered.
 - Added a typed-input state to the composer, so a chosen suggestion reads as editable text with a caret rather than as a placeholder.
 - Fixed branch labels laid over lane headings, with an invariant covering it.

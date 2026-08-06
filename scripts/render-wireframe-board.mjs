@@ -152,13 +152,41 @@ function frameWidth(state) { return state.panel ? FRAME_WIDTH_EXPANDED : FRAME_W
 
 function edgeOf(box) { return { x: box.x + box.width + 5, y: box.y + box.height / 2 }; }
 
+// The panel anchors its furniture: the header at the top, the composer on the
+// bottom edge with the suggestions stacked above it. Those positions are known
+// here, so a note about one can point at it rather than at the frame edge.
+function panelParts(state) {
+  const bodyTop = P.headerHeight + 33;
+  const composerTop = P.composer.y;
+  const chips = (state.panel?.suggestions || []).length;
+  const suggestionsHeight = chips ? chips * 31.88 + (chips - 1) * 10.63 + 12 : 0;
+  const suggestionsBottom = composerTop - 19.73;
+  return {
+    header: { x: P.x + P.width, y: P.headerHeight / 2 },
+    composer: { x: P.contentRight, y: composerTop + P.composer.height / 2 },
+    context: { x: P.contentRight, y: P.contextChip.y + P.contextChip.height / 2 },
+    // Chips are left-aligned and narrower than the column, so the column edge
+    // is not their edge. The reference maximum is as far right as one reaches.
+    suggestions: chips
+      ? { x: P.contentX + P.chipMaxWidth, y: suggestionsBottom - suggestionsHeight / 2 + 6 }
+      : { x: P.contentRight, y: suggestionsBottom },
+    // Message heights depend on their copy, so the conversation is anchored as
+    // a column: its top is fixed and its foot is wherever the composer starts.
+    messages: { x: P.contentRight, y: (bodyTop + suggestionsBottom - suggestionsHeight) / 2 },
+  };
+}
+
 function targetPoint(state, id) {
   const width = frameWidth(state);
-  if (id === 'rail') return { x: width - 6, y: 349 };
-  if (id === 'panel') return { x: width - 6, y: 26 };
-  if (id === 'composer') return { x: width - 6, y: 600 };
-  if (id === 'suggestions') return { x: width - 6, y: 500 };
-  if (id === 'answer') return { x: width - 6, y: 150 };
+  if (id === 'rail') return state.panel ? panelParts(state).header : { x: width - 6, y: 349 };
+  if (state.panel) {
+    const parts = panelParts(state);
+    if (id === 'panel') return parts.header;
+    if (id === 'composer') return parts.composer;
+    if (id === 'context') return parts.context;
+    if (id === 'suggestions') return parts.suggestions;
+    if (id === 'answer' || id === 'messages') return parts.messages;
+  }
   if (id === 'trigger') {
     const anchor = board.page.bars.find(bar => bar.id === state.trigger?.anchor);
     if (!anchor) return null;

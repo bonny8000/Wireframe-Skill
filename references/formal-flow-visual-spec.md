@@ -34,6 +34,10 @@ This is the default visual contract for review-ready Flowcraft diagrams. It is b
 - Success branch: green connector and label.
 - Failure branch: red connector and label.
 - Recovery: dashed red or neutral route below every node but **inside** the lane card, returning to the exact action the user can retry. A route drawn in the white space under the card reads as unfinished and detaches the recovery from the responsibility that owns it.
+- Branch labels carry a halo of the canvas colour behind the glyphs, so a label
+  that has to cross a connector cuts the line out from under itself. A dense
+  flow cannot always offer a collision-free position, and a label made
+  unreadable by the lines around it has failed whatever its coordinates say.
 - Branch labels sit beside the branch, not over node text. A label is offered several positions along its own connector — either side of the vertical run, above the row, below the row — and takes the first that touches nothing. Use explicit labels such as `YES`, `No`, `Retry`, or the actual business condition.
 
 ## Layout and review gates

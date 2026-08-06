@@ -111,11 +111,19 @@
   text-wrap:balance;
 }
 
+/* A branch label sits in a field of connectors and will sometimes cross one.
+   Painting a stroke of the canvas colour behind the glyphs first cuts the line
+   out from under the text, so the label stays readable without needing a
+   collision-free position that a dense flow cannot always offer. */
 .flowcraft-branch-label{
   fill:var(--flow-formal-label);
   color:var(--flow-formal-label);
   font:700 14px/1.5 var(--font-diagram);
   letter-spacing:.035em;
+  paint-order:stroke fill;
+  stroke:#fff;
+  stroke-width:4px;
+  stroke-linejoin:round;
 }
 
 .flowcraft-branch-label[data-tone='success']{fill:var(--flow-formal-success);color:var(--flow-formal-success)}
