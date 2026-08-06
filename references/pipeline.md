@@ -9,8 +9,10 @@ Use this pipeline after `$user-flow` produces `user-flows.md`.
 5. Confirm screen boundaries and visible states. Background system/evidence nodes must remain excluded from wireframes.
 6. Build HTML/React wireframes with Flowcraft components, or import the same Flowcraft IR through `figma/plugin` to create native Figma layers.
 
-Formal visual output follows `formal-flow-visual-spec.md`. Generated wireframe reviews must show every required state directly rather than hiding states behind tabs, and must preserve a stable expansion edge for later assistant-panel states.
+Formal flow output follows `formal-flow-visual-spec.md`; wireframe boards follow `formal-wireframe-visual-spec.md`. Generated wireframe reviews must show every required state directly rather than hiding states behind tabs, and must preserve a stable expansion edge for later assistant-panel states.
 
 For large diagrams, `AutoFlowDiagram` and the static renderer partition by rank at 18 nodes per page. Each page ends on a complete rank boundary and receives explicit `Continue on page…` / `From page…` nodes, so cross-page relationships are not silently dropped.
+
+The plan emits `sequence` (states in the order the flow reaches them) alongside `surfaces` (the same states grouped for build planning). Review `sequence`; `surfaces` is a convenience view. Each state records `surfaceConfidence`: `derived` means the state's own component hint named the surface, `continues-previous` means a blocked state stayed where the user already was, and `assumed` means nothing named a surface and the planner carried the previous one forward. Every `assumed` state is a question for a designer, not an answer.
 
 Treat generated component suggestions as a design brief, not a final UI decision. Resolve all `requiresDesignReview` flags before calling a wireframe formal.

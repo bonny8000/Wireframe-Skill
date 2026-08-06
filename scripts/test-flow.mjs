@@ -30,12 +30,75 @@ assert.equal(decision.width, 112);
 assert.equal(decision.height, 112);
 const recovery = layout.edges.find(edge => edge.recovery);
 assert.ok(recovery.points.length >= 4);
-assert.equal(recovery.points[1].y, recovery.points[2].y);
+// The long return run is horizontal, and both risers sit in inter-rank gutters.
+assert.equal(recovery.points[2].y, recovery.points[3].y);
+assert.equal(recovery.points[1].x, recovery.points[2].x);
+assert.equal(recovery.points[3].x, recovery.points[4].x);
 for (let left = 0; left < layout.nodes.length; left += 1) for (let right = left + 1; right < layout.nodes.length; right += 1) {
   const a = layout.nodes[left], b = layout.nodes[right];
   const overlaps = a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y;
   assert.equal(overlaps, false, `${a.id} overlaps ${b.id}`);
 }
+
+// The rendered canvas is clipped, so anything placed outside the reported
+// width/height is silently cut from the diagram. Every example must be checked,
+// not just the fixture: this is the assertion that was missing when three of
+// the five committed example diagrams shipped with nodes clipped out of view.
+function assertContained(flow, label) {
+  for (const node of flow.nodes) {
+    assert.ok(node.x >= 0 && node.y >= 0, `${label}: ${node.id} is placed outside the canvas origin`);
+    assert.ok(node.x + node.width <= flow.width, `${label}: ${node.id} overflows canvas width (${node.x + node.width} > ${flow.width})`);
+    assert.ok(node.y + node.height <= flow.height, `${label}: ${node.id} overflows canvas height (${node.y + node.height} > ${flow.height})`);
+  }
+  for (const edge of flow.edges) for (const point of edge.points || []) {
+    assert.ok(point.x >= 0 && point.x <= flow.width, `${label}: edge ${edge.id} routes outside canvas width`);
+    assert.ok(point.y >= 0 && point.y <= flow.height, `${label}: edge ${edge.id} routes outside canvas height`);
+  }
+}
+assertContained(layout, 'fixture');
+
+// "Connectors may not cross node labels" is a rule in the formal visual spec.
+// A segment may touch the node it starts or ends at, but must not pass through
+// any other node's box.
+function segmentHitsBox(a, b, box) {
+  const minX = Math.min(a.x, b.x), maxX = Math.max(a.x, b.x);
+  const minY = Math.min(a.y, b.y), maxY = Math.max(a.y, b.y);
+  return minX < box.x + box.width && maxX > box.x && minY < box.y + box.height && maxY > box.y;
+}
+function assertNoCrossings(flow, label) {
+  for (const edge of flow.edges) {
+    const endpoints = new Set([edge.from, edge.to]);
+    for (let index = 1; index < (edge.points || []).length; index += 1) {
+      for (const node of flow.nodes) {
+        if (endpoints.has(node.id)) continue;
+        assert.equal(segmentHitsBox(edge.points[index - 1], edge.points[index], node), false, `${label}: edge ${edge.id} crosses node ${node.id}`);
+      }
+    }
+  }
+}
+assertNoCrossings(layout, 'fixture');
+
+// A lane card must contain the nodes assigned to it, including a diamond that
+// grew to fit a long condition.
+function assertLanesContainNodes(flow, label) {
+  for (const node of flow.nodes) {
+    const lane = flow.lanes[node.laneIndex];
+    assert.ok(node.y >= lane.y && node.y + node.height <= lane.y + lane.height, `${label}: ${node.id} overflows lane ${lane.id}`);
+  }
+}
+function assertNoOverlaps(flow, label) {
+  for (let left = 0; left < flow.nodes.length; left += 1) for (let right = left + 1; right < flow.nodes.length; right += 1) {
+    const a = flow.nodes[left], b = flow.nodes[right];
+    const overlaps = a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y;
+    assert.equal(overlaps, false, `${label}: ${a.id} overlaps ${b.id}`);
+  }
+}
+assertLanesContainNodes(layout, 'fixture');
+
+// A recovery route belongs outside the node field, below every lane.
+const lanesBottom = Math.max(...layout.lanes.map(lane => lane.y + lane.height));
+assert.ok(recovery.points[2].y > lanesBottom, 'recovery route must be routed below every lane card');
+
 const partitioned = partitionDiagram({...diagram,nodes:[...diagram.nodes,...diagram.nodes.map(node=>({...node,id:`copy-${node.id}`}))]},8);
 assert.equal(partitioned.length >= 2,true);
 assert.ok(partitioned.some(page => page.nodes.some(node => node.kind === 'continuation')));
@@ -45,4 +108,41 @@ assert.equal(plan.flows.length, 1);
 assert.ok(plan.flows[0].excludedBackgroundBehavior.length > 0);
 assert.equal(auditWireframePlan(plan).valid, true);
 assert.ok(plan.flows[0].qualityGate.some(item => item.includes('hidden behind tabs')));
+
+// Wireframe states must be reviewable in the order the flow reaches them, and a
+// grouped surface view must not be the only representation.
+const sequence = plan.flows[0].sequence;
+assert.deepEqual(sequence.map(state => state.step), sequence.map((_state, index) => index + 1));
+assert.deepEqual(
+  plan.flows[0].surfaces.flatMap(surface => surface.states).map(state => state.step).sort((a, b) => a - b),
+  sequence.map(state => state.step),
+  'every sequenced state must appear in exactly one surface',
+);
+
+// The shipped example is the artifact people actually look at, so it gets the
+// same geometric guarantees as the fixture — on every diagram and every page.
+const exampleSource = await readFile(resolve('examples/aia-user-flows.md'), 'utf8');
+const example = parseUserFlowsMarkdown(exampleSource, 'aia-user-flows.md');
+assert.equal(example.diagrams.length, 5);
+for (const exampleDiagram of example.diagrams) {
+  for (const page of partitionDiagram(exampleDiagram, 18)) {
+    const pageLayout = layoutDiagram(page);
+    assertContained(pageLayout, page.title);
+    assertNoOverlaps(pageLayout, page.title);
+    assertLanesContainNodes(pageLayout, page.title);
+    assertNoCrossings(pageLayout, page.title);
+  }
+}
+
+// A function map is an inventory of capabilities, not a record of user actions,
+// so it must not inherit the user lane and its blue treatment.
+const functionMap = example.diagrams.find(item => item.kind === 'function-map');
+assert.equal(functionMap.lanes[0].type, 'reference');
+assert.equal(functionMap.nodes.every(node => node.uiCandidate === false), true);
+
+// A lane label may mention "User Action" while describing system work; the
+// subgraph id is what declares the responsibility.
+const systemReference = example.diagrams.find(item => item.kind === 'system-reference');
+assert.equal(systemReference.lanes[0].type, 'system');
+
 console.log('Flowcraft pipeline tests passed');

@@ -13,6 +13,10 @@ Use semantic tokens from `styles.css`. Default to sans-serif diagram typography.
 
 Place only visible actions and feedback in the user lane. Put automatic routing, retrieval, validation, and answer assembly in system or evidence lanes. Connect lanes only where a visible event triggers or receives system work.
 
+For wireframes, follow `references/formal-wireframe-visual-spec.md`. Show every required state directly on one left-to-right board, label each state with the condition that produced it and the flow node it came from, outline fail modes in black, reserve the assistant rail on every state, and anchor contextual triggers to the selection rather than the frame.
+
+Every specification note gets an owner chip: `Interaction` for behavior to build, `Content` for copy requests, `UX Note` for the reasoning behind a decision. Do not write a note without one.
+
 For Figma delivery, read `references/figma-output.md` and `figma/README.md`. Build native editable components with Auto Layout and variables; do not paste a diagram screenshot.
 
-Validate the repository with `npm run validate`. Rebuild `_ds_bundle.js` with `npm run build` after changing components.
+Validate the repository with `npm run validate`; it fails if the committed examples no longer match what the pipeline produces. Regenerate them with `npm run build:examples`. Rebuild `_ds_bundle.js` with `npm run build` after changing components.

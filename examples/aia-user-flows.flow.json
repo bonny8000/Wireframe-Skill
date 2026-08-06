@@ -1,7 +1,6 @@
 {
   "version": "1.0",
-  "source": "user-flows.md",
-  "generatedAt": "2026-08-05T04:09:17.604Z",
+  "source": "aia-user-flows.md",
   "diagrams": [
     {
       "version": "1.0",
@@ -12,8 +11,8 @@
       "lanes": [
         {
           "id": "main",
-          "label": "Main flow",
-          "type": "user",
+          "label": "Function map",
+          "type": "reference",
           "order": 0
         }
       ],
@@ -26,7 +25,7 @@
           "kind": "root",
           "tone": "neutral",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -38,7 +37,7 @@
           "kind": "group",
           "tone": "primary",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -50,7 +49,7 @@
           "kind": "group",
           "tone": "primary",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -62,7 +61,7 @@
           "kind": "group",
           "tone": "primary",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -74,7 +73,7 @@
           "kind": "group",
           "tone": "primary",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -86,7 +85,7 @@
           "kind": "action",
           "tone": "neutral",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -98,7 +97,7 @@
           "kind": "action",
           "tone": "neutral",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -110,7 +109,7 @@
           "kind": "action",
           "tone": "neutral",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -122,7 +121,7 @@
           "kind": "action",
           "tone": "neutral",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -134,7 +133,7 @@
           "kind": "action",
           "tone": "neutral",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -146,7 +145,7 @@
           "kind": "action",
           "tone": "neutral",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -158,7 +157,7 @@
           "kind": "action",
           "tone": "neutral",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -170,7 +169,7 @@
           "kind": "action",
           "tone": "neutral",
           "lane": "main",
-          "laneType": "user",
+          "laneType": "reference",
           "visibleToUser": false,
           "uiCandidate": false
         }
@@ -494,7 +493,7 @@
           "label": "② Trigger ready",
           "style": "dashed",
           "handoff": true,
-          "recovery": true,
+          "recovery": false,
           "tone": "neutral"
         },
         {
@@ -771,7 +770,7 @@
           "label": "② Answer",
           "style": "dashed",
           "handoff": true,
-          "recovery": true,
+          "recovery": false,
           "tone": "neutral"
         },
         {
@@ -781,7 +780,7 @@
           "label": "② Limited answer",
           "style": "dashed",
           "handoff": true,
-          "recovery": true,
+          "recovery": false,
           "tone": "neutral"
         },
         {
@@ -1112,7 +1111,7 @@
           "label": "② Input ready",
           "style": "dashed",
           "handoff": true,
-          "recovery": true,
+          "recovery": false,
           "tone": "neutral"
         },
         {
@@ -1132,7 +1131,7 @@
           "label": "④ Answer",
           "style": "dashed",
           "handoff": true,
-          "recovery": true,
+          "recovery": false,
           "tone": "neutral"
         },
         {
@@ -1142,7 +1141,7 @@
           "label": "④ Clarify",
           "style": "dashed",
           "handoff": true,
-          "recovery": true,
+          "recovery": false,
           "tone": "neutral"
         },
         {
@@ -1162,7 +1161,7 @@
           "label": "④ Handoff",
           "style": "dashed",
           "handoff": true,
-          "recovery": true,
+          "recovery": false,
           "tone": "neutral"
         },
         {
@@ -1187,7 +1186,7 @@
         {
           "id": "SYSTEM",
           "label": "SYSTEM REFERENCE ONLY｜沒有新的 User Action",
-          "type": "user",
+          "type": "system",
           "order": 0
         }
       ],
@@ -1200,7 +1199,7 @@
           "kind": "system-action",
           "tone": "category",
           "lane": "SYSTEM",
-          "laneType": "user",
+          "laneType": "system",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -1212,7 +1211,7 @@
           "kind": "decision",
           "tone": "warning",
           "lane": "SYSTEM",
-          "laneType": "user",
+          "laneType": "system",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -1224,7 +1223,7 @@
           "kind": "system-action",
           "tone": "category",
           "lane": "SYSTEM",
-          "laneType": "user",
+          "laneType": "system",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -1236,7 +1235,7 @@
           "kind": "fallback",
           "tone": "warning",
           "lane": "SYSTEM",
-          "laneType": "user",
+          "laneType": "system",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -1248,7 +1247,7 @@
           "kind": "system-action",
           "tone": "category",
           "lane": "SYSTEM",
-          "laneType": "user",
+          "laneType": "system",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -1260,7 +1259,7 @@
           "kind": "decision",
           "tone": "warning",
           "lane": "SYSTEM",
-          "laneType": "user",
+          "laneType": "system",
           "visibleToUser": false,
           "uiCandidate": false
         },
@@ -1272,7 +1271,7 @@
           "kind": "ui-feedback",
           "tone": "success",
           "lane": "SYSTEM",
-          "laneType": "user",
+          "laneType": "system",
           "visibleToUser": true,
           "uiCandidate": true
         },
@@ -1284,7 +1283,7 @@
           "kind": "ui-feedback",
           "tone": "success",
           "lane": "SYSTEM",
-          "laneType": "user",
+          "laneType": "system",
           "visibleToUser": true,
           "uiCandidate": true
         },
@@ -1296,7 +1295,7 @@
           "kind": "error",
           "tone": "danger",
           "lane": "SYSTEM",
-          "laneType": "user",
+          "laneType": "system",
           "visibleToUser": true,
           "uiCandidate": true
         }
@@ -1397,7 +1396,7 @@
   ],
   "wireframeMapping": {
     "version": "1.0",
-    "source": "user-flows.md",
+    "source": "aia-user-flows.md",
     "flows": [
       {
         "flowId": "flow-1-選取規格並取得-selection-trigger-2",
@@ -1405,14 +1404,16 @@
         "touchpoints": [
           {
             "id": "flow-1-選取規格並取得-selection-trigger-2-ui-1",
+            "order": 1,
             "sourceNodeId": "U1",
             "label": "開啟產品頁",
             "type": "interaction",
-            "suggestedComponent": "BrowserFrame + SidePanel",
+            "suggestedComponent": "BrowserFrame",
             "reviewRequired": true
           },
           {
             "id": "flow-1-選取規格並取得-selection-trigger-2-ui-2",
+            "order": 2,
             "sourceNodeId": "U2",
             "label": "反白 1–5 項規格",
             "type": "interaction",
@@ -1421,6 +1422,7 @@
           },
           {
             "id": "flow-1-選取規格並取得-selection-trigger-2-ui-3",
+            "order": 3,
             "sourceNodeId": "U3",
             "label": "點擊 Explain／Ask",
             "type": "interaction",
@@ -1429,18 +1431,20 @@
           },
           {
             "id": "flow-1-選取規格並取得-selection-trigger-2-ui-4",
+            "order": 4,
             "sourceNodeId": "S4",
             "label": "建立 Context 並顯示 Trigger",
             "type": "feedback-state",
-            "suggestedComponent": "ChatPanel + MessageBubble",
+            "suggestedComponent": "FloatingTrigger anchored to SelectionHighlight",
             "reviewRequired": true
           },
           {
             "id": "flow-1-選取規格並取得-selection-trigger-2-ui-5",
+            "order": 5,
             "sourceNodeId": "X1",
             "label": "不建立 Context／不顯示 Trigger",
-            "type": "error-state",
-            "suggestedComponent": "WireModal or inline error state",
+            "type": "blocked-state",
+            "suggestedComponent": "BrowserFrame with absent trigger state",
             "reviewRequired": true
           }
         ],
@@ -1474,6 +1478,7 @@
         "touchpoints": [
           {
             "id": "flow-2-使用-explain-this-取得說明-3-ui-1",
+            "order": 1,
             "sourceNodeId": "U1",
             "label": "點擊 Explain this",
             "type": "interaction",
@@ -1482,22 +1487,7 @@
           },
           {
             "id": "flow-2-使用-explain-this-取得說明-3-ui-2",
-            "sourceNodeId": "U2",
-            "label": "閱讀回答／限制",
-            "type": "interaction",
-            "suggestedComponent": "ChatPanel + MessageBubble",
-            "reviewRequired": true
-          },
-          {
-            "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
-            "sourceNodeId": "U3",
-            "label": "重新選取或重試",
-            "type": "interaction",
-            "suggestedComponent": "SelectionHighlight + FloatingTrigger",
-            "reviewRequired": true
-          },
-          {
-            "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
+            "order": 2,
             "sourceNodeId": "X1",
             "label": "Context 失效",
             "type": "error-state",
@@ -1505,7 +1495,17 @@
             "reviewRequired": true
           },
           {
-            "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
+            "order": 3,
+            "sourceNodeId": "U2",
+            "label": "閱讀回答／限制",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
+            "order": 4,
             "sourceNodeId": "R1",
             "label": "顯示可信說明",
             "type": "feedback-state",
@@ -1513,7 +1513,8 @@
             "reviewRequired": true
           },
           {
-            "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
+            "order": 5,
             "sourceNodeId": "R2",
             "label": "顯示可確認內容＋查證步驟",
             "type": "feedback-state",
@@ -1521,11 +1522,21 @@
             "reviewRequired": true
           },
           {
-            "id": "flow-2-使用-explain-this-取得說明-3-ui-7",
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
+            "order": 6,
             "sourceNodeId": "X2",
             "label": "暫時無法回答",
             "type": "error-state",
             "suggestedComponent": "WireModal or inline error state",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-使用-explain-this-取得說明-3-ui-7",
+            "order": 7,
+            "sourceNodeId": "U3",
+            "label": "重新選取或重試",
+            "type": "interaction",
+            "suggestedComponent": "SelectionHighlight + FloatingTrigger",
             "reviewRequired": true
           }
         ],
@@ -1564,6 +1575,7 @@
         "touchpoints": [
           {
             "id": "flow-3-使用-ask-about-this-提出問題-4-ui-1",
+            "order": 1,
             "sourceNodeId": "U1",
             "label": "點擊 Ask about this",
             "type": "interaction",
@@ -1572,46 +1584,7 @@
           },
           {
             "id": "flow-3-使用-ask-about-this-提出問題-4-ui-2",
-            "sourceNodeId": "U2",
-            "label": "選擇 suggestion／輸入問題",
-            "type": "interaction",
-            "suggestedComponent": "ChatPanel + WireInput + WireButton",
-            "reviewRequired": true
-          },
-          {
-            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-3",
-            "sourceNodeId": "U3",
-            "label": "送出問題",
-            "type": "interaction",
-            "suggestedComponent": "ChatPanel + WireInput + WireButton",
-            "reviewRequired": true
-          },
-          {
-            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-4",
-            "sourceNodeId": "U4",
-            "label": "閱讀回答",
-            "type": "interaction",
-            "suggestedComponent": "ChatPanel + MessageBubble",
-            "reviewRequired": true
-          },
-          {
-            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-5",
-            "sourceNodeId": "U5",
-            "label": "補充澄清資訊",
-            "type": "interaction",
-            "suggestedComponent": "WireButton or contextual control",
-            "reviewRequired": true
-          },
-          {
-            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-6",
-            "sourceNodeId": "U6",
-            "label": "繼續比較／推薦／其他旅程",
-            "type": "interaction",
-            "suggestedComponent": "WireButton or contextual control",
-            "reviewRequired": true
-          },
-          {
-            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-7",
+            "order": 2,
             "sourceNodeId": "S1",
             "label": "開啟 AIA＋顯示 Context／suggestions／input",
             "type": "feedback-state",
@@ -1619,7 +1592,62 @@
             "reviewRequired": true
           },
           {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-3",
+            "order": 3,
+            "sourceNodeId": "U2",
+            "label": "選擇 suggestion／輸入問題",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + WireInput + WireButton",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-4",
+            "order": 4,
+            "sourceNodeId": "U3",
+            "label": "送出問題",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + WireInput + WireButton",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-5",
+            "order": 5,
+            "sourceNodeId": "U4",
+            "label": "閱讀回答",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-6",
+            "order": 6,
+            "sourceNodeId": "U5",
+            "label": "補充澄清資訊",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-7",
+            "order": 7,
+            "sourceNodeId": "X1",
+            "label": "不送出或保留輸入",
+            "type": "blocked-state",
+            "suggestedComponent": "Inline unchanged state on the originating surface",
+            "reviewRequired": true
+          },
+          {
             "id": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
+            "order": 8,
+            "sourceNodeId": "U6",
+            "label": "繼續比較／推薦／其他旅程",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-9",
+            "order": 9,
             "sourceNodeId": "R1",
             "label": "執行 Grounded Answer＋顯示回答",
             "type": "feedback-state",
@@ -1627,7 +1655,8 @@
             "reviewRequired": true
           },
           {
-            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-9",
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-10",
+            "order": 10,
             "sourceNodeId": "R2",
             "label": "攜帶 Context 交給既有流程",
             "type": "feedback-state",
@@ -1635,19 +1664,12 @@
             "reviewRequired": true
           },
           {
-            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-10",
+            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-11",
+            "order": 11,
             "sourceNodeId": "R3",
             "label": "顯示一個最小澄清問題",
             "type": "feedback-state",
             "suggestedComponent": "ChatPanel + WireInput + WireButton",
-            "reviewRequired": true
-          },
-          {
-            "id": "flow-3-使用-ask-about-this-提出問題-4-ui-11",
-            "sourceNodeId": "X1",
-            "label": "不送出或保留輸入",
-            "type": "error-state",
-            "suggestedComponent": "WireModal or inline error state",
             "reviewRequired": true
           }
         ],

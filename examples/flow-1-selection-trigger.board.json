@@ -1,0 +1,89 @@
+{
+  "version": "1.0",
+  "flowId": "flow-1-選取規格並取得-selection-trigger-2",
+  "title": "Flow 1：選取規格並取得 Selection Trigger",
+  "lede": "使用者在產品頁選取規格，系統判讀選取範圍是否合法，合法才建立 Context 並顯示 Selection Trigger。AIA 回答屬於後續 Explain／Ask flow，不在這張 wireframe 展開。",
+  "page": {
+    "url": "https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/",
+    "title": "ROG Zephyrus G14 (2026) GU405",
+    "bands": [
+      { "x": 0, "y": 85, "width": 567, "height": 227 },
+      { "x": 141, "y": 366, "width": 286, "height": 147 },
+      { "x": 0, "y": 670, "width": 567, "height": 28 }
+    ],
+    "bars": [
+      { "id": "spec-h1", "x": 317, "y": 133, "width": 214, "height": 14, "weight": "heading" },
+      { "id": "spec-h2", "x": 317, "y": 157, "width": 160, "height": 14, "weight": "heading" },
+      { "id": "spec-1", "x": 317, "y": 198, "width": 214, "height": 9 },
+      { "id": "spec-2", "x": 317, "y": 217, "width": 214, "height": 9 },
+      { "id": "spec-3", "x": 317, "y": 236, "width": 214, "height": 9 },
+      { "id": "spec-4", "x": 317, "y": 255, "width": 142, "height": 9 },
+      { "id": "body-1", "x": 97, "y": 542, "width": 374, "height": 9 },
+      { "id": "body-2", "x": 97, "y": 561, "width": 374, "height": 9 },
+      { "id": "body-3", "x": 160, "y": 580, "width": 248, "height": 9 }
+    ],
+    "scrollbar": { "x": 531, "from": 327, "count": 8, "step": 17, "activeIndex": 2 }
+  },
+  "states": [
+    {
+      "sourceNodeId": "U1",
+      "label": "使用者開啟頁面",
+      "outcome": "happy",
+      "selections": [],
+      "annotations": [
+        { "kind": "note", "body": "灰色長條為頁面上的文字，不是最終文案。" },
+        { "kind": "note", "body": "網頁頁面以 MVP 的範圍為例，此頁面可以為 L3 與 L4。" },
+        { "kind": "note", "body": "頁面右邊是 AIA，目前狀態是尚未展開的形式。每個 state 都保留同一條邊，之後 Explain／Ask 展開時 Trigger 不需要搬家。" }
+      ]
+    },
+    {
+      "sourceNodeId": "U2 → S4",
+      "label": "使用者完成文字選取 且系統判讀符合 Selection 規則",
+      "outcome": "happy",
+      "selections": ["spec-h1", "spec-h2"],
+      "trigger": { "anchor": "spec-h1", "expanded": false },
+      "annotations": [
+        { "kind": "interaction", "body": "判斷符合 selection trigger 的條件後，右上方的 selection trigger 會以圓點 + icon 的形式出現。目的是為了不要遮擋住 user browsing 的視線。" },
+        { "kind": "content", "body": "L3 → 感知到的選取文字以 user 直接選到的文字為主。L4 → 頁面內如果有比較難判斷到的文字，可以根據頁面的 sections 直接抓取該 section 的內容來回答 user 提出的問題。" }
+      ]
+    },
+    {
+      "sourceNodeId": "U3",
+      "label": "使用者點擊 Trigger Button",
+      "outcome": "happy",
+      "selections": ["spec-h1", "spec-h2"],
+      "trigger": { "anchor": "spec-h1", "expanded": true, "actions": ["解釋這段", "快速提問"] },
+      "annotations": [
+        { "kind": "interaction", "body": "當 user 點擊 selection trigger 後，圓點與 icon 會轉變成兩個相連的 button。左邊是「解釋這段」(Explain this)，右邊是「快速提問」(Quick question)。" }
+      ]
+    },
+    {
+      "sourceNodeId": "X1",
+      "label": "Fail Mode: 使用者選取超過 5 項 content 或是 跨產品/ Selection",
+      "outcome": "fail",
+      "selections": ["spec-h1", "spec-h2", "spec-1", "spec-2", "spec-3", "spec-4", "body-1", "body-2", "body-3"],
+      "annotations": [
+        { "kind": "note", "body": "當 user 選擇的 spec 多於 5 項 (>6) 時，系統不會顯示 Selection Trigger。具體幾項不顯示可以再由 RD 定義，UX 建議是 5 項內，避免產出的回答過長。" }
+      ]
+    }
+  ],
+  "mapping": {
+    "visible": [
+      "U1 開啟產品頁 — 產品頁本身，AIA 收合",
+      "U2 反白 1–5 項規格 — 選取範圍高亮",
+      "U3 點擊 Explain／Ask — Trigger 展開為兩個動作",
+      "S4 建立 Context 並顯示 Trigger — 只有「顯示 Trigger」這一半是可見的",
+      "X1 不建立 Context／不顯示 Trigger — 以「Trigger 不出現」呈現"
+    ],
+    "background": [
+      "S1 讀取 Selection Range",
+      "S2 解析 exact SKU 與 content units",
+      "S3 符合 Selection 規則？"
+    ],
+    "outOfScope": [
+      "AIA 面板展開後的對話（Flow 2 Explain this）",
+      "自由提問與 Intent Router（Flow 3 Ask about this）",
+      "Grounded Answer 的產生與驗證（System Reference）"
+    ]
+  }
+}

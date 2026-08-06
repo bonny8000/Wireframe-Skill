@@ -1,72 +1,135 @@
 {
   "version": "1.0",
-  "source": "user-flows.md",
+  "source": "aia-user-flows.md",
   "flows": [
     {
       "flowId": "flow-1-選取規格並取得-selection-trigger-2",
       "title": "Flow 1：選取規格並取得 Selection Trigger",
-      "surfaces": [
+      "sequence": [
         {
-          "id": "assistant-panel",
-          "name": "AI assistant panel",
-          "frame": "SidePanel + ChatPanel",
-          "states": [
-            {
-              "id": "flow-1-選取規格並取得-selection-trigger-2-ui-1",
-              "sourceNodeId": "U1",
-              "label": "開啟產品頁",
-              "type": "interaction",
-              "component": "BrowserFrame + SidePanel",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
-              "id": "flow-1-選取規格並取得-selection-trigger-2-ui-4",
-              "sourceNodeId": "S4",
-              "label": "建立 Context 並顯示 Trigger",
-              "type": "feedback-state",
-              "component": "ChatPanel + MessageBubble",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            }
-          ]
+          "step": 1,
+          "id": "flow-1-選取規格並取得-selection-trigger-2-ui-1",
+          "sourceNodeId": "U1",
+          "label": "開啟產品頁",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "BrowserFrame",
+          "confidence": "suggested",
+          "requiresDesignReview": true
         },
+        {
+          "step": 2,
+          "id": "flow-1-選取規格並取得-selection-trigger-2-ui-2",
+          "sourceNodeId": "U2",
+          "label": "反白 1–5 項規格",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "SelectionHighlight + FloatingTrigger",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 3,
+          "id": "flow-1-選取規格並取得-selection-trigger-2-ui-3",
+          "sourceNodeId": "U3",
+          "label": "點擊 Explain／Ask",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 4,
+          "id": "flow-1-選取規格並取得-selection-trigger-2-ui-4",
+          "sourceNodeId": "S4",
+          "label": "建立 Context 並顯示 Trigger",
+          "type": "feedback-state",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "FloatingTrigger anchored to SelectionHighlight",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 5,
+          "id": "flow-1-選取規格並取得-selection-trigger-2-ui-5",
+          "sourceNodeId": "X1",
+          "label": "不建立 Context／不顯示 Trigger",
+          "type": "blocked-state",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "BrowserFrame with absent trigger state",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        }
+      ],
+      "surfaces": [
         {
           "id": "host-page",
           "name": "Host website",
           "frame": "BrowserFrame",
           "states": [
             {
+              "step": 1,
+              "id": "flow-1-選取規格並取得-selection-trigger-2-ui-1",
+              "sourceNodeId": "U1",
+              "label": "開啟產品頁",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "BrowserFrame",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 2,
               "id": "flow-1-選取規格並取得-selection-trigger-2-ui-2",
               "sourceNodeId": "U2",
               "label": "反白 1–5 項規格",
               "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
               "component": "SelectionHighlight + FloatingTrigger",
               "confidence": "suggested",
               "requiresDesignReview": true
             },
             {
+              "step": 3,
               "id": "flow-1-選取規格並取得-selection-trigger-2-ui-3",
               "sourceNodeId": "U3",
               "label": "點擊 Explain／Ask",
               "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "assumed",
               "component": "WireButton or contextual control",
               "confidence": "suggested",
               "requiresDesignReview": true
-            }
-          ]
-        },
-        {
-          "id": "modal-or-inline-error",
-          "name": "Error presentation",
-          "frame": "WireModal or inline state",
-          "states": [
+            },
             {
+              "step": 4,
+              "id": "flow-1-選取規格並取得-selection-trigger-2-ui-4",
+              "sourceNodeId": "S4",
+              "label": "建立 Context 並顯示 Trigger",
+              "type": "feedback-state",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "FloatingTrigger anchored to SelectionHighlight",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 5,
               "id": "flow-1-選取規格並取得-selection-trigger-2-ui-5",
               "sourceNodeId": "X1",
               "label": "不建立 Context／不顯示 Trigger",
-              "type": "error-state",
-              "component": "WireModal or inline error state",
+              "type": "blocked-state",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "BrowserFrame with absent trigger state",
               "confidence": "suggested",
               "requiresDesignReview": true
             }
@@ -122,12 +185,101 @@
         "Background nodes remain outside the wireframe",
         "Screen boundaries are confirmed by a designer",
         "A designer confirms where one screen ends and another begins",
+        "All required states are shown directly in review output rather than hidden behind tabs",
+        "Contextual actions are anchored to the content that triggered them",
+        "A stable edge is reserved for later assistant-panel expansion",
         "Loading, empty, error, and success states are represented when applicable"
       ]
     },
     {
       "flowId": "flow-2-使用-explain-this-取得說明-3",
       "title": "Flow 2：使用 Explain this 取得說明",
+      "sequence": [
+        {
+          "step": 1,
+          "id": "flow-2-使用-explain-this-取得說明-3-ui-1",
+          "sourceNodeId": "U1",
+          "label": "點擊 Explain this",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 2,
+          "id": "flow-2-使用-explain-this-取得說明-3-ui-2",
+          "sourceNodeId": "X1",
+          "label": "Context 失效",
+          "type": "error-state",
+          "surface": "modal-or-inline-error",
+          "surfaceConfidence": "derived",
+          "component": "WireModal or inline error state",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 3,
+          "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
+          "sourceNodeId": "U2",
+          "label": "閱讀回答／限制",
+          "type": "interaction",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 4,
+          "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
+          "sourceNodeId": "R1",
+          "label": "顯示可信說明",
+          "type": "feedback-state",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 5,
+          "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
+          "sourceNodeId": "R2",
+          "label": "顯示可確認內容＋查證步驟",
+          "type": "feedback-state",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 6,
+          "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
+          "sourceNodeId": "X2",
+          "label": "暫時無法回答",
+          "type": "error-state",
+          "surface": "modal-or-inline-error",
+          "surfaceConfidence": "derived",
+          "component": "WireModal or inline error state",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 7,
+          "id": "flow-2-使用-explain-this-取得說明-3-ui-7",
+          "sourceNodeId": "U3",
+          "label": "重新選取或重試",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "SelectionHighlight + FloatingTrigger",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        }
+      ],
       "surfaces": [
         {
           "id": "host-page",
@@ -135,54 +287,26 @@
           "frame": "BrowserFrame",
           "states": [
             {
+              "step": 1,
               "id": "flow-2-使用-explain-this-取得說明-3-ui-1",
               "sourceNodeId": "U1",
               "label": "點擊 Explain this",
               "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "assumed",
               "component": "WireButton or contextual control",
               "confidence": "suggested",
               "requiresDesignReview": true
             },
             {
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
+              "step": 7,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-7",
               "sourceNodeId": "U3",
               "label": "重新選取或重試",
               "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
               "component": "SelectionHighlight + FloatingTrigger",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            }
-          ]
-        },
-        {
-          "id": "assistant-panel",
-          "name": "AI assistant panel",
-          "frame": "SidePanel + ChatPanel",
-          "states": [
-            {
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-2",
-              "sourceNodeId": "U2",
-              "label": "閱讀回答／限制",
-              "type": "interaction",
-              "component": "ChatPanel + MessageBubble",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
-              "sourceNodeId": "R1",
-              "label": "顯示可信說明",
-              "type": "feedback-state",
-              "component": "ChatPanel + MessageBubble",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
-              "sourceNodeId": "R2",
-              "label": "顯示可確認內容＋查證步驟",
-              "type": "feedback-state",
-              "component": "ChatPanel + MessageBubble",
               "confidence": "suggested",
               "requiresDesignReview": true
             }
@@ -194,20 +318,69 @@
           "frame": "WireModal or inline state",
           "states": [
             {
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
+              "step": 2,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-2",
               "sourceNodeId": "X1",
               "label": "Context 失效",
               "type": "error-state",
+              "surface": "modal-or-inline-error",
+              "surfaceConfidence": "derived",
               "component": "WireModal or inline error state",
               "confidence": "suggested",
               "requiresDesignReview": true
             },
             {
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-7",
+              "step": 6,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
               "sourceNodeId": "X2",
               "label": "暫時無法回答",
               "type": "error-state",
+              "surface": "modal-or-inline-error",
+              "surfaceConfidence": "derived",
               "component": "WireModal or inline error state",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        },
+        {
+          "id": "assistant-panel",
+          "name": "AI assistant panel",
+          "frame": "SidePanel + ChatPanel",
+          "states": [
+            {
+              "step": 3,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
+              "sourceNodeId": "U2",
+              "label": "閱讀回答／限制",
+              "type": "interaction",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 4,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-4",
+              "sourceNodeId": "R1",
+              "label": "顯示可信說明",
+              "type": "feedback-state",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 5,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-5",
+              "sourceNodeId": "R2",
+              "label": "顯示可確認內容＋查證步驟",
+              "type": "feedback-state",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
               "confidence": "suggested",
               "requiresDesignReview": true
             }
@@ -224,7 +397,7 @@
         {
           "from": "flow-2-使用-explain-this-取得說明-3-ui-2",
           "to": "flow-2-使用-explain-this-取得說明-3-ui-3",
-          "trigger": "user action",
+          "trigger": "system feedback",
           "requiresReview": true
         },
         {
@@ -280,12 +453,149 @@
         "Background nodes remain outside the wireframe",
         "Screen boundaries are confirmed by a designer",
         "A designer confirms where one screen ends and another begins",
+        "All required states are shown directly in review output rather than hidden behind tabs",
+        "Contextual actions are anchored to the content that triggered them",
+        "A stable edge is reserved for later assistant-panel expansion",
         "Loading, empty, error, and success states are represented when applicable"
       ]
     },
     {
       "flowId": "flow-3-使用-ask-about-this-提出問題-4",
       "title": "Flow 3：使用 Ask about this 提出問題",
+      "sequence": [
+        {
+          "step": 1,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-1",
+          "sourceNodeId": "U1",
+          "label": "點擊 Ask about this",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 2,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-2",
+          "sourceNodeId": "S1",
+          "label": "開啟 AIA＋顯示 Context／suggestions／input",
+          "type": "feedback-state",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 3,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-3",
+          "sourceNodeId": "U2",
+          "label": "選擇 suggestion／輸入問題",
+          "type": "interaction",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + WireInput + WireButton",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 4,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-4",
+          "sourceNodeId": "U3",
+          "label": "送出問題",
+          "type": "interaction",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + WireInput + WireButton",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 5,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-5",
+          "sourceNodeId": "U4",
+          "label": "閱讀回答",
+          "type": "interaction",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 6,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-6",
+          "sourceNodeId": "U5",
+          "label": "補充澄清資訊",
+          "type": "interaction",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 7,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-7",
+          "sourceNodeId": "X1",
+          "label": "不送出或保留輸入",
+          "type": "blocked-state",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "continues-previous",
+          "component": "Inline unchanged state on the originating surface",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 8,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
+          "sourceNodeId": "U6",
+          "label": "繼續比較／推薦／其他旅程",
+          "type": "interaction",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 9,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-9",
+          "sourceNodeId": "R1",
+          "label": "執行 Grounded Answer＋顯示回答",
+          "type": "feedback-state",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 10,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-10",
+          "sourceNodeId": "R2",
+          "label": "攜帶 Context 交給既有流程",
+          "type": "feedback-state",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "assumed",
+          "component": "WireBlock + WireText",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 11,
+          "id": "flow-3-使用-ask-about-this-提出問題-4-ui-11",
+          "sourceNodeId": "R3",
+          "label": "顯示一個最小澄清問題",
+          "type": "feedback-state",
+          "surface": "assistant-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + WireInput + WireButton",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        }
+      ],
       "surfaces": [
         {
           "id": "host-page",
@@ -293,10 +603,13 @@
           "frame": "BrowserFrame",
           "states": [
             {
+              "step": 1,
               "id": "flow-3-使用-ask-about-this-提出問題-4-ui-1",
               "sourceNodeId": "U1",
               "label": "點擊 Ask about this",
               "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "assumed",
               "component": "WireButton or contextual control",
               "confidence": "suggested",
               "requiresDesignReview": true
@@ -309,99 +622,122 @@
           "frame": "SidePanel + ChatPanel",
           "states": [
             {
+              "step": 2,
               "id": "flow-3-使用-ask-about-this-提出問題-4-ui-2",
-              "sourceNodeId": "U2",
-              "label": "選擇 suggestion／輸入問題",
-              "type": "interaction",
-              "component": "ChatPanel + WireInput + WireButton",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-3",
-              "sourceNodeId": "U3",
-              "label": "送出問題",
-              "type": "interaction",
-              "component": "ChatPanel + WireInput + WireButton",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-4",
-              "sourceNodeId": "U4",
-              "label": "閱讀回答",
-              "type": "interaction",
-              "component": "ChatPanel + MessageBubble",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-5",
-              "sourceNodeId": "U5",
-              "label": "補充澄清資訊",
-              "type": "interaction",
-              "component": "WireButton or contextual control",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-6",
-              "sourceNodeId": "U6",
-              "label": "繼續比較／推薦／其他旅程",
-              "type": "interaction",
-              "component": "WireButton or contextual control",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
-            {
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-7",
               "sourceNodeId": "S1",
               "label": "開啟 AIA＋顯示 Context／suggestions／input",
               "type": "feedback-state",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
               "component": "ChatPanel + MessageBubble",
               "confidence": "suggested",
               "requiresDesignReview": true
             },
             {
+              "step": 3,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-3",
+              "sourceNodeId": "U2",
+              "label": "選擇 suggestion／輸入問題",
+              "type": "interaction",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + WireInput + WireButton",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 4,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-4",
+              "sourceNodeId": "U3",
+              "label": "送出問題",
+              "type": "interaction",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + WireInput + WireButton",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 5,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-5",
+              "sourceNodeId": "U4",
+              "label": "閱讀回答",
+              "type": "interaction",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 6,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-6",
+              "sourceNodeId": "U5",
+              "label": "補充澄清資訊",
+              "type": "interaction",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "assumed",
+              "component": "WireButton or contextual control",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 7,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-7",
+              "sourceNodeId": "X1",
+              "label": "不送出或保留輸入",
+              "type": "blocked-state",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "continues-previous",
+              "component": "Inline unchanged state on the originating surface",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 8,
               "id": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
+              "sourceNodeId": "U6",
+              "label": "繼續比較／推薦／其他旅程",
+              "type": "interaction",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "assumed",
+              "component": "WireButton or contextual control",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 9,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-9",
               "sourceNodeId": "R1",
               "label": "執行 Grounded Answer＋顯示回答",
               "type": "feedback-state",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
               "component": "ChatPanel + MessageBubble",
               "confidence": "suggested",
               "requiresDesignReview": true
             },
             {
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-9",
+              "step": 10,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-10",
               "sourceNodeId": "R2",
               "label": "攜帶 Context 交給既有流程",
               "type": "feedback-state",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "assumed",
               "component": "WireBlock + WireText",
               "confidence": "suggested",
               "requiresDesignReview": true
             },
             {
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-10",
+              "step": 11,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-11",
               "sourceNodeId": "R3",
               "label": "顯示一個最小澄清問題",
               "type": "feedback-state",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
               "component": "ChatPanel + WireInput + WireButton",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            }
-          ]
-        },
-        {
-          "id": "modal-or-inline-error",
-          "name": "Error presentation",
-          "frame": "WireModal or inline state",
-          "states": [
-            {
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-11",
-              "sourceNodeId": "X1",
-              "label": "不送出或保留輸入",
-              "type": "error-state",
-              "component": "WireModal or inline error state",
               "confidence": "suggested",
               "requiresDesignReview": true
             }
@@ -418,7 +754,7 @@
         {
           "from": "flow-3-使用-ask-about-this-提出問題-4-ui-2",
           "to": "flow-3-使用-ask-about-this-提出問題-4-ui-3",
-          "trigger": "user action",
+          "trigger": "system feedback",
           "requiresReview": true
         },
         {
@@ -454,7 +790,7 @@
         {
           "from": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
           "to": "flow-3-使用-ask-about-this-提出問題-4-ui-9",
-          "trigger": "system feedback",
+          "trigger": "user action",
           "requiresReview": true
         },
         {
@@ -488,6 +824,9 @@
         "Background nodes remain outside the wireframe",
         "Screen boundaries are confirmed by a designer",
         "A designer confirms where one screen ends and another begins",
+        "All required states are shown directly in review output rather than hidden behind tabs",
+        "Contextual actions are anchored to the content that triggered them",
+        "A stable edge is reserved for later assistant-panel expansion",
         "Loading, empty, error, and success states are represented when applicable"
       ]
     }
@@ -497,8 +836,44 @@
     "findings": [
       {
         "severity": "warning",
+        "flowId": "flow-1-選取規格並取得-selection-trigger-2",
+        "stateId": "flow-1-選取規格並取得-selection-trigger-2-ui-3",
+        "message": "\"點擊 Explain／Ask\" was assumed to stay on host-page; confirm which surface it belongs to."
+      },
+      {
+        "severity": "warning",
         "flowId": "flow-2-使用-explain-this-取得說明-3",
         "message": "Some background nodes may contain visible UI feedback; review lane classification."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-2-使用-explain-this-取得說明-3",
+        "stateId": "flow-2-使用-explain-this-取得說明-3-ui-1",
+        "message": "\"點擊 Explain this\" was assumed to stay on host-page; confirm which surface it belongs to."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-3-使用-ask-about-this-提出問題-4",
+        "stateId": "flow-3-使用-ask-about-this-提出問題-4-ui-1",
+        "message": "\"點擊 Ask about this\" was assumed to stay on host-page; confirm which surface it belongs to."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-3-使用-ask-about-this-提出問題-4",
+        "stateId": "flow-3-使用-ask-about-this-提出問題-4-ui-6",
+        "message": "\"補充澄清資訊\" was assumed to stay on assistant-panel; confirm which surface it belongs to."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-3-使用-ask-about-this-提出問題-4",
+        "stateId": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
+        "message": "\"繼續比較／推薦／其他旅程\" was assumed to stay on assistant-panel; confirm which surface it belongs to."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-3-使用-ask-about-this-提出問題-4",
+        "stateId": "flow-3-使用-ask-about-this-提出問題-4-ui-10",
+        "message": "\"攜帶 Context 交給既有流程\" was assumed to stay on assistant-panel; confirm which surface it belongs to."
       }
     ]
   }

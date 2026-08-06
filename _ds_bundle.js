@@ -8,7 +8,9 @@
   // index.js
   var index_exports = {};
   __export(index_exports, {
+    AnnotationCard: () => AnnotationCard,
     AnnotationOverlay: () => AnnotationOverlay,
+    AnnotationRail: () => AnnotationRail,
     AnnotationTag: () => AnnotationTag,
     AutoFlowDiagram: () => AutoFlowDiagram,
     BranchConnector: () => BranchConnector,
@@ -43,6 +45,8 @@
     WireInput: () => WireInput,
     WireModal: () => WireModal,
     WireNavBar: () => WireNavBar,
+    WireState: () => WireState,
+    WireStateBoard: () => WireStateBoard,
     WireText: () => WireText,
     auditWireframePlan: () => auditWireframePlan,
     createWireframeMapping: () => createWireframeMapping,
@@ -82,9 +86,43 @@
   }
 
   // lib/flow-layout.js
+  function backEdges(diagram, edges) {
+    const adjacency = new Map(diagram.nodes.map((node) => [node.id, []]));
+    for (const edge of edges) if (adjacency.has(edge.from) && adjacency.has(edge.to)) adjacency.get(edge.from).push(edge);
+    const state = /* @__PURE__ */ new Map();
+    const found = /* @__PURE__ */ new Set();
+    const visit = (start) => {
+      const stack = [{ id: start, index: 0 }];
+      state.set(start, 1);
+      while (stack.length) {
+        const frame = stack.at(-1);
+        const outgoing = adjacency.get(frame.id) || [];
+        if (frame.index >= outgoing.length) {
+          state.set(frame.id, 2);
+          stack.pop();
+          continue;
+        }
+        const edge = outgoing[frame.index];
+        frame.index += 1;
+        const seen = state.get(edge.to) || 0;
+        if (seen === 1) found.add(edge.id);
+        else if (seen === 0) {
+          state.set(edge.to, 1);
+          stack.push({ id: edge.to, index: 0 });
+        }
+      }
+    };
+    for (const node of diagram.nodes) if (!state.get(node.id)) visit(node.id);
+    return found;
+  }
+  function rankDiagram(diagram) {
+    return rankNodes(diagram);
+  }
   function rankNodes(diagram) {
     const ranks = new Map(diagram.nodes.map((node) => [node.id, 0]));
-    const edges = diagram.edges.filter((edge) => !edge.recovery);
+    const candidates = diagram.edges.filter((edge) => !edge.recovery);
+    const loops = backEdges(diagram, candidates);
+    const edges = candidates.filter((edge) => !loops.has(edge.id));
     for (let pass = 0; pass < diagram.nodes.length; pass += 1) {
       let changed = false;
       for (const edge of edges) {
@@ -99,6 +137,25 @@
     }
     return ranks;
   }
+  function decisionSizeFor(label = "", minimum = 112) {
+    const lineHeight = 20;
+    const glyphs = [...label].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 7.6), 0);
+    const inscribed = Math.sqrt(Math.max(glyphs, 1) * lineHeight);
+    return Math.max(minimum, Math.ceil(inscribed * 1.414 / 4) * 4);
+  }
+  function crossesNode(points, nodes, endpointIds) {
+    const excluded = new Set(endpointIds);
+    for (let index = 1; index < points.length; index += 1) {
+      const a = points[index - 1], b = points[index];
+      const minX = Math.min(a.x, b.x), maxX = Math.max(a.x, b.x);
+      const minY = Math.min(a.y, b.y), maxY = Math.max(a.y, b.y);
+      for (const node of nodes) {
+        if (excluded.has(node.id)) continue;
+        if (minX < node.x + node.width && maxX > node.x && minY < node.y + node.height && maxY > node.y) return true;
+      }
+    }
+    return false;
+  }
   function layoutDiagram(diagram, options = {}) {
     const nodeWidth = options.nodeWidth || 195;
     const nodeHeight = options.nodeHeight || 66;
@@ -109,6 +166,8 @@
     const titleHeight = options.titleHeight || 78;
     const titleGap = options.titleGap || 38;
     const padding = options.padding || 28;
+    const recoveryLane = options.recoveryLane || 26;
+    const recoveryStep = options.recoveryStep || 14;
     const ranks = rankNodes(diagram);
     const laneOrder = new Map(diagram.lanes.map((lane, index) => [lane.id, index]));
     const occupancy = /* @__PURE__ */ new Map();
@@ -120,48 +179,87 @@
       const slot = occupancy.get(key) || 0;
       occupancy.set(key, slot + 1);
       slotCounts.set(lane, Math.max(slotCounts.get(lane) || 1, slot + 1));
-      return { ...node, rank, laneIndex: lane, slot };
+      const decision = node.kind === "decision" || node.shape === "decision";
+      const size = decision ? decisionSizeFor(node.label, decisionSize) : 0;
+      return { ...node, rank, laneIndex: lane, slot, width: decision ? size : nodeWidth, height: decision ? size : nodeHeight };
+    });
+    const slotHeights = /* @__PURE__ */ new Map();
+    for (const node of rankedNodes) {
+      const key = `${node.laneIndex}:${node.slot}`;
+      slotHeights.set(key, Math.max(slotHeights.get(key) || nodeHeight, node.height));
+    }
+    const laneMetrics = diagram.lanes.map((lane, index) => {
+      const slots = slotCounts.get(index) || 1;
+      const heights = Array.from({ length: slots }, (_value, slot) => slotHeights.get(`${index}:${slot}`) || nodeHeight);
+      const contentHeight = heights.reduce((sum, value) => sum + value, 0) + Math.max(0, slots - 1) * 54;
+      const minHeight = lane.type === "user" ? 185 : 207;
+      return { heights, height: Math.max(minHeight, laneHeaderHeight + contentHeight + 40) };
     });
     const lanes = diagram.lanes.map((lane, index) => {
-      const slots = slotCounts.get(index) || 1;
-      const contentHeight = slots * nodeHeight + Math.max(0, slots - 1) * 54;
-      const minHeight = lane.type === "user" ? 185 : 207;
-      const height2 = Math.max(minHeight, laneHeaderHeight + contentHeight + 40);
-      const y = index === 0 ? padding + titleHeight + titleGap : diagram.lanes.slice(0, index).reduce((sum, _item, laneIndex) => {
-        const priorSlots = slotCounts.get(laneIndex) || 1;
-        const priorContent = priorSlots * nodeHeight + Math.max(0, priorSlots - 1) * 54;
-        const priorMin = diagram.lanes[laneIndex].type === "user" ? 185 : 207;
-        return sum + Math.max(priorMin, laneHeaderHeight + priorContent + 40) + laneGap;
-      }, padding + titleHeight + titleGap);
-      return { ...lane, y, height: height2, index: index + 1 };
+      const y = laneMetrics.slice(0, index).reduce((sum, metric) => sum + metric.height + laneGap, padding + titleHeight + titleGap);
+      return { ...lane, y, height: laneMetrics[index].height, index: index + 1 };
     });
     const nodes = rankedNodes.map((node) => {
       const lane = lanes[node.laneIndex];
-      const decision = node.kind === "decision" || node.shape === "decision";
-      const width2 = decision ? decisionSize : nodeWidth;
-      const height2 = decision ? decisionSize : nodeHeight;
-      const x = padding + 64 + node.rank * (nodeWidth + rankGap) + (nodeWidth - width2) / 2;
-      const y = lane.y + laneHeaderHeight + node.slot * (nodeHeight + 54);
-      return { ...node, x, y, width: width2, height: height2 };
+      const heights = laneMetrics[node.laneIndex].heights;
+      const slotTop = heights.slice(0, node.slot).reduce((sum, value) => sum + value + 54, 0);
+      const x = padding + 64 + node.rank * (nodeWidth + rankGap) + (nodeWidth - node.width) / 2;
+      const y = lane.y + laneHeaderHeight + slotTop + (heights[node.slot] - node.height) / 2;
+      return { ...node, x, y };
     });
     const byId = new Map(nodes.map((node) => [node.id, node]));
     const routeUse = /* @__PURE__ */ new Map();
+    const lanesBottom = Math.max(padding, ...lanes.map((lane) => lane.y + lane.height));
+    const recoveryChannels = diagram.edges.filter((edge) => edge.style !== "alignment" && edge.recovery).map((edge) => edge.id);
+    const recoveryGutter = recoveryChannels.length ? recoveryLane + recoveryChannels.length * recoveryStep : 0;
+    const rows = [...new Set(nodes.map((node) => node.y))].sort((a, b) => a - b);
+    const detourBands = rows.slice(0, -1).map((top, index) => {
+      const rowBottom = Math.max(...nodes.filter((node) => node.y === top).map((node) => node.y + node.height));
+      return (rowBottom + rows[index + 1]) / 2;
+    }).filter((band) => nodes.every((node) => band <= node.y || band >= node.y + node.height));
+    detourBands.push(lanesBottom + recoveryLane + recoveryChannels.length * recoveryStep + recoveryStep);
     const edges = diagram.edges.filter((edge) => edge.style !== "alignment").map((edge) => {
       const from = byId.get(edge.from);
       const to = byId.get(edge.to);
       if (!from || !to) return { ...edge, points: [] };
       if (edge.recovery) {
-        const recoveryY = Math.max(...lanes.map((lane) => lane.y + lane.height)) - 18;
-        const start2 = { x: from.x + from.width / 2, y: from.y + from.height };
-        const end2 = { x: to.x + to.width / 2, y: to.y + to.height };
-        return { ...edge, points: [start2, { x: start2.x, y: recoveryY }, { x: end2.x, y: recoveryY }, end2] };
+        const channel = Math.max(0, recoveryChannels.indexOf(edge.id));
+        const recoveryY = lanesBottom + recoveryLane + channel * recoveryStep;
+        const gutter = 36 + channel * 12;
+        const exitX = from.x - gutter - (from.x === to.x ? 16 : 0);
+        const enterX = to.x - gutter;
+        const start2 = { x: from.x, y: from.y + from.height / 2 };
+        const end2 = { x: to.x, y: to.y + to.height / 2 };
+        return { ...edge, points: [
+          start2,
+          { x: exitX, y: start2.y },
+          { x: exitX, y: recoveryY },
+          { x: enterX, y: recoveryY },
+          { x: enterX, y: end2.y },
+          end2
+        ] };
       }
       if (edge.handoff) {
         const movingDown = to.y > from.y;
         const start2 = { x: from.x + from.width / 2, y: movingDown ? from.y + from.height : from.y };
         const end2 = { x: to.x + to.width / 2, y: movingDown ? to.y : to.y + to.height };
         const midY = (start2.y + end2.y) / 2;
-        return { ...edge, points: [start2, { x: start2.x, y: midY }, { x: end2.x, y: midY }, end2] };
+        const direct = [start2, { x: start2.x, y: midY }, { x: end2.x, y: midY }, end2];
+        if (!crossesNode(direct, nodes, [edge.from, edge.to])) return { ...edge, points: direct };
+        const fromLane = lanes[from.laneIndex], toLane = lanes[to.laneIndex];
+        const upper = fromLane.y <= toLane.y ? fromLane : toLane;
+        const lower = fromLane.y <= toLane.y ? toLane : fromLane;
+        const bandY = upper === lower ? midY : (upper.y + upper.height + lower.y) / 2;
+        const exitX = from.x + from.width + rankGap / 2;
+        const enterX = to.x + to.width + rankGap / 2;
+        return { ...edge, points: [
+          { x: from.x + from.width, y: from.y + from.height / 2 },
+          { x: exitX, y: from.y + from.height / 2 },
+          { x: exitX, y: bandY },
+          { x: enterX, y: bandY },
+          { x: enterX, y: to.y + to.height / 2 },
+          { x: to.x + to.width, y: to.y + to.height / 2 }
+        ] };
       }
       const reverse = to.x <= from.x;
       const start = { x: reverse ? from.x : from.x + from.width, y: from.y + from.height / 2 };
@@ -169,14 +267,41 @@
       const routeKey = `${Math.min(from.rank, to.rank)}:${Math.max(from.rank, to.rank)}`;
       const routeIndex = routeUse.get(routeKey) || 0;
       routeUse.set(routeKey, routeIndex + 1);
-      const bendOffset = routeIndex * 12;
-      const midX = reverse ? Math.min(start.x, end.x) - 36 - bendOffset : (start.x + end.x) / 2 + bendOffset;
+      const corridor = reverse ? [Math.min(start.x, end.x) - rankGap + 6, Math.min(start.x, end.x) - 6] : [Math.min(start.x, end.x) + 6, Math.max(start.x, end.x) - 6];
+      const spread = Math.ceil(routeIndex / 2) * 12 * (routeIndex % 2 ? -1 : 1);
+      const centre = reverse ? (corridor[0] + corridor[1]) / 2 : (start.x + end.x) / 2;
+      const low = Math.min(...corridor), high = Math.max(...corridor);
+      const clamp = (value) => Math.min(Math.max(value, low), high);
+      const candidates = [clamp(centre + spread)];
+      for (let offset = 6; offset <= high - low; offset += 6) candidates.push(clamp(centre + spread - offset), clamp(centre + spread + offset));
+      const route = candidates.find((midX2) => !crossesNode([start, { x: midX2, y: start.y }, { x: midX2, y: end.y }, end], nodes, [edge.from, edge.to]));
+      if (route !== void 0) return { ...edge, points: [start, { x: route, y: start.y }, { x: route, y: end.y }, end] };
+      const detour = detourBands.map((band) => [
+        start,
+        { x: from.x + from.width + rankGap / 2, y: start.y },
+        { x: from.x + from.width + rankGap / 2, y: band },
+        { x: to.x - rankGap / 2, y: band },
+        { x: to.x - rankGap / 2, y: end.y },
+        end
+      ]).find((points2) => !crossesNode(points2, nodes, [edge.from, edge.to]));
+      if (detour) return { ...edge, points: detour };
+      const midX = clamp(centre + spread);
       return { ...edge, points: [start, { x: midX, y: start.y }, { x: midX, y: end.y }, end] };
     });
     const maxRank = Math.max(0, ...nodes.map((node) => node.rank));
-    const width = Math.max(980, padding * 2 + 64 + (maxRank + 1) * nodeWidth + maxRank * rankGap + 36);
-    const height = Math.max(360, (lanes.at(-1)?.y || padding) + (lanes.at(-1)?.height || 220) + padding);
-    return { ...diagram, lanes, nodes, edges, width, height, nodeWidth, nodeHeight, laneGap, laneHeaderHeight, titleHeight, titleGap, padding };
+    const points = edges.flatMap((edge) => edge.points || []);
+    const labelExtents = edges.filter((edge) => edge.label && edge.points?.length).map((edge) => {
+      const anchor = edge.points[2] || edge.points[1];
+      const glyphs = [...edge.label].reduce((sum, char) => sum + (/[　-鿿＀-￯]/.test(char) ? 14 : 8), 0);
+      return anchor.x + 7 + glyphs;
+    });
+    const contentRight = Math.max(0, ...nodes.map((node) => node.x + node.width), ...points.map((point) => point.x), ...labelExtents);
+    const contentBottom = Math.max(0, ...nodes.map((node) => node.y + node.height), ...points.map((point) => point.y));
+    const rankWidth = padding * 2 + 64 + (maxRank + 1) * nodeWidth + maxRank * rankGap + 36;
+    const laneBottom = (lanes.at(-1)?.y || padding) + (lanes.at(-1)?.height || 220) + recoveryGutter;
+    const width = Math.max(980, rankWidth, contentRight + padding);
+    const height = Math.max(360, laneBottom + padding, contentBottom + padding);
+    return { ...diagram, lanes, nodes, edges, width, height, nodeWidth, nodeHeight, laneGap, laneHeaderHeight, titleHeight, titleGap, padding, recoveryGutter };
   }
   function partitionDiagram(diagram, maxNodes = 18) {
     if (diagram.nodes.length <= maxNodes) return [{ ...diagram, page: 1, pageCount: 1 }];
@@ -223,32 +348,27 @@
   }
 
   // components/flow/AutoFlowDiagram.jsx
-  var TONES2 = {
-    neutral: ["var(--flow-formal-system-fill)", "transparent", "#525252"],
-    primary: ["var(--flow-formal-user-fill)", "var(--flow-formal-blue-line)", "var(--flow-formal-blue-line)"],
-    category: ["var(--flow-formal-system-fill)", "transparent", "#525252"],
-    success: ["var(--flow-formal-system-fill)", "var(--flow-formal-success)", "#525252"],
-    danger: ["var(--flow-formal-system-fill)", "var(--flow-formal-danger)", "#525252"],
-    warning: ["var(--flow-formal-system-fill)", "transparent", "#525252"]
-  };
+  var STROKE = { success: "var(--flow-formal-success)", danger: "var(--flow-formal-danger)" };
   function pathFromPoints(points = []) {
     return points.map((point, index) => `${index ? "L" : "M"}${point.x},${point.y}`).join(" ");
+  }
+  function semanticTone(tone) {
+    return tone === "danger" || tone === "success" ? tone : "neutral";
   }
   function FlowPage({ diagram }) {
     const layout = react_default.useMemo(() => layoutDiagram(diagram), [diagram]);
     const byId = new Map(layout.nodes.map((node) => [node.id, node]));
     const marker = `arrow-${diagram.id.replace(/[^a-z0-9]/gi, "-")}`;
-    return /* @__PURE__ */ react_default.createElement("section", { className: "flowcraft-auto-page flowcraft-formal-flow", "aria-label": diagram.title, style: { minWidth: layout.width, height: layout.height, position: "relative", overflow: "clip", background: "#fff", contentVisibility: "auto", containIntrinsicSize: `auto ${layout.width}px auto ${layout.height}px` } }, /* @__PURE__ */ react_default.createElement("header", { className: "flowcraft-section-title", style: { position: "absolute", left: layout.padding, right: layout.padding, top: layout.padding, height: layout.titleHeight, minHeight: 0, boxSizing: "border-box" } }, diagram.title), layout.lanes.map((lane) => /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-formal-lane", "data-lane": lane.type, key: lane.id, style: { position: "absolute", left: layout.padding, right: layout.padding, top: lane.y, height: lane.height } }, /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-lane-heading", style: { position: "absolute", left: 14, top: 14 } }, /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-lane-index" }, lane.index), /* @__PURE__ */ react_default.createElement("span", null, lane.label)))), /* @__PURE__ */ react_default.createElement("svg", { "aria-hidden": "true", width: layout.width, height: layout.height, style: { position: "absolute", inset: 0, overflow: "visible" } }, /* @__PURE__ */ react_default.createElement("defs", null, /* @__PURE__ */ react_default.createElement("marker", { id: marker, markerWidth: "8", markerHeight: "8", refX: "7", refY: "4", orient: "auto" }, /* @__PURE__ */ react_default.createElement("path", { d: "M0,0 L8,4 L0,8 Z", fill: "context-stroke" }))), layout.edges.map((edge) => {
-      const semanticTone = edge.tone === "danger" ? "danger" : edge.tone === "success" ? "success" : "neutral";
-      const stroke = semanticTone === "danger" ? "var(--flow-formal-danger)" : semanticTone === "success" ? "var(--flow-formal-success)" : edge.handoff ? "#8b8b8b" : "var(--flow-formal-line)";
+    return /* @__PURE__ */ react_default.createElement("section", { className: "flowcraft-auto-page flowcraft-formal-flow", "aria-label": diagram.title, style: { minWidth: layout.width, height: layout.height, position: "relative", overflow: "clip", background: "#fff", contentVisibility: "auto", containIntrinsicSize: `auto ${layout.width}px auto ${layout.height}px` } }, /* @__PURE__ */ react_default.createElement("header", { className: "flowcraft-section-title", style: { position: "absolute", left: layout.padding, right: layout.padding, top: layout.padding, height: layout.titleHeight, minHeight: 0, boxSizing: "border-box" } }, diagram.title), layout.lanes.map((lane) => /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-formal-lane", "data-lane": lane.type, key: lane.id, style: { position: "absolute", left: layout.padding, right: layout.padding, top: lane.y, height: lane.height } }, /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-lane-heading", style: { position: "absolute", left: 14, top: 14 } }, /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-lane-index" }, lane.index), /* @__PURE__ */ react_default.createElement("span", null, lane.label)))), /* @__PURE__ */ react_default.createElement("svg", { "aria-hidden": "true", width: layout.width, height: layout.height, style: { position: "absolute", inset: 0, overflow: "visible" } }, /* @__PURE__ */ react_default.createElement("defs", null, ["neutral", "success", "danger"].map((name) => /* @__PURE__ */ react_default.createElement("marker", { key: name, id: `${marker}-${name}`, markerWidth: "8", markerHeight: "8", refX: "7", refY: "4", orient: "auto" }, /* @__PURE__ */ react_default.createElement("path", { d: "M0,0 L8,4 L0,8 Z", fill: STROKE[name] || "var(--flow-formal-line)" })))), layout.edges.map((edge) => {
+      const semantic = semanticTone(edge.tone);
+      const stroke = STROKE[semantic] || (edge.handoff ? "var(--flow-formal-handoff)" : "var(--flow-formal-line)");
       const labelPoint = edge.points[2] || edge.points[1];
-      return /* @__PURE__ */ react_default.createElement("g", { key: edge.id }, /* @__PURE__ */ react_default.createElement("path", { d: pathFromPoints(edge.points), fill: "none", stroke, strokeWidth: "1.25", strokeDasharray: edge.recovery || edge.style === "dashed" ? "6 5" : void 0, markerEnd: `url(#${marker})` }), edge.label && labelPoint && /* @__PURE__ */ react_default.createElement("text", { className: "flowcraft-branch-label", "data-tone": semanticTone, x: labelPoint.x + 7, y: labelPoint.y - 7 }, edge.label));
+      return /* @__PURE__ */ react_default.createElement("g", { key: edge.id }, /* @__PURE__ */ react_default.createElement("path", { d: pathFromPoints(edge.points), fill: "none", stroke, strokeWidth: "1.25", strokeDasharray: edge.recovery || edge.style === "dashed" ? "6 5" : void 0, markerEnd: `url(#${marker}-${semantic})` }), edge.label && labelPoint && /* @__PURE__ */ react_default.createElement("text", { className: "flowcraft-branch-label", "data-tone": semantic, x: labelPoint.x + 7, y: labelPoint.y - 7 }, edge.label));
     })), layout.nodes.map((node) => {
-      const [background, border, color] = TONES2[node.tone] || TONES2.neutral;
       const decision = node.kind === "decision" || node.shape === "decision";
       if (decision) return /* @__PURE__ */ react_default.createElement("div", { key: node.id, role: "listitem", "data-node-kind": node.kind, className: "flowcraft-decision-diamond", style: { position: "absolute", left: node.x, top: node.y, width: node.width, height: node.height } }, /* @__PURE__ */ react_default.createElement("span", null, node.label));
       const userRole = node.laneType === "user" || layout.lanes[node.laneIndex]?.type === "user";
-      return /* @__PURE__ */ react_default.createElement("div", { key: node.id, role: "listitem", "data-node-kind": node.kind, "data-role": userRole ? "user" : "system", "data-tone": node.tone, className: "flowcraft-formal-node", style: { position: "absolute", left: node.x, top: node.y, width: node.width, height: node.height, background, borderColor: userRole ? "var(--flow-formal-blue-line)" : border, color: userRole ? "var(--flow-formal-blue-line)" : color } }, node.label);
+      return /* @__PURE__ */ react_default.createElement("div", { key: node.id, role: "listitem", "data-node-kind": node.kind, "data-role": userRole ? "user" : "system", "data-tone": node.tone, className: "flowcraft-formal-node", style: { position: "absolute", left: node.x, top: node.y, width: node.width, height: node.height } }, node.label);
     }));
   }
   function AutoFlowDiagram({ diagram, maxNodesPerPage = 18, showLegend = true }) {
@@ -337,13 +457,13 @@
   }
 
   // components/flow/DecisionNode.jsx
-  var TONES3 = {
+  var TONES2 = {
     neutral: { bg: "var(--surface-sunken)", fg: "var(--text-primary)", border: "var(--border-strong)" },
     primary: { bg: "var(--accent-primary-soft)", fg: "var(--accent-primary-ink)", border: "var(--accent-primary)" },
     category: { bg: "var(--accent-category-soft)", fg: "var(--accent-category-ink)", border: "var(--accent-category)" }
   };
   function DecisionNode({ label, tone = "neutral", width = 112, shape = "diamond" }) {
-    const t = TONES3[tone] || TONES3.primary;
+    const t = TONES2[tone] || TONES2.primary;
     if (shape === "diamond") return /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-decision-diamond", style: { width, height: width } }, /* @__PURE__ */ react_default.createElement("span", null, label));
     return /* @__PURE__ */ react_default.createElement("div", { style: {
       width,
@@ -437,13 +557,13 @@
   }
 
   // components/flow/FlowGroup.jsx
-  var TONES4 = { neutral: "var(--surface-sunken)", primary: "var(--accent-primary-soft)", success: "var(--accent-success-soft)", danger: "var(--accent-danger-soft)" };
+  var TONES3 = { neutral: "var(--surface-sunken)", primary: "var(--accent-primary-soft)", success: "var(--accent-success-soft)", danger: "var(--accent-danger-soft)" };
   function FlowGroup({ title, subtitle, tone = "neutral", children, direction = "horizontal", style }) {
-    return /* @__PURE__ */ react_default.createElement("section", { style: { padding: "var(--flow-group-padding)", borderRadius: "var(--radius-lg)", background: TONES4[tone] || TONES4.neutral, border: "1px solid var(--border-default)", ...style } }, (title || subtitle) && /* @__PURE__ */ react_default.createElement("header", { style: { marginBottom: "var(--space-4)" } }, title && /* @__PURE__ */ react_default.createElement("div", { style: { fontWeight: 700, fontSize: "var(--text-body-lg)" } }, title), subtitle && /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: 4, color: "var(--text-secondary)", fontSize: "var(--text-caption)" } }, subtitle)), /* @__PURE__ */ react_default.createElement("div", { "data-flow-row": true, style: { display: "flex", flexDirection: direction === "vertical" ? "column" : "row", alignItems: direction === "vertical" ? "stretch" : "center", gap: "var(--density-group-gap)" } }, children));
+    return /* @__PURE__ */ react_default.createElement("section", { style: { padding: "var(--flow-group-padding)", borderRadius: "var(--radius-lg)", background: TONES3[tone] || TONES3.neutral, border: "1px solid var(--border-default)", ...style } }, (title || subtitle) && /* @__PURE__ */ react_default.createElement("header", { style: { marginBottom: "var(--space-4)" } }, title && /* @__PURE__ */ react_default.createElement("div", { style: { fontWeight: 700, fontSize: "var(--text-body-lg)" } }, title), subtitle && /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: 4, color: "var(--text-secondary)", fontSize: "var(--text-caption)" } }, subtitle)), /* @__PURE__ */ react_default.createElement("div", { "data-flow-row": true, style: { display: "flex", flexDirection: direction === "vertical" ? "column" : "row", alignItems: direction === "vertical" ? "stretch" : "center", gap: "var(--density-group-gap)" } }, children));
   }
 
   // components/flow/FlowNode.jsx
-  var TONES5 = {
+  var TONES4 = {
     neutral: { badgeBg: "var(--surface-sunken)", badgeFg: "var(--text-secondary)", ring: "var(--border-strong)" },
     primary: { badgeBg: "var(--accent-primary)", badgeFg: "var(--text-on-accent)", ring: "var(--accent-primary)" },
     success: { badgeBg: "var(--accent-success)", badgeFg: "var(--text-on-accent)", ring: "var(--accent-success)" },
@@ -462,7 +582,7 @@
     role,
     visualStyle = "formal"
   }) {
-    const t = TONES5[tone] || TONES5.neutral;
+    const t = TONES4[tone] || TONES4.neutral;
     if (visualStyle === "formal" && variant !== "solid") {
       return /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-formal-node", "data-tone": tone, "data-role": role, style: { width, flexShrink: 0 } }, /* @__PURE__ */ react_default.createElement("span", null, label), sublabel && /* @__PURE__ */ react_default.createElement("small", { style: { display: "block", marginTop: 4, fontWeight: 400 } }, sublabel));
     }
@@ -559,17 +679,17 @@
   }
 
   // components/flow/StepCard.jsx
-  var TONES6 = { neutral: ["var(--surface-card)", "var(--border-default)"], primary: ["var(--accent-primary-soft)", "var(--accent-primary)"], success: ["var(--accent-success-soft)", "var(--accent-success)"], danger: ["var(--accent-danger-soft)", "var(--accent-danger)"] };
+  var TONES5 = { neutral: ["var(--surface-card)", "var(--border-default)"], primary: ["var(--accent-primary-soft)", "var(--accent-primary)"], success: ["var(--accent-success-soft)", "var(--accent-success)"], danger: ["var(--accent-danger-soft)", "var(--accent-danger)"] };
   function StepCard({ index, title, subtitle, steps = [], tone = "neutral", status, width = 260 }) {
-    const [bg, border] = TONES6[tone] || TONES6.neutral;
+    const [bg, border] = TONES5[tone] || TONES5.neutral;
     return /* @__PURE__ */ react_default.createElement("article", { style: { width, flexShrink: 0, borderRadius: "var(--radius-md)", border: `1px solid ${border}`, background: bg, boxShadow: "var(--shadow-card)", overflow: "hidden" } }, /* @__PURE__ */ react_default.createElement("header", { style: { display: "flex", gap: "var(--space-3)", padding: "var(--density-node-padding)", background: "var(--surface-card)", borderBottom: "1px solid var(--border-default)" } }, index !== void 0 && /* @__PURE__ */ react_default.createElement("span", { style: { width: 26, height: 26, borderRadius: "50%", display: "grid", placeItems: "center", background: border, color: "var(--text-on-accent)", fontSize: "var(--text-caption)", fontWeight: 700, flexShrink: 0 } }, index), /* @__PURE__ */ react_default.createElement("div", null, /* @__PURE__ */ react_default.createElement("div", { style: { fontWeight: 700, lineHeight: "var(--leading-tight)" } }, title), subtitle && /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: 4, color: "var(--text-secondary)", fontSize: "var(--text-caption)" } }, subtitle))), steps.length > 0 && /* @__PURE__ */ react_default.createElement("ol", { style: { margin: 0, padding: "var(--space-4) var(--space-5) var(--space-4) 34px", color: "var(--text-secondary)", fontSize: "var(--text-body-sm)", lineHeight: "var(--leading-normal)" } }, steps.map((step, i) => /* @__PURE__ */ react_default.createElement("li", { key: i, style: { marginBottom: i === steps.length - 1 ? 0 : 6 } }, step))), status && /* @__PURE__ */ react_default.createElement("footer", { style: { padding: "8px var(--space-4)", borderTop: "1px solid var(--border-default)", fontSize: "var(--text-caption)", color: "var(--text-secondary)" } }, status));
   }
 
   // components/flow/Swimlane.jsx
-  var TONES7 = { user: "var(--surface-sunken)", system: "var(--accent-primary-soft)", evidence: "var(--accent-success-soft)", error: "var(--accent-danger-soft)" };
+  var TONES6 = { user: "var(--surface-sunken)", system: "var(--accent-primary-soft)", evidence: "var(--accent-success-soft)", error: "var(--accent-danger-soft)" };
   function Swimlane({ label, description, tone = "user", index, variant = "formal", children, minHeight, style }) {
     if (variant === "formal") return /* @__PURE__ */ react_default.createElement("section", { className: "flowcraft-formal-lane", "data-lane": tone, style: { minHeight: minHeight || (tone === "user" ? 185 : 207), padding: "14px 24px 28px", boxSizing: "border-box", ...style } }, /* @__PURE__ */ react_default.createElement("header", { className: "flowcraft-lane-heading" }, index !== void 0 && /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-lane-index" }, index), /* @__PURE__ */ react_default.createElement("span", null, label), description && /* @__PURE__ */ react_default.createElement("small", { style: { color: "var(--text-secondary)", fontSize: "var(--text-caption)", fontWeight: 400, letterSpacing: 0 } }, description)), /* @__PURE__ */ react_default.createElement("div", { "data-flow-row": true, style: { display: "flex", alignItems: "center", gap: "var(--flow-gap-x)", padding: "28px 24px 0", overflowX: "auto" } }, children));
-    return /* @__PURE__ */ react_default.createElement("section", { "data-lane": tone, style: { display: "grid", gridTemplateColumns: "144px minmax(0,1fr)", minHeight: minHeight || "var(--density-lane-height)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-md)", overflow: "hidden", background: "var(--surface-card)", ...style } }, /* @__PURE__ */ react_default.createElement("header", { style: { padding: "var(--space-4)", background: TONES7[tone] || TONES7.user, borderRight: "1px solid var(--border-default)" } }, /* @__PURE__ */ react_default.createElement("div", { style: { fontWeight: 700, fontSize: "var(--text-body)" } }, label), description && /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: 5, color: "var(--text-secondary)", fontSize: "var(--text-caption)", lineHeight: "var(--leading-normal)" } }, description)), /* @__PURE__ */ react_default.createElement("div", { "data-flow-row": true, style: { display: "flex", alignItems: "center", gap: "var(--flow-gap-x)", padding: "var(--space-5)", overflowX: "auto" } }, children));
+    return /* @__PURE__ */ react_default.createElement("section", { "data-lane": tone, style: { display: "grid", gridTemplateColumns: "144px minmax(0,1fr)", minHeight: minHeight || "var(--density-lane-height)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-md)", overflow: "hidden", background: "var(--surface-card)", ...style } }, /* @__PURE__ */ react_default.createElement("header", { style: { padding: "var(--space-4)", background: TONES6[tone] || TONES6.user, borderRight: "1px solid var(--border-default)" } }, /* @__PURE__ */ react_default.createElement("div", { style: { fontWeight: 700, fontSize: "var(--text-body)" } }, label), description && /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: 5, color: "var(--text-secondary)", fontSize: "var(--text-caption)", lineHeight: "var(--leading-normal)" } }, description)), /* @__PURE__ */ react_default.createElement("div", { "data-flow-row": true, style: { display: "flex", alignItems: "center", gap: "var(--flow-gap-x)", padding: "var(--space-5)", overflowX: "auto" } }, children));
   }
 
   // components/flow/VSBadge.jsx
@@ -631,6 +751,19 @@
     } })));
   }
 
+  // components/wireframe/AnnotationCard.jsx
+  var CHIPS = {
+    interaction: "Interaction",
+    content: "Content",
+    note: "UX Note"
+  };
+  function AnnotationCard({ kind = "note", label, children, width }) {
+    return /* @__PURE__ */ react_default.createElement("article", { className: "flowcraft-annotation-card", "data-kind": kind, style: width ? { width } : void 0 }, /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-annotation-chip" }, label || CHIPS[kind] || CHIPS.note), /* @__PURE__ */ react_default.createElement("div", null, children));
+  }
+  function AnnotationRail({ children, width }) {
+    return /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-annotation-rail", style: width ? { width } : void 0 }, children);
+  }
+
   // components/wireframe/AnnotationOverlay.jsx
   function AnnotationOverlay({ label, x = "50%", y = "50%", tone = "note", children }) {
     const colors = { note: ["var(--annotation-note-soft)", "var(--annotation-note)"], content: ["var(--annotation-content-soft)", "var(--annotation-content)"], interaction: ["var(--annotation-interaction-soft)", "var(--annotation-interaction)"] };
@@ -654,8 +787,11 @@
   }
 
   // components/wireframe/FloatingTrigger.jsx
-  function FloatingTrigger({ label = "\u9078\u53D6\u6587\u5B57\u4EE5\u4E86\u89E3\u66F4\u591A", icon = "\u2726", expanded = true, onClick }) {
-    return /* @__PURE__ */ react_default.createElement("button", { type: "button", "aria-label": label, onClick, className: "flowcraft-motion", style: { height: 40, maxWidth: expanded ? 220 : 40, padding: expanded ? "0 13px" : 0, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: "var(--radius-pill)", border: "1px solid var(--border-strong)", background: "var(--surface-overlay)", color: "var(--text-primary)", boxShadow: "var(--shadow-elevated)", fontFamily: "var(--font-ui)", fontSize: "var(--text-caption)", fontWeight: 600, cursor: onClick ? "pointer" : "default", transition: "max-width 180ms ease,padding 180ms ease" } }, /* @__PURE__ */ react_default.createElement("span", { "aria-hidden": "true", style: { color: "var(--accent-primary)" } }, icon), expanded && /* @__PURE__ */ react_default.createElement("span", null, label));
+  function FloatingTrigger({ anchor, expanded = false, actions = ["\u89E3\u91CB\u9019\u6BB5", "\u5FEB\u901F\u63D0\u554F"], label = "Selection trigger", actionWidth = 58 }) {
+    if (!anchor) return null;
+    const right = anchor.x + anchor.width;
+    if (!expanded) return /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-wire-trigger", role: "img", "aria-label": label, style: { left: right - 4, top: anchor.y - 13 } });
+    return /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-wire-trigger-actions", role: "group", "aria-label": label, style: { left: right - actions.length * actionWidth, top: anchor.y - 34 } }, actions.map((action) => /* @__PURE__ */ react_default.createElement("span", { key: action, style: { width: actionWidth } }, action)));
   }
 
   // components/wireframe/MessageBubble.jsx
@@ -665,10 +801,25 @@
   }
 
   // components/wireframe/SelectionHighlight.jsx
-  function SelectionHighlight({ children, active = true, tone = "primary" }) {
-    const bg = tone === "highlight" ? "var(--accent-highlight)" : "var(--accent-primary-soft)";
-    const outline = tone === "highlight" ? "var(--accent-highlight-ink)" : "var(--accent-primary)";
-    return /* @__PURE__ */ react_default.createElement("mark", { style: { background: active ? bg : "transparent", color: "inherit", borderRadius: 3, boxShadow: active ? `0 0 0 1px ${outline}` : "none", padding: "1px 2px" } }, children);
+  function SelectionHighlight({ children, active = true, rect }) {
+    if (rect) {
+      const { x, y, width, height, bleedX = 3, bleedY = 5 } = rect;
+      return /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-wire-selection", "aria-hidden": "true", style: {
+        left: x - bleedX,
+        top: y - bleedY,
+        width: width + bleedX * 2,
+        height: height + bleedY * 2,
+        display: active ? "block" : "none"
+      } });
+    }
+    return /* @__PURE__ */ react_default.createElement("mark", { className: "flowcraft-wire-selection", style: {
+      position: "static",
+      display: "inline",
+      padding: "1px 2px",
+      color: "inherit",
+      background: active ? void 0 : "transparent",
+      border: active ? void 0 : 0
+    } }, children);
   }
 
   // components/wireframe/SidePanel.jsx
@@ -765,6 +916,14 @@
     } }), /* @__PURE__ */ react_default.createElement("div", { style: { flex: 1 } }, title ? /* @__PURE__ */ react_default.createElement("span", { style: { fontFamily: "var(--font-body)", fontSize: "var(--text-body)", fontWeight: 600, color: "var(--text-primary)" } }, title) : /* @__PURE__ */ react_default.createElement(WireText, { size: "heading", lines: 1, lastLineWidth: 40 })), trailing && /* @__PURE__ */ react_default.createElement("div", { style: { width: 20, height: 20, borderRadius: "50%", background: "var(--wire-block)" } }));
   }
 
+  // components/wireframe/WireStateBoard.jsx
+  function WireStateBoard({ children, label = "Wireframe states" }) {
+    return /* @__PURE__ */ react_default.createElement("section", { className: "flowcraft-wire-board", "aria-label": label }, children);
+  }
+  function WireState({ label, outcome = "happy", sourceNodeId, children, annotations }) {
+    return /* @__PURE__ */ react_default.createElement("article", { className: "flowcraft-wire-state", "data-source-node-id": sourceNodeId }, /* @__PURE__ */ react_default.createElement("header", { className: "flowcraft-wire-state-label", "data-outcome": outcome }, label), /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-wire-state-body" }, children, annotations));
+  }
+
   // lib/flow-ir.js
   var CLASS_KIND = {
     user: ["user-action", "primary"],
@@ -785,12 +944,15 @@
   function unquote(value = "") {
     return value.trim().replace(/^['"]|['"]$/g, "").replace(/<br\s*\/?>/gi, " / ");
   }
+  function laneTypeFrom(value) {
+    if (/system|automatic|background/.test(value)) return "system";
+    if (/evidence|source/.test(value)) return "evidence";
+    if (/error|failure/.test(value)) return "error";
+    if (/user|actor|customer/.test(value)) return "user";
+    return null;
+  }
   function laneType(id, label) {
-    const value = `${id} ${label}`.toLowerCase();
-    if (value.includes("user")) return "user";
-    if (value.includes("evidence") || value.includes("source")) return "evidence";
-    if (value.includes("error") || value.includes("failure")) return "error";
-    return "system";
+    return laneTypeFrom(String(id).toLowerCase()) || laneTypeFrom(String(label).toLowerCase()) || "system";
   }
   function shapeType(open) {
     if (open.startsWith("{")) return "decision";
@@ -891,11 +1053,15 @@
       edge.recovery = edge.style === "dashed" && (from.kind === "error" || from.kind === "fallback" || /retry|back|again|重試|返回|重新/i.test(edge.label));
       edge.tone = from.kind === "error" ? "danger" : to.tone === "success" ? "success" : edge.handoff ? "neutral" : from.tone;
     }
-    if (!lanes.length) lanes.push({ id: "main", label: metadata.kind === "system-reference" ? "System flow" : "Main flow", type: metadata.kind === "system-reference" ? "system" : "user", order: 0 });
+    if (!lanes.length) {
+      const fallback = { "system-reference": ["System flow", "system"], "function-map": ["Function map", "reference"] }[metadata.kind] || ["Main flow", "user"];
+      lanes.push({ id: "main", label: fallback[0], type: fallback[1], order: 0 });
+    }
     const nodes = [...nodeMap.values()].map((node) => {
       const lane = lanes.find((item) => item.id === node.lane);
+      const laneType2 = lane?.type || "user";
       const visibleToUser = node.kind === "user-action" || node.kind === "ui-feedback" || node.kind === "business-result" || node.kind === "error";
-      return { ...node, laneType: lane?.type || "user", visibleToUser, uiCandidate: visibleToUser };
+      return { ...node, laneType: laneType2, visibleToUser, uiCandidate: visibleToUser && laneType2 !== "reference" };
     });
     return { version: "1.0", id: metadata.id || slug(metadata.title || "flow"), title: metadata.title || "Flow", kind: metadata.kind || "user-flow", direction, lanes, nodes, edges };
   }
@@ -927,15 +1093,21 @@
       version: "1.0",
       source: document.source,
       flows: document.diagrams.filter((diagram) => diagram.kind === "user-flow").map((diagram) => {
-        const candidates = diagram.nodes.filter((node) => node.uiCandidate);
-        const touchpoints = candidates.map((node, index) => ({
-          id: `${diagram.id}-ui-${index + 1}`,
-          sourceNodeId: node.id,
-          label: node.label,
-          type: node.kind === "user-action" ? "interaction" : node.kind === "error" ? "error-state" : node.kind === "business-result" ? "result-state" : "feedback-state",
-          suggestedComponent: suggestWireframeComponent(node.label, node.kind),
-          reviewRequired: true
-        }));
+        const ranks = rankDiagram(diagram);
+        const declared = new Map(diagram.nodes.map((node, index) => [node.id, index]));
+        const candidates = diagram.nodes.filter((node) => node.uiCandidate).sort((a, b) => (ranks.get(a.id) || 0) - (ranks.get(b.id) || 0) || declared.get(a.id) - declared.get(b.id));
+        const touchpoints = candidates.map((node, index) => {
+          const type = touchpointType(node);
+          return {
+            id: `${diagram.id}-ui-${index + 1}`,
+            order: index + 1,
+            sourceNodeId: node.id,
+            label: node.label,
+            type,
+            suggestedComponent: suggestWireframeComponent(node.label, node.kind, type),
+            reviewRequired: true
+          };
+        });
         return {
           flowId: diagram.id,
           title: diagram.title,
@@ -946,9 +1118,17 @@
       })
     };
   }
-  function suggestWireframeComponent(label, kind) {
+  var SUPPRESSION = /不建立|不顯示|不送出|保留|維持|absent|suppress|no trigger|not shown|keep/i;
+  function touchpointType(node) {
+    if (node.kind === "user-action") return "interaction";
+    if (node.kind === "error") return SUPPRESSION.test(node.label) ? "blocked-state" : "error-state";
+    if (node.kind === "business-result") return "result-state";
+    return "feedback-state";
+  }
+  function suggestWireframeComponent(label, kind, type) {
     if (/不顯示.*trigger|no trigger/i.test(label)) return "BrowserFrame with absent trigger state";
     if (/trigger/i.test(label)) return "FloatingTrigger anchored to SelectionHighlight";
+    if (type === "blocked-state") return "Inline unchanged state on the originating surface";
     if (kind === "error") return "WireModal or inline error state";
     if (/選取|反白|selection/i.test(label)) return "SelectionHighlight + FloatingTrigger";
     if (/輸入|問題|submit|送出/i.test(label)) return "ChatPanel + WireInput + WireButton";
@@ -959,12 +1139,18 @@
   }
 
   // lib/wireframe-plan.js
+  var SURFACES = {
+    "host-page": { name: "Host website", frame: "BrowserFrame" },
+    "assistant-panel": { name: "AI assistant panel", frame: "SidePanel + ChatPanel" },
+    "modal-or-inline-error": { name: "Error presentation", frame: "WireModal or inline state" }
+  };
   function surfaceFor(touchpoint, previous = "host-page") {
     const hint = touchpoint.suggestedComponent || "";
-    if (/BrowserFrame|SelectionHighlight|FloatingTrigger/.test(hint)) return "host-page";
-    if (/SidePanel|ChatPanel|MessageBubble|WireInput/.test(hint)) return "assistant-panel";
-    if (/Modal/.test(hint)) return "modal-or-inline-error";
-    return previous;
+    if (touchpoint.type === "blocked-state") return { surface: previous, surfaceConfidence: "continues-previous" };
+    if (/BrowserFrame|SelectionHighlight|FloatingTrigger/.test(hint)) return { surface: "host-page", surfaceConfidence: "derived" };
+    if (/SidePanel|ChatPanel|MessageBubble|WireInput/.test(hint)) return { surface: "assistant-panel", surfaceConfidence: "derived" };
+    if (/Modal/.test(hint)) return { surface: "modal-or-inline-error", surfaceConfidence: "derived" };
+    return { surface: previous, surfaceConfidence: "assumed" };
   }
   function createWireframePlan(flowDocument) {
     const mapping = flowDocument.wireframeMapping;
@@ -975,17 +1161,32 @@
       flows: mapping.flows.map((flow) => {
         const surfaces = /* @__PURE__ */ new Map();
         let currentSurface = "host-page";
-        for (const touchpoint of flow.touchpoints) {
-          currentSurface = surfaceFor(touchpoint, currentSurface);
-          if (!surfaces.has(currentSurface)) surfaces.set(currentSurface, { id: currentSurface, name: currentSurface === "host-page" ? "Host website" : currentSurface === "assistant-panel" ? "AI assistant panel" : "Error presentation", frame: currentSurface === "host-page" ? "BrowserFrame" : currentSurface === "assistant-panel" ? "SidePanel + ChatPanel" : "WireModal or inline state", states: [] });
-          surfaces.get(currentSurface).states.push({ id: touchpoint.id, sourceNodeId: touchpoint.sourceNodeId, label: touchpoint.label, type: touchpoint.type, component: touchpoint.suggestedComponent, confidence: "suggested", requiresDesignReview: true });
+        const sequence = flow.touchpoints.map((touchpoint, index) => {
+          const { surface, surfaceConfidence } = surfaceFor(touchpoint, currentSurface);
+          currentSurface = surface;
+          return {
+            step: index + 1,
+            id: touchpoint.id,
+            sourceNodeId: touchpoint.sourceNodeId,
+            label: touchpoint.label,
+            type: touchpoint.type,
+            surface,
+            surfaceConfidence,
+            component: touchpoint.suggestedComponent,
+            confidence: "suggested",
+            requiresDesignReview: true
+          };
+        });
+        for (const state of sequence) {
+          if (!surfaces.has(state.surface)) surfaces.set(state.surface, { id: state.surface, ...SURFACES[state.surface], states: [] });
+          surfaces.get(state.surface).states.push(state);
         }
         const ordered = [...surfaces.values()];
         const transitions = [];
         for (let index = 1; index < flow.touchpoints.length; index += 1) {
           transitions.push({ from: flow.touchpoints[index - 1].id, to: flow.touchpoints[index].id, trigger: flow.touchpoints[index - 1].type === "interaction" ? "user action" : "system feedback", requiresReview: true });
         }
-        return { flowId: flow.flowId, title: flow.title, surfaces: ordered, transitions, excludedBackgroundBehavior: flow.backgroundNodes, qualityGate: [...flow.qualityGate, "A designer confirms where one screen ends and another begins", "All required states are shown directly in review output rather than hidden behind tabs", "Contextual actions are anchored to the content that triggered them", "A stable edge is reserved for later assistant-panel expansion", "Loading, empty, error, and success states are represented when applicable"] };
+        return { flowId: flow.flowId, title: flow.title, sequence, surfaces: ordered, transitions, excludedBackgroundBehavior: flow.backgroundNodes, qualityGate: [...flow.qualityGate, "A designer confirms where one screen ends and another begins", "All required states are shown directly in review output rather than hidden behind tabs", "Contextual actions are anchored to the content that triggered them", "A stable edge is reserved for later assistant-panel expansion", "Loading, empty, error, and success states are represented when applicable"] };
       })
     };
   }
@@ -1000,6 +1201,9 @@
         }
       }
       if (flow.excludedBackgroundBehavior.some((node) => /顯示|開啟|回答|錯誤/.test(node.label))) findings.push({ severity: "warning", flowId: flow.flowId, message: "Some background nodes may contain visible UI feedback; review lane classification." });
+      for (const state of flow.sequence || []) {
+        if (state.surfaceConfidence === "assumed") findings.push({ severity: "warning", flowId: flow.flowId, stateId: state.id, message: `"${state.label}" was assumed to stay on ${state.surface}; confirm which surface it belongs to.` });
+      }
     }
     return { valid: !findings.some((item) => item.severity === "error"), findings };
   }

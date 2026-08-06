@@ -86,8 +86,16 @@
       "sourcePath": "components/frames/DeviceFrame.jsx"
     },
     {
+      "name": "AnnotationCard",
+      "sourcePath": "components/wireframe/AnnotationCard.jsx"
+    },
+    {
       "name": "AnnotationOverlay",
       "sourcePath": "components/wireframe/AnnotationOverlay.jsx"
+    },
+    {
+      "name": "AnnotationRail",
+      "sourcePath": "components/wireframe/AnnotationCard.jsx"
     },
     {
       "name": "BrowserFrame",
@@ -140,6 +148,14 @@
     {
       "name": "WireNavBar",
       "sourcePath": "components/wireframe/WireNavBar.jsx"
+    },
+    {
+      "name": "WireState",
+      "sourcePath": "components/wireframe/WireStateBoard.jsx"
+    },
+    {
+      "name": "WireStateBoard",
+      "sourcePath": "components/wireframe/WireStateBoard.jsx"
     },
     {
       "name": "WireText",

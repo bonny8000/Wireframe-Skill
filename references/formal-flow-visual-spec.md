@@ -43,9 +43,14 @@ This is the default visual contract for review-ready Flowcraft diagrams. It is b
 
 ## Flow-to-wireframe continuity
 
+The wireframe side has its own contract in `formal-wireframe-visual-spec.md`.
+The rules below are the ones that bind the two together.
+
 - Only user actions and perceivable feedback become wireframe states. System nodes remain annotations or implementation references.
 - Show every wireframe state directly on the page for review; do not hide required states behind tabs.
 - Use complete browser or application frames for each meaningful state.
 - Anchor a contextual selection action to the selected content, normally at its upper-right or end edge.
 - Reserve the same side for the future assistant conversation panel so Flow 1 can expand into later Explain and Ask flows without relocating the trigger.
 - Place states in flow order and label each state with the source flow node. Keep automatic processing in a separate annotation rail.
+- Label a state with the condition that produced it, not the screen it lives on, and outline fail modes in black so the happy path stays visually distinct.
+- Give every note an owner: `Interaction`, `Content`, or `UX Note`. A note nobody owns does not get built.

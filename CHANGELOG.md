@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0
+
+- Added a formal wireframe visual contract in `references/formal-wireframe-visual-spec.md`, derived from the production Selection-to-AIA board, plus `styles/formal-wireframe.css` and wireframe board tokens.
+- Added `WireStateBoard`, `WireState`, `AnnotationCard`, and `AnnotationRail`. UX specification notes now carry an owner chip (`Interaction`, `Content`, `UX Note`).
+- Changed `SelectionHighlight` and `FloatingTrigger` to the real selection/trigger language: bleeding selection fill, 13 px collapsed trigger dot anchored to the selection's upper-right, and joined actions expanding from the same anchor.
+- Added `examples/aia-user-flows.md` and `examples/flow-1-selection-trigger.board.json` as the committed sources for every generated example, plus `npm run build:examples`.
+- Changed `npm run validate` to rebuild the examples and fail when the committed output no longer matches the pipeline.
+- Changed the static renderer to inline the design system stylesheet instead of restating it, and `AutoFlowDiagram` to select appearance through `data-role`/`data-tone` rather than inline styles. The two renderers previously disagreed about a success node inside the user lane.
+- Fixed rank collapse on cyclic flows: back edges are excluded from ranking, so a resubmission loop no longer pushes every node into one column.
+- Fixed connector routing: channels are clamped to the corridor between rank columns, handoffs and rank-skipping edges detour around blocking nodes, and recovery routes travel below every lane in inter-rank gutters.
+- Fixed decision diamonds sized smaller than their own labels, and lane heights that ignored the nodes actually placed in them.
+- Fixed `laneType` reading "User Action" inside a system lane label as a user lane, and function maps inheriting the user-action treatment.
+- Fixed wireframe plans that lost flow order; plans now emit a `sequence`, distinguish `blocked-state` from `error-state`, and record whether each surface was derived or assumed.
+- Added layout invariants to `npm test` — canvas containment, connector/node collisions, lane containment, recovery placement — checked on the fixture and on every diagram in the shipped example.
+
 ## 0.4.0
 
 - Added a formal flow visual contract derived from the supplied review reference.

@@ -1,0 +1,219 @@
+/* Formal wireframe board — the wireframe counterpart to formal-flow.css.
+   One row of states, read left to right, each state a labelled frame with its
+   UX specification annotated in the gutter beside it. */
+
+.flowcraft-wire-board{
+  display:flex;
+  align-items:flex-start;
+  gap:var(--wire-state-gap);
+  padding:32px;
+  background:#fdfdfd;
+  font-family:var(--font-ui);
+}
+
+.flowcraft-wire-state{
+  flex:none;
+  display:grid;
+  grid-template-rows:var(--wire-state-label-height) 1fr;
+  row-gap:var(--wire-state-label-gap);
+  width:var(--wire-state-width);
+}
+
+/* The state label is the flow's section title reused: same height, radius and
+   type, so a reviewer reads the wireframe state and the flow node it came from
+   as one thing. The outline is the only thing that changes, and it carries the
+   outcome — an ordinary state is on the happy path, a fail mode is not. */
+.flowcraft-wire-state-label{
+  display:grid;
+  place-items:center;
+  padding:11px 36px;
+  border-radius:10px;
+  outline:1px solid var(--wire-state-normal);
+  outline-offset:-1px;
+  color:var(--wire-state-normal);
+  font:600 20px/1.5 var(--font-diagram);
+  text-align:center;
+  text-wrap:balance;
+}
+
+.flowcraft-wire-state-label[data-outcome='fail']{
+  outline-color:var(--wire-state-fail);
+  color:var(--wire-state-fail);
+}
+
+.flowcraft-wire-state-body{
+  display:flex;
+  align-items:flex-start;
+  gap:32px;
+}
+
+/* --- Frame ------------------------------------------------------------- */
+
+.flowcraft-wire-frame{
+  position:relative;
+  flex:none;
+  width:var(--wire-state-width);
+  height:var(--wire-state-height);
+  overflow:hidden;
+  border-radius:var(--wire-frame-radius);
+  outline:1px solid var(--wire-frame-border);
+  outline-offset:-1px;
+  background:var(--wire-page);
+}
+
+.flowcraft-wire-chrome{
+  position:absolute;
+  inset-inline:15px;
+  top:17px;
+  height:21px;
+  display:flex;
+  align-items:center;
+  padding-inline:15px;
+  border-radius:10px;
+  background:var(--wire-chrome);
+  color:var(--wire-url-ink);
+  font:700 9px/1.5 var(--font-ui);
+  letter-spacing:.03em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.flowcraft-wire-title{
+  position:absolute;
+  left:30px;
+  top:53px;
+  color:#000;
+  font:600 13px/1.5 var(--font-ui);
+}
+
+/* A wireframe is deliberately colourless. Bands, bars and blocks are the only
+   page content, so any colour that does appear reads as a real touchpoint. */
+.flowcraft-wire-band{position:absolute;background:var(--wire-band)}
+.flowcraft-wire-bar{position:absolute;border-radius:var(--wire-bar-radius);background:var(--wire-body-bar)}
+.flowcraft-wire-bar[data-weight='heading']{background:var(--wire-heading-bar)}
+.flowcraft-wire-scrollbar{position:absolute;width:7px;height:7px;background:var(--wire-scroll-dot)}
+
+/* The collapsed assistant rail. Flow 1 never opens it, but it is reserved on
+   every state so later Explain and Ask flows can expand into the same edge
+   without moving the trigger. */
+.flowcraft-wire-rail{
+  position:absolute;
+  inset-block:0;
+  right:0;
+  width:var(--wire-rail-width);
+  border-radius:var(--wire-frame-radius);
+  background:var(--wire-page);
+}
+
+/* --- Selection and trigger --------------------------------------------- */
+
+.flowcraft-wire-selection{
+  position:absolute;
+  border-radius:5px;
+  border:1px solid var(--wire-selection-border);
+  background:var(--wire-selection-fill);
+  backdrop-filter:blur(2px);
+}
+
+/* Collapsed: a dot at the upper-right of the selection, small enough not to
+   cover what the user just picked. */
+.flowcraft-wire-trigger{
+  position:absolute;
+  width:13px;
+  height:13px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  background:var(--wire-trigger);
+}
+
+.flowcraft-wire-trigger::after{
+  content:'';
+  width:7px;
+  height:7px;
+  border-radius:1px;
+  background:var(--wire-trigger-glyph);
+}
+
+/* Expanded: two joined actions, anchored to the same upper-right edge so the
+   control never relocates between states. */
+.flowcraft-wire-trigger-actions{
+  position:absolute;
+  display:flex;
+}
+
+.flowcraft-wire-trigger-actions>span{
+  display:grid;
+  place-items:center;
+  height:21px;
+  padding-inline:9px;
+  border:.5px solid var(--wire-trigger-border);
+  background:var(--wire-trigger);
+  color:var(--wire-trigger-ink);
+  font:400 10.5px/1 var(--font-ui);
+  letter-spacing:.05em;
+  white-space:nowrap;
+}
+
+.flowcraft-wire-trigger-actions>span:first-child{border-start-start-radius:7px;border-end-start-radius:7px}
+.flowcraft-wire-trigger-actions>span:last-child{border-start-end-radius:7px;border-end-end-radius:7px}
+
+/* --- UX specification annotations --------------------------------------- */
+
+.flowcraft-annotation-rail{
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  width:var(--annotation-card-width);
+}
+
+.flowcraft-annotation-card{
+  display:flex;
+  flex-direction:column;
+  gap:var(--annotation-card-gap);
+  width:var(--annotation-card-width);
+  padding:14px 16px;
+  border-radius:var(--annotation-card-radius);
+  background:#fff;
+  box-shadow:0 2px 7px rgba(0,0,0,.15);
+  color:#000;
+  font:500 13px/1.5 var(--font-ui);
+  text-wrap:pretty;
+}
+
+/* The chip states which kind of decision the note records, because the three
+   are acted on by different people: Interaction by design and engineering,
+   Content by whoever owns the copy, UX Note by whoever inherits the file. */
+.flowcraft-annotation-chip{
+  align-self:flex-start;
+  padding:6px 12px;
+  border-radius:var(--annotation-chip-radius);
+  background:var(--annotation-note);
+  color:#fff;
+  font:600 12px/1.2 var(--font-ui);
+}
+
+.flowcraft-annotation-card[data-kind='interaction'] .flowcraft-annotation-chip{background:var(--annotation-interaction)}
+.flowcraft-annotation-card[data-kind='content'] .flowcraft-annotation-chip{background:var(--annotation-content)}
+.flowcraft-annotation-card[data-kind='note'] .flowcraft-annotation-chip{background:var(--annotation-note)}
+
+.flowcraft-annotation-card p{margin:0}
+.flowcraft-annotation-card ul{margin:0;padding-inline-start:18px}
+
+/* A leader points from the note to the pixel it describes. It is an
+   annotation, not a flow connector, so it has a dot and no arrowhead. */
+.flowcraft-annotation-leader{
+  position:absolute;
+  overflow:visible;
+  pointer-events:none;
+}
+
+.flowcraft-annotation-leader line{stroke-width:1}
+.flowcraft-annotation-leader [data-kind='interaction']{stroke:var(--annotation-interaction);fill:var(--annotation-interaction)}
+.flowcraft-annotation-leader [data-kind='content']{stroke:var(--annotation-content);fill:var(--annotation-content)}
+.flowcraft-annotation-leader [data-kind='note']{stroke:var(--annotation-note);fill:var(--annotation-note)}
+
+@media(forced-colors:active){
+  .flowcraft-wire-frame,.flowcraft-wire-state-label,.flowcraft-annotation-card{forced-color-adjust:auto}
+}

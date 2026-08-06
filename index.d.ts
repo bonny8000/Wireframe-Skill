@@ -33,9 +33,15 @@ export function WireModal(props: BaseProps & { title: string; description?: Reac
 export function ChatPanel(props: BaseProps & { title?: ReactNode; contextLabel?: ReactNode; suggestions?: string[]; placeholder?: string; onSuggestion?: (value:string)=>void }): JSX.Element;
 export function MessageBubble(props: BaseProps & { role?: 'user'|'assistant'; meta?: ReactNode }): JSX.Element;
 export function SuggestionChip(props: BaseProps & { selected?: boolean; onClick?: ()=>void }): JSX.Element;
-export function SelectionHighlight(props: BaseProps & { active?: boolean; tone?: 'primary'|'highlight' }): JSX.Element;
-export function FloatingTrigger(props: { label?: ReactNode; icon?: ReactNode; expanded?: boolean; onClick?: ()=>void }): JSX.Element;
-export function AnnotationOverlay(props: BaseProps & { label?: ReactNode; x?: number|string; y?: number|string; tone?: 'note'|'content'|'interaction' }): JSX.Element;
+export interface WireRect { x: number; y: number; width: number; height: number; bleedX?: number; bleedY?: number }
+export type AnnotationKind = 'interaction'|'content'|'note';
+export function SelectionHighlight(props: BaseProps & { active?: boolean; rect?: WireRect }): JSX.Element;
+export function FloatingTrigger(props: { anchor?: WireRect; expanded?: boolean; actions?: string[]; label?: string; actionWidth?: number }): JSX.Element;
+export function AnnotationOverlay(props: BaseProps & { label?: ReactNode; x?: number|string; y?: number|string; tone?: AnnotationKind }): JSX.Element;
+export function AnnotationCard(props: BaseProps & { kind?: AnnotationKind; label?: ReactNode; width?: number|string }): JSX.Element;
+export function AnnotationRail(props: BaseProps & { width?: number|string }): JSX.Element;
+export function WireStateBoard(props: BaseProps & { label?: string }): JSX.Element;
+export function WireState(props: BaseProps & { label: ReactNode; outcome?: 'happy'|'fail'; sourceNodeId?: string; annotations?: ReactNode }): JSX.Element;
 export function DeviceFrame(props: any): JSX.Element;
 export function WireAvatar(props: any): JSX.Element;
 export function WireBlock(props: any): JSX.Element;

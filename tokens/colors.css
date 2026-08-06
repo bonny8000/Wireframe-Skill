@@ -51,6 +51,32 @@
 --flow-formal-lane-border:#cfcfcf;
 --flow-formal-success:#16a34a;
 --flow-formal-danger:#dc2626;
+--flow-formal-danger-label:#e45c5c;
+--flow-formal-handoff:#8b8b8b;
+--flow-formal-label:#71717a;
+--flow-formal-ink:#111111;
+--flow-formal-node-ink:#525252;
+/* Formal wireframe board. The state label deliberately reuses the flow's
+   section-title colours so a flow node and the wireframe state it produced are
+   recognisably the same object; the outline is what carries the outcome. */
+--wire-state-normal:#1ba7f6;
+--wire-state-fail:#111111;
+--wire-frame-border:#b0b0b0;
+--wire-page:#f7f8fa;
+--wire-band:#edeef0;
+--wire-heading-bar:#7d7e81;
+--wire-body-bar:#bbbcbe;
+--wire-scroll-dot:#d9d9d9;
+--wire-url-ink:#d6d6d6;
+--wire-chrome:#ffffff;
+/* Selection is the only saturated fill allowed inside a wireframe frame: it
+   marks what the user actually picked, which is the subject of these flows. */
+--wire-selection-fill:rgba(104,162,255,.30);
+--wire-selection-border:#68a2ff;
+--wire-trigger:#494949;
+--wire-trigger-border:#9d9d9d;
+--wire-trigger-ink:#ededed;
+--wire-trigger-glyph:#c9c9c9;
 }
 [data-theme="dark"]{
 --bg-canvas:#161616;

@@ -1,5 +1,26 @@
 import React from 'react';
 
-export function FloatingTrigger({ label = '選取文字以了解更多', icon = '✦', expanded = true, onClick }) {
-  return <button type="button" aria-label={label} onClick={onClick} className="flowcraft-motion" style={{ height: 40, maxWidth: expanded ? 220 : 40, padding: expanded ? '0 13px' : 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 'var(--radius-pill)', border: '1px solid var(--border-strong)', background: 'var(--surface-overlay)', color: 'var(--text-primary)', boxShadow: 'var(--shadow-elevated)', fontFamily: 'var(--font-ui)', fontSize: 'var(--text-caption)', fontWeight: 600, cursor: onClick ? 'pointer' : 'default', transition: 'max-width 180ms ease,padding 180ms ease' }}><span aria-hidden="true" style={{ color: 'var(--accent-primary)' }}>{icon}</span>{expanded && <span>{label}</span>}</button>;
+/**
+ * FloatingTrigger — the contextual control that appears once a selection is
+ * judged valid.
+ *
+ * Two states, one anchor. Collapsed it is a 13px dot at the upper-right of the
+ * selection: small on purpose, because it must not cover the text the user just
+ * chose to read. Expanded it becomes the joined actions, growing from that same
+ * corner so the control never relocates between states — which is also what
+ * lets Flow 1 hand off to Explain and Ask without moving.
+ *
+ * `anchor` is the selection rectangle the trigger belongs to. Positioning it
+ * against the selection rather than the frame is the whole point: a contextual
+ * action that is not anchored to its content is just a toolbar.
+ */
+export function FloatingTrigger({ anchor, expanded = false, actions = ['解釋這段', '快速提問'], label = 'Selection trigger', actionWidth = 58 }) {
+  if (!anchor) return null;
+  const right = anchor.x + anchor.width;
+  if (!expanded) return <span className="flowcraft-wire-trigger" role="img" aria-label={label} style={{ left: right - 4, top: anchor.y - 13 }}/>;
+  return (
+    <span className="flowcraft-wire-trigger-actions" role="group" aria-label={label} style={{ left: right - actions.length * actionWidth, top: anchor.y - 34 }}>
+      {actions.map(action => <span key={action} style={{ width: actionWidth }}>{action}</span>)}
+    </span>
+  );
 }

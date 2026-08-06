@@ -1,0 +1,110 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Renders a formal wireframe board from a board description, following
+// references/formal-wireframe-visual-spec.md. Styling comes from the design
+// system stylesheet — this script places content, it does not restyle it.
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const [, , boardArg, flowArg, outputArg] = process.argv;
+if (!boardArg) { console.error('Usage: node scripts/render-wireframe-board.mjs <board.json> [flow.html] [output.html]'); process.exit(1); }
+
+const board = JSON.parse(await readFile(resolve(boardArg), 'utf8'));
+const output = resolve(outputArg || resolve(boardArg).replace(/\.board\.json$/i, '.html'));
+const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+const SYSTEM_CSS = (await Promise.all([
+  'tokens/colors.css', 'tokens/typography.css', 'tokens/spacing.css', 'tokens/layout.css', 'tokens/effects.css',
+  'styles/formal-flow.css', 'styles/formal-wireframe.css',
+].map(file => readFile(resolve(root, file), 'utf8')))).join('\n');
+
+// The formal flow for this board is not redrawn here. It is lifted from the
+// generated flow page so the diagram beside the wireframes is provably the same
+// artifact the pipeline produces, not a hand-made lookalike.
+async function flowSection() {
+  if (!flowArg) return '';
+  const html = await readFile(resolve(flowArg), 'utf8');
+  const sections = html.split('<section class="diagram"');
+  const match = sections.find(section => section.includes(`aria-label="${escape(board.title)}"`));
+  if (!match) throw new Error(`No generated diagram found for ${board.title}`);
+  return `<section class="diagram"${match.slice(0, match.lastIndexOf('</section>'))}</section>`;
+}
+
+function frame(state) {
+  const { page } = board;
+  const barById = new Map(page.bars.map(bar => [bar.id, bar]));
+  const selected = new Set(state.selections || []);
+  const scroll = Array.from({ length: page.scrollbar.count }, (_value, index) => {
+    const y = page.scrollbar.from + index * page.scrollbar.step;
+    return index === page.scrollbar.activeIndex
+      ? `<span class="flowcraft-wire-scrollbar" style="left:${page.scrollbar.x}px;top:${y}px;background:transparent;border:.5px solid #979797"></span>`
+      : `<span class="flowcraft-wire-scrollbar" style="left:${page.scrollbar.x}px;top:${y}px"></span>`;
+  }).join('');
+  const bands = page.bands.map(band => `<span class="flowcraft-wire-band" style="left:${band.x}px;top:${band.y}px;width:${band.width}px;height:${band.height}px"></span>`).join('');
+  const bars = page.bars.map(bar => `<span class="flowcraft-wire-bar" data-weight="${bar.weight || 'body'}" style="left:${bar.x}px;top:${bar.y}px;width:${bar.width}px;height:${bar.height}px"></span>`).join('');
+  const selections = [...selected].map(id => {
+    const bar = barById.get(id);
+    if (!bar) throw new Error(`Unknown selection target ${id}`);
+    const bleedX = 3, bleedY = bar.weight === 'heading' ? 5 : 4.5;
+    return `<span class="flowcraft-wire-selection" style="left:${bar.x - bleedX}px;top:${bar.y - bleedY}px;width:${bar.width + bleedX * 2}px;height:${bar.height + bleedY * 2}px"></span>`;
+  }).join('');
+  let trigger = '';
+  if (state.trigger) {
+    const anchor = barById.get(state.trigger.anchor);
+    const right = anchor.x + anchor.width;
+    trigger = state.trigger.expanded
+      ? `<span class="flowcraft-wire-trigger-actions" role="group" aria-label="Selection trigger" style="left:${right - state.trigger.actions.length * 58}px;top:${anchor.y - 36}px">${state.trigger.actions.map(action => `<span style="width:58px">${escape(action)}</span>`).join('')}</span>`
+      : `<span class="flowcraft-wire-trigger" role="img" aria-label="Selection trigger" style="left:${right - 4}px;top:${anchor.y - 13}px"></span>`;
+  }
+  return `<div class="flowcraft-wire-frame">
+    <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:${board.page.height || 698}px;background:var(--wire-page)"></span>
+    ${bands}<div class="flowcraft-wire-chrome">${escape(page.url)}</div>
+    <div class="flowcraft-wire-title">${escape(page.title)}</div>
+    ${bars}${selections}${scroll}${trigger}
+    <span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>
+  </div>`;
+}
+
+const states = board.states.map(state => `<article class="flowcraft-wire-state" data-source-node-id="${escape(state.sourceNodeId)}">
+  <header class="flowcraft-wire-state-label" data-outcome="${escape(state.outcome)}">${escape(state.label)}</header>
+  <div class="flowcraft-wire-state-body">${frame(state)}<div class="flowcraft-annotation-rail">${
+    (state.annotations || []).map(note => `<article class="flowcraft-annotation-card" data-kind="${escape(note.kind)}"><span class="flowcraft-annotation-chip">${escape({ interaction: 'Interaction', content: 'Content', note: 'UX Note' }[note.kind])}</span><div><p>${escape(note.body)}</p></div></article>`).join('')
+  }</div></div>
+  <p class="state-source">Flow node · ${escape(state.sourceNodeId)}</p>
+</article>`).join('');
+
+const list = items => `<ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`;
+
+const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(board.title)}｜Flowcraft</title><style>${SYSTEM_CSS}
+:root{background:#f5f6f8;color:var(--flow-formal-ink);font-family:var(--font-ui)}
+*{box-sizing:border-box}
+body{margin:0;padding:32px}
+main{max-width:1600px;margin:auto;display:grid;gap:28px}
+/* Wide content scrolls inside its own container; the page body never does. */
+main>*,.section-card{min-width:0}
+h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balance}
+.lede{max-width:820px;margin:14px 0 0;color:#52525b;font-size:16px;text-wrap:pretty}
+.section-card{background:#fff;border:1px solid #e4e4e7;border-radius:22px;padding:clamp(18px,3vw,32px)}
+.section-card>h2{margin:0 0 6px;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em}
+.section-card>p.hint{margin:0 0 20px;color:var(--flow-formal-label);max-width:720px;text-wrap:pretty}
+.board-scroll{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;border:1px solid #e4e4e7;border-radius:16px}
+.flowcraft-wire-board{width:max-content}
+.state-source{margin:18px 0 0;color:var(--flow-formal-label);font-size:12px;letter-spacing:.04em}
+.diagram{border:1px solid #e4e4e7;border-radius:16px;padding:18px;margin:0}
+.mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.mapping h3{margin:0 0 8px;font-size:15px}
+.mapping ul{margin:0;padding-inline-start:18px;color:#3f3f46;font-size:13px;line-height:1.7}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 18px;padding:0;list-style:none;color:#52525b;font-size:12px}
+.legend b{display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px;vertical-align:-1px}
+</style></head><body><main>
+<header><h1>${escape(board.title)}</h1><p class="lede">${escape(board.lede)}</p></header>
+<section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p>${await flowSection()}</section>
+<section class="section-card"><h2>Wireframe states</h2><p class="hint">所有必要狀態直接攤在同一條 board 上，依 flow 順序由左至右閱讀；藍框是 happy path，黑框是 fail mode。規格說明放在每個 state 右側的 annotation rail。</p>
+<ul class="legend"><li><b style="background:var(--annotation-interaction)"></b>Interaction — 設計與工程要實作的行為</li><li><b style="background:var(--annotation-content)"></b>Content — 給文案／PM 的內容請求</li><li><b style="background:var(--annotation-note)"></b>UX Note — 決策理由與注意事項</li></ul>
+<div class="board-scroll"><div class="flowcraft-wire-board">${states}</div></div></section>
+<section class="section-card"><h2>What became UI — and what did not</h2><p class="hint">系統節點不會變成 wireframe 狀態；它們只以 annotation 或實作參考的形式存在。</p>
+<div class="mapping"><div><h3>User-visible UI</h3>${list(board.mapping.visible)}</div><div><h3>Background only</h3>${list(board.mapping.background)}</div><div><h3>Explicitly out of Flow 1</h3>${list(board.mapping.outOfScope)}</div></div></section>
+</main></body></html>`;
+
+await writeFile(output, html);
+console.log(`Rendered ${board.states.length} wireframe states to ${output}`);

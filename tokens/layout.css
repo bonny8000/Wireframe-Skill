@@ -11,6 +11,23 @@
 --flow-formal-decision-size:112px;
 --flow-formal-lane-radius:20px;
 --flow-formal-lane-gap:36px;
+/* Formal wireframe board. The state label shares the flow section title's
+   height and radius on purpose — same object, two representations. */
+--wire-state-width:619px;
+--wire-state-height:698px;
+--wire-state-label-height:var(--flow-formal-title-height);
+--wire-state-label-gap:68px;
+--wire-state-gap:120px;
+--wire-frame-radius:5px;
+--wire-rail-width:43px;
+--wire-bar-radius:5px;
+/* Annotation cards are drawn at reading size rather than at the board scale of
+   a Figma export: the spec's own rule is that every label stays legible at
+   100% zoom, and an 8px note fails it. */
+--annotation-card-width:260px;
+--annotation-card-radius:10px;
+--annotation-card-gap:14px;
+--annotation-chip-radius:5px;
 }
 
 [data-density='compact']{

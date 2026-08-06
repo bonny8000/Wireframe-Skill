@@ -7,11 +7,14 @@ const manifestPath = resolve(root, '_ds_manifest.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 const componentNames = [
   'AnnotationTag','AutoFlowDiagram','BranchConnector','CalloutLeader','ChecklistGroup','CodePanel','CompareCard','DecisionNode','FlowCanvas','FlowConnector','FlowGroup','FlowNode','FlowSectionHeader','PhaseHeader','SourceTag','SpecCallout','StartEndNode','StepCard','Swimlane','VSBadge',
-  'DeviceFrame','AnnotationOverlay','BrowserFrame','ChatPanel','FloatingTrigger','MessageBubble','SelectionHighlight','SidePanel','SuggestionChip','WireAvatar','WireBlock','WireButton','WireInput','WireModal','WireNavBar','WireText'
+  'DeviceFrame','AnnotationCard','AnnotationOverlay','AnnotationRail','BrowserFrame','ChatPanel','FloatingTrigger','MessageBubble','SelectionHighlight','SidePanel','SuggestionChip','WireAvatar','WireBlock','WireButton','WireInput','WireModal','WireNavBar','WireState','WireStateBoard','WireText'
 ];
 const frameNames = new Set(['DeviceFrame']);
 const flowNames = new Set(componentNames.slice(0,20));
-manifest.components = componentNames.map(name => ({ name, sourcePath: `components/${frameNames.has(name) ? 'frames' : flowNames.has(name) ? 'flow' : 'wireframe'}/${name}.jsx` }));
+// A few components share a file with the primitive they compose, because they
+// are only ever used together.
+const sharedFiles = { AnnotationRail: 'components/wireframe/AnnotationCard.jsx', WireState: 'components/wireframe/WireStateBoard.jsx' };
+manifest.components = componentNames.map(name => ({ name, sourcePath: sharedFiles[name] || `components/${frameNames.has(name) ? 'frames' : flowNames.has(name) ? 'flow' : 'wireframe'}/${name}.jsx` }));
 manifest.templates = [
   { name:'Linear Flow', path:'templates/linear-flow.json' },
   { name:'Branching Flow', path:'templates/branching-flow.json' },

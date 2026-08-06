@@ -2,7 +2,15 @@
 
 Flowcraft is a reusable visual system for readable user flows, system/evidence swimlanes, screenshot redlines, and low/mid-fi wireframes. It supports HTML/React output and provides the specifications needed to recreate the same components natively in Figma.
 
-## What changed in v0.4
+## What changed in v0.5
+
+- Wireframes now have a formal visual contract of their own in `references/formal-wireframe-visual-spec.md`, derived from the production Selection-to-AIA board: a left-to-right state board, state labels that reuse the flow's section-title anatomy, blue for the happy path and black for fail modes, a reserved assistant rail on every state, and selection-anchored contextual triggers.
+- UX specification is a first-class part of the system. `AnnotationCard` carries an owner chip — `Interaction`, `Content`, or `UX Note` — because the three are acted on by different people. A note with no owner does not get built.
+- `SelectionHighlight` and `FloatingTrigger` now match the real design language: a selection that bleeds past the bar it covers, a 13 px collapsed trigger dot at the selection's upper-right, and joined actions that expand from that same anchor.
+- Every example is generated from a committed source and checked by `npm run validate`, so the repository can no longer ship a showcase that its own code does not produce.
+- Layout correctness is now enforced rather than assumed: nodes and connectors must fit the canvas, connectors may not cross nodes, lanes must contain their nodes, and recovery routes must stay outside the node field. Fixing the resulting failures uncovered a rank-collapse bug on cyclic flows, connector channels escaping into adjacent columns, and decision diamonds too small for their own labels.
+
+## Earlier v0.4 formal flow
 
 - Formal flow output now follows a documented review-ready visual contract: framed title, numbered responsibility lanes, 66 px nodes, diamond decisions, semantic outcome outlines, orthogonal handoffs, and dashed recovery routes.
 - User and system lanes are separate rounded cards, and cross-lane handoffs remain in the same visual column.
@@ -47,7 +55,7 @@ Remote font loading has been removed. The default diagram stack is Inter → Not
 
 Flow: `FlowCanvas`, `FlowSectionHeader`, `FlowGroup`, `Swimlane`, `PhaseHeader`, `StartEndNode`, `FlowNode`, `StepCard`, `DecisionNode`, `FlowConnector`, `BranchConnector`, `ChecklistGroup`, `CompareCard`, `VSBadge`, `CodePanel`, `SourceTag`, `AnnotationTag`, `SpecCallout`, `CalloutLeader`.
 
-Wireframe: `BrowserFrame`, `SidePanel`, `WireModal`, `ChatPanel`, `MessageBubble`, `SuggestionChip`, `SelectionHighlight`, `FloatingTrigger`, `AnnotationOverlay`, `WireBlock`, `WireText`, `WireButton`, `WireInput`, `WireAvatar`, `WireNavBar`.
+Wireframe: `WireStateBoard`, `WireState`, `BrowserFrame`, `SidePanel`, `WireModal`, `ChatPanel`, `MessageBubble`, `SuggestionChip`, `SelectionHighlight`, `FloatingTrigger`, `AnnotationCard`, `AnnotationRail`, `AnnotationOverlay`, `WireBlock`, `WireText`, `WireButton`, `WireInput`, `WireAvatar`, `WireNavBar`.
 
 Frame: `DeviceFrame`.
 
@@ -79,16 +87,17 @@ The local importer in `figma/plugin/` converts the same Flowcraft IR into editab
 
 Detailed rules are in `references/pipeline.md` and `references/flow-ir.md`.
 
-The default review-ready composition is specified in `references/formal-flow-visual-spec.md`.
+The default review-ready compositions are specified in `references/formal-flow-visual-spec.md` (flows) and `references/formal-wireframe-visual-spec.md` (wireframe state boards).
 
 ## Repository commands
 
 - `npm install` installs the local build tool.
+- `npm run build:examples` regenerates everything in `examples/` from its committed sources.
 - `npm run sync:manifest` updates the component and template inventory.
 - `npm run build` rebuilds `_ds_bundle.js` for the HTML UI kit.
 - `npm run validate` checks files, exports, foundations, and manifest coverage.
-- `npm test` validates parsing, lane/handoff/recovery semantics, non-overlapping layout, pagination, and wireframe planning.
+- `npm test` validates parsing, lane/handoff/recovery semantics, canvas containment, connector/node collisions, lane containment, pagination, flow-ordered wireframe planning, and lane typing — on the fixture and on every diagram in the shipped example.
 
 ## Source and publishing notes
 
-The visual structure was informed by the reference screenshots in `refs/`: numbered process cards, branch/merge diagrams, technical detail rails, comparisons, redlines, and dark wireframes. Do not publish the bundled Queens or TeX Gyre Pagella files until their redistribution licenses are confirmed. Choose and add an open-source license before making the repository public.
+The visual structure was informed by the reference screenshots in `refs/`: numbered process cards, branch/merge diagrams, technical detail rails, comparisons, redlines, and dark wireframes. The wireframe contract comes from `refs/selection-board-reference.png` and the three annotation-card references (`refs/annotation-interaction.png`, `refs/annotation-content.png`, `refs/annotation-ux-note.png`). Do not publish the bundled Queens or TeX Gyre Pagella files until their redistribution licenses are confirmed. Choose and add an open-source license before making the repository public.

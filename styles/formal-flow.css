@@ -1,6 +1,6 @@
 .flowcraft-formal-flow{
   background:#fff;
-  color:#111;
+  color:var(--flow-formal-ink);
 }
 
 .flowcraft-section-title{
@@ -8,10 +8,10 @@
   display:grid;
   place-items:center;
   padding:11px 36px;
-  border:1px solid #111;
+  border:1px solid var(--flow-formal-ink);
   border-radius:10px;
   background:#fff;
-  color:#111;
+  color:var(--flow-formal-ink);
   font:600 20px/1.5 var(--font-diagram);
   text-align:center;
   text-wrap:balance;
@@ -32,7 +32,7 @@
   align-items:center;
   gap:16px;
   min-height:36px;
-  color:#111;
+  color:var(--flow-formal-ink);
   font:700 16px/1.2 var(--font-diagram);
   letter-spacing:.04em;
 }
@@ -57,7 +57,7 @@
   border:1px solid transparent;
   border-radius:12px;
   background:var(--flow-formal-system-fill);
-  color:#525252;
+  color:var(--flow-formal-node-ink);
   font:700 14px/1.5 var(--font-diagram);
   letter-spacing:.035em;
   text-align:center;
@@ -77,13 +77,13 @@
 .flowcraft-formal-node[data-tone='success']{
   border-color:var(--flow-formal-success);
   background:var(--flow-formal-system-fill);
-  color:#525252;
+  color:var(--flow-formal-node-ink);
 }
 
 .flowcraft-formal-node[data-tone='danger']{
   border-color:var(--flow-formal-danger);
   background:var(--flow-formal-system-fill);
-  color:#525252;
+  color:var(--flow-formal-node-ink);
 }
 
 .flowcraft-decision-diamond{
@@ -94,26 +94,32 @@
   place-items:center;
   border-radius:10px;
   background:var(--flow-formal-system-fill);
-  color:#525252;
+  color:var(--flow-formal-node-ink);
   transform:rotate(45deg);
 }
 
+/* The horizontal box inscribed in a rotated square is side/√2 wide — about
+   79px for a 112px diamond. Anything wider spills past the diamond's edges,
+   so the label is clamped to the inscribed width and allowed to break. */
 .flowcraft-decision-diamond>span{
-  width:92px;
+  width:calc(100% / 1.414);
+  overflow-wrap:anywhere;
   text-align:center;
   transform:rotate(-45deg);
-  font:700 14px/1.5 var(--font-diagram);
-  letter-spacing:.035em;
+  font:700 14px/1.4 var(--font-diagram);
+  letter-spacing:.02em;
   text-wrap:balance;
 }
 
 .flowcraft-branch-label{
+  fill:var(--flow-formal-label);
+  color:var(--flow-formal-label);
   font:700 14px/1.5 var(--font-diagram);
   letter-spacing:.035em;
 }
 
 .flowcraft-branch-label[data-tone='success']{fill:var(--flow-formal-success);color:var(--flow-formal-success)}
-.flowcraft-branch-label[data-tone='danger']{fill:#e45c5c;color:#e45c5c}
+.flowcraft-branch-label[data-tone='danger']{fill:var(--flow-formal-danger-label);color:var(--flow-formal-danger-label)}
 
 @media(max-width:760px){
   .flowcraft-section-title{min-height:64px;padding:10px 20px;font-size:18px}
