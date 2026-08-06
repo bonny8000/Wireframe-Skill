@@ -283,7 +283,7 @@
   flex:none;
   height:153.33px;
   margin-block-start:19.73px;
-  padding:7.6px 9.1px;
+  padding:6.83px 6.83px 6.83px 8.34px;
   border:.76px solid var(--wire-composer-border);
   border-radius:15.18px;
   box-sizing:border-box;
@@ -341,8 +341,8 @@
 
 .flowcraft-wire-send{
   position:absolute;
-  right:7.6px;
-  bottom:7.6px;
+  right:6.83px;
+  bottom:8.47px;
   width:30.36px;
   height:30.36px;
   display:grid;

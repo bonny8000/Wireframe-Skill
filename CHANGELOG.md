@@ -2,6 +2,8 @@
 
 ## 0.5.0
 
+- Fixed composer and send-button offsets that were out by up to 1.3px. Both are positioned inside a border-box element with a 0.76px border, so each inset had to be the reference gap minus that border. The panel now matches the supplied frame on all 22 measured values, worst delta 0.22px.
+
 - Fixed a pale strip between the page column and the assistant panel. Page content is authored against the page width, so full-bleed bands stopped 9px short of the panel and the lighter surface showed through — cutting a visible notch through the footer band. Full-bleed bands now run to the panel edge.
 
 - Fixed the wireframe frame losing its edge behind its own contents. The 1px border was an inset outline, which belongs to the frame's own box and is therefore painted under every positioned child — so the edge disappeared exactly where there was content to bound. It is now drawn above.
