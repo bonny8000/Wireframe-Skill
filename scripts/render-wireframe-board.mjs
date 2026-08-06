@@ -97,7 +97,6 @@ function contextChip(model, dismissible = false) {
   return `<span class="flowcraft-wire-context">
     <span class="flowcraft-wire-context-label">From your selection →</span>
     <span class="flowcraft-wire-context-value">${escape(model.context)}</span>
-    ${model.contextSource ? `<span class="flowcraft-wire-context-source">${escape(model.contextSource)}</span>` : ''}
     ${dismissible ? `<span class="flowcraft-wire-context-dismiss" data-hover="${model.contextHover ? 'true' : 'false'}" aria-label="Clear selection">×</span>` : ''}
   </span>`;
 }
@@ -107,7 +106,7 @@ function panel(model) {
     if (entry.role === 'user') {
       // Submitting sends the selection with the question, so the thread records
       // what the answer was about and not only the words typed.
-      const sentContext = entry.context ? contextChip({ context: entry.context, contextSource: entry.contextSource }) : '';
+      const sentContext = entry.context ? contextChip({ context: entry.context }) : '';
       return `<div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-sent">${sentContext}<div class="flowcraft-wire-bubble" data-role="user">${escape(entry.text)}</div></div></div>`;
     }
     // An answer is hydrated fact first, then the model's explanation of what it

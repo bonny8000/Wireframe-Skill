@@ -2,6 +2,8 @@
 
 ## 0.5.0
 
+- Changed the selection component to two lines — the label and the selected text at 11px in the secondary colour. The product/SKU line was removed; it resolves the selection but is not something the user chose or can act on.
+
 - Fixed message bubbles and the avatar rendering with no fill at all: their rules had been destroyed by an earlier edit, leaving the answer floating on the panel background. Bubble fills now sit between the panel and the ink so a bubble reads as a bubble and its copy still clears 9:1.
 - Added a `npm run validate` guard for classes rendered with no rule behind them, and a report for rules no example exercises. An unstyled element is invisible rather than obviously broken, which is why this one survived review.
 

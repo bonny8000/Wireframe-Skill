@@ -161,8 +161,7 @@
             "claim": "RTX 5070 Ti 屬於這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。這個級距通常足以在 1440p 解析度下順暢執行目前的 3A 遊戲，也能加速影像與 3D 算圖工作。",
             "next": "看完整顯示規格"
           }
-        ],
-        "contextSource": "ROG Zephyrus G14 (2026) GU405｜GU405AR-0028H386H-NBLO"
+        ]
       },
       "annotations": [
         {
@@ -204,8 +203,7 @@
             "claim": "RTX 5070 Ti 屬於這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤，這個級距通常足以應付目前的 3A 遊戲。",
             "depends": "實際幀數還取決於本機出貨的顯示卡最大電力（TGP）設定，可在本頁規格表的「顯示卡最大電力」欄位確認。"
           }
-        ],
-        "contextSource": "ROG Zephyrus G14 (2026) GU405｜GU405AR-0028H386H-NBLO"
+        ]
       },
       "annotations": [
         {
@@ -245,8 +243,7 @@
             "role": "assistant",
             "text": "目前暫時無法產生回答，請稍後再試一次。你選取的內容仍然保留。"
           }
-        ],
-        "contextSource": "ROG Zephyrus G14 (2026) GU405｜GU405AR-0028H386H-NBLO"
+        ]
       },
       "annotations": [
         {
@@ -287,8 +284,7 @@
             "text": "這台 ROG Zephyrus G14 (2026) GU405 搭載 NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片。",
             "claim": "RTX 5070 Ti 屬於這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。"
           }
-        ],
-        "contextSource": "ROG Zephyrus G14 (2026) GU405｜GU405AR-0028H386H-NBLO"
+        ]
       },
       "annotations": [
         {
@@ -299,7 +295,7 @@
         {
           "kind": "note",
           "target": "trigger",
-          "body": "選取內容要連同產品與 SKU 一起顯示 — 同一段顯示晶片文字會出現在多張產品卡，SKU 才能確定講的是哪一台。"
+          "body": "改選後輸入框顯示的就是新的選取內容，觸發點以收合圓點出現在旁邊。"
         }
       ]
     },
@@ -323,8 +319,7 @@
             "text": "這台 ROG Zephyrus G14 (2026) GU405 搭載 NVIDIA® GeForce RTX™ 5070 Ti 筆記型電腦顯示晶片。",
             "claim": "RTX 5070 Ti 屬於這一代的高階行動顯示晶片，支援 DLSS 與硬體光線追蹤。"
           }
-        ],
-        "contextSource": "ROG Zephyrus G14 (2026) GU405｜GU405AR-0028H386H-NBLO"
+        ]
       },
       "annotations": [
         {
