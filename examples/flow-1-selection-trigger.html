@@ -566,9 +566,21 @@
   height:var(--wire-state-height);
   overflow:hidden;
   border-radius:var(--wire-frame-radius);
-  outline:1px solid var(--wire-frame-border);
-  outline-offset:-1px;
   background:var(--wire-page);
+}
+
+/* The frame edge is drawn over its contents, not under them. An inset outline
+   belongs to the frame's own box, so every absolutely positioned child — the
+   page surface, the bands, the panel — paints on top of it and the frame loses
+   its edge exactly where there is content to bound. */
+.flowcraft-wire-frame::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:5;
+  border:1px solid var(--wire-frame-border);
+  border-radius:var(--wire-frame-radius);
+  pointer-events:none;
 }
 
 .flowcraft-wire-chrome{

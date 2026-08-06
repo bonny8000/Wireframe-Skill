@@ -2,6 +2,8 @@
 
 ## 0.5.0
 
+- Fixed the wireframe frame losing its edge behind its own contents. The 1px border was an inset outline, which belongs to the frame's own box and is therefore painted under every positioned child — so the edge disappeared exactly where there was content to bound. It is now drawn above.
+
 - Fixed connectors drawn on top of one another. Handoffs arriving at one node now offset their approach within its width, and every route reserves the vertical column and horizontal row it occupies so a later connector picks a free one. A `npm test` invariant fails on any two connectors sharing a vertical line; it caught two more cases in the function map and Flow 3 as soon as it was added.
 - Changed board transitions to leave a frame by whichever edge crosses the least, instead of always going right — with the assistant open, going right dragged the line across the whole conversation.
 - Changed `閱讀回答／限制` to `閱讀 AI 給出的回答`.

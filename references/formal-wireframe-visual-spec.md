@@ -59,7 +59,10 @@ cheap; a frame carrying two moments at once is not readable.
 
 ## Frame
 
-- 619 × 698 at board scale, 5 px radius, 1 px `#B0B0B0` outline.
+- 619 × 698 at board scale, 5 px radius, 1 px `#B0B0B0` edge — drawn **over**
+  the frame's contents. An inset outline belongs to the frame's own box, so
+  every positioned child paints on top of it and the frame loses its edge
+  exactly where there is content to bound.
 - Page surface `#F7F8FA`. Content bands `#EDEEF0`.
 - Text is bars, never lorem ipsum: `#7D7E81` for headings, `#BBBCBE` for body,
   5 px radius. Real copy appears only where the copy is the thing under review.
