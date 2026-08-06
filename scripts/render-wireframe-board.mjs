@@ -92,12 +92,22 @@ const P = {
 // a box measured against its own wrong estimate always looks correct.
 // The panel's fixed furniture keeps the reference coordinates; only the parts
 // whose size depends on copy are left to flow.
+/** The selection, shown identically in the composer and in the thread. */
+function contextChip(model, dismissible = false) {
+  return `<span class="flowcraft-wire-context">
+    <span class="flowcraft-wire-context-label">From your selection →</span>
+    <span class="flowcraft-wire-context-value">${escape(model.context)}</span>
+    ${model.contextSource ? `<span class="flowcraft-wire-context-source">${escape(model.contextSource)}</span>` : ''}
+    ${dismissible ? `<span class="flowcraft-wire-context-dismiss" data-hover="${model.contextHover ? 'true' : 'false'}" aria-label="Clear selection">×</span>` : ''}
+  </span>`;
+}
+
 function panel(model) {
   const messages = (model.messages || []).map(entry => {
     if (entry.role === 'user') {
       // Submitting sends the selection with the question, so the thread records
       // what the answer was about and not only the words typed.
-      const sentContext = entry.context ? `<span class="flowcraft-wire-sent-context">From your selection → ${escape(entry.context)}</span>` : '';
+      const sentContext = entry.context ? contextChip({ context: entry.context, contextSource: entry.contextSource }) : '';
       return `<div class="flowcraft-wire-message" data-role="user"><div class="flowcraft-wire-sent">${sentContext}<div class="flowcraft-wire-bubble" data-role="user">${escape(entry.text)}</div></div></div>`;
     }
     // An answer is hydrated fact first, then the model's explanation of what it
@@ -114,12 +124,7 @@ function panel(model) {
     : '';
 
   const composer = model.composer === false ? '' : `<div class="flowcraft-wire-composer">
-    ${model.context ? `<span class="flowcraft-wire-context">
-      <span class="flowcraft-wire-context-label">From your selection →</span>
-      <span class="flowcraft-wire-context-value">${escape(model.context)}</span>
-      ${model.contextSource ? `<span class="flowcraft-wire-context-source">${escape(model.contextSource)}</span>` : ''}
-      <span class="flowcraft-wire-context-dismiss" data-hover="${model.contextHover ? 'true' : 'false'}" aria-label="Clear selection">×</span>
-    </span>` : ''}
+    ${model.context ? contextChip(model, true) : ''}
     <span class="flowcraft-wire-placeholder">${escape(model.placeholder || '有什麼想問的嗎？')}</span>
     <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
   </div>`;
@@ -219,7 +224,6 @@ const states = board.states.map(state => {
   <div class="flowcraft-wire-state-body" style="height:${rail.height}px;width:${rail.width}px">${frame(state)}
     <svg class="flowcraft-annotation-leader" width="${rail.width}" height="${rail.height}" aria-hidden="true">${rail.leaders}</svg>
     ${rail.cards}</div>
-  <p class="state-source">Flow node · ${escape(state.sourceNodeId)}</p>
 </article>`;
 }).join('');
 

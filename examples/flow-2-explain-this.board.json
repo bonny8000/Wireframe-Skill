@@ -2,7 +2,7 @@
   "version": "1.0",
   "flowId": "flow-2-使用-explain-this-取得說明-3",
   "title": "Flow 2：使用 Explain this 取得說明",
-  "lede": "使用者對已選取的規格按下「解釋這段」，選取內容連同動作一起送出，系統沿用既有 Selection Context 執行 Grounded Answer。回答先給綁定官方來源的事實（hydration），再接上 LLM 的說明，讓使用者知道這個規格代表什麼；說明必須通過換機測試，個別化預測只講依變條件，不當成結論。Context 是黏著的，改選其他內容或點掉 chip 才會變。",
+  "lede": "使用者對已選取的規格按下「解釋這段」，選取內容連同動作一起送出。回答先給綁定官方來源的事實，再接上說明，讓使用者知道這個規格代表什麼。說明維持在同級距產品都成立的範圍；跟個別機器設定有關的結果，只說明取決於什麼、去哪裡確認。選取內容會一直留著，直到使用者改選其他內容或把它關掉。",
   "page": {
     "url": "https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/",
     "title": "ROG Zephyrus G14 (2026) GU405",
@@ -125,17 +125,17 @@
         {
           "kind": "interaction",
           "target": "trigger",
-          "body": "兩個 entry action：「解釋這段」給即時說明，「詢問這段內容」開啟 AIA 並保留選取。兩者是 selection actions，不是 intents — 使用者送出問句後才進 Intent Router。"
+          "body": "選取通過規則後出現兩個入口：「解釋這段」給即時說明，「快速提問」開啟對話並保留選取內容。"
         },
         {
           "kind": "content",
           "target": "trigger",
-          "body": "兩個入口都用四個字、純文字、不加 icon，維持等寬並排。底層動作是「解釋這段」與「詢問這段內容」，介面標籤取短版；最終文案待確認。"
+          "body": "兩個入口都是四個字、純文字、等寬並排，讀起來是兩個平行的選擇。最終文案待確認。"
         },
         {
           "kind": "note",
           "target": "rail",
-          "body": "AIA 仍是收合狀態。Selection eligibility 已在前端判定完成：同一 exact product／SKU 內 1–5 個可解析的規格單位才會顯示 Trigger。"
+          "body": "AI 助理維持收合。頁面右側這條邊在每個狀態都保留著，展開時左側頁面完全不動。"
         }
       ]
     },
@@ -168,17 +168,17 @@
         {
           "kind": "interaction",
           "target": "answer",
-          "body": "送出時選取內容跟著問句一起出現在對話裡，不是只留在輸入框。對話因此記錄了「這個答案在講哪一段」，而不只是使用者打了什麼字。"
+          "body": "送出時選取內容跟著問句一起出現在對話裡，對話因此記錄了「這個答案在講哪一段」。"
         },
         {
           "kind": "note",
           "target": "answer",
-          "body": "第一句是 hydration：型號與產品名綁定官方來源，直接陳述、不加限定語。第二段是 LLM 說明，告訴使用者這個規格代表什麼 — 沒有這段，使用者只拿到一串他本來就看得到的字。"
+          "body": "第一句是綁定官方來源的事實，直接陳述。第二段說明這個規格代表什麼 — 使用者要的是這一段。"
         },
         {
           "kind": "content",
           "target": "answer",
-          "body": "說明必須通過換機測試：把 RTX 5070 Ti 換成同級距的其他晶片後這段話仍要成立。不可出現「最適合你」「保證流暢」這類個別化保證。"
+          "body": "說明要維持在同級距產品都成立的範圍，描述這個等級的能力，不對個別使用情境下保證。"
         }
       ]
     },
@@ -211,17 +211,17 @@
         {
           "kind": "interaction",
           "target": "answer",
-          "body": "三段一句話接一句話，沒有分隔線也沒有編號清單。使用者讀到的是一個答案，不是一份查證作業。"
+          "body": "事實、說明、依變條件三段連續成文，讀起來是一個答案。"
         },
         {
           "kind": "note",
           "target": "answer",
-          "body": "最後一句是 S3：個別化預測不能當成結論，只說明結果取決於什麼、以及去哪裡確認。每個回答最多一個依變陳述。"
+          "body": "跟個別機器出貨設定有關的結果，說明它取決於什麼，並指出在哪裡可以確認。每個回答最多一個依變陳述。"
         },
         {
           "kind": "content",
           "target": "answer",
-          "body": "禁止「官方未提供／官方規格沒有」這類措辭，也不能暗示資訊不存在。要寫出取決於什麼、在哪裡查。"
+          "body": "寫出還沒確認的是什麼、取決於什麼、去哪裡查。"
         }
       ]
     },
@@ -252,12 +252,12 @@
         {
           "kind": "interaction",
           "target": "composer",
-          "body": "服務失敗時 Context 保留在輸入框，使用者直接重試即可，不需要重新選取。"
+          "body": "服務失敗時選取內容保留在輸入框，使用者直接重試即可。"
         },
         {
           "kind": "note",
           "target": "answer",
-          "body": "工具失敗時不得宣稱完成，也不說明技術原因。只說使用者能做什麼。"
+          "body": "只說使用者現在能做什麼。"
         }
       ]
     },
@@ -294,12 +294,12 @@
         {
           "kind": "interaction",
           "target": "composer",
-          "body": "改選其他內容時 Context 直接被新的選取取代，不需要提示或確認。使用者看到的就是他剛剛選的東西。"
+          "body": "改選其他內容時，輸入框的選取內容直接換成新的。"
         },
         {
           "kind": "note",
           "target": "trigger",
-          "body": "Context 必須同時顯示選取內容與 exact product／SKU — 同一段 GPU 文字會出現在多張產品卡，只有 SKU 能確定講的是哪一台。"
+          "body": "選取內容要連同產品與 SKU 一起顯示 — 同一段顯示晶片文字會出現在多張產品卡，SKU 才能確定講的是哪一台。"
         }
       ]
     },
@@ -330,35 +330,35 @@
         {
           "kind": "interaction",
           "target": "composer",
-          "body": "× 只在 hover 到 Context chip 時出現。常駐的關閉鍵會誘發誤點，完全沒有則讓 Context 無法擺脫。"
+          "body": "游標移到選取內容上才會出現 ×，點了就清掉。"
         },
         {
           "kind": "note",
           "target": "answer",
-          "body": "清除 Context 不會清空對話。使用者失去的是「下一個問題的依據」，不是已經得到的答案。"
+          "body": "清掉選取內容後對話保留。使用者放掉的是下一個問題的依據。"
         }
       ]
     }
   ],
   "mapping": {
     "visible": [
-      "U1 點擊「解釋這段」— 兩個 entry action 的 Trigger 展開狀態",
-      "R1 顯示可信說明 — S1 官方事實＋一個下一步",
-      "R2 顯示可確認內容＋查證步驟 — S1 事實＋S3 依變條件＋一個查證步驟",
-      "X2 暫時無法回答 — 面板內訊息，Context 保留",
-      "U3 改選其他內容 — Context 直接被新選取取代",
-      "R3 清除 Context — hover 後出現 ×，對話保留"
+      "點擊「解釋這段」— 兩個入口的展開狀態",
+      "顯示可信說明 — 官方事實＋說明＋一個下一步",
+      "顯示可確認內容 — 官方事實＋說明＋依變條件",
+      "暫時無法回答 — 面板內訊息，選取內容保留",
+      "改選其他內容 — 選取內容換成新的",
+      "清除選取內容 — 游標移上去才出現 ×，對話保留"
     ],
     "background": [
-      "S1 沿用既有 Selection Context＋建立 Explain contract",
-      "S2 開啟 AIA＋執行 Grounded Answer",
-      "D2 回答 outcome？"
+      "沿用既有選取內容並建立 Explain contract",
+      "開啟 AI 助理並執行 Grounded Answer",
+      "判斷回答結果"
     ],
     "outOfScope": [
-      "自由提問與 suggestion chips（Flow 3 詢問這段內容）",
-      "Intent Router 分流（使用者送出問句後才發生）",
-      "Evidence Gate／hydration／post-validation（backend 責任）",
-      "offer terms、feature／marketing copy 與 service conditions（非本期 MVP）"
+      "自由提問與情境問題建議（快速提問流程）",
+      "意圖分流（使用者送出問句後才發生）",
+      "官方資料綁定與驗證（後端責任）",
+      "規格以外的內容類型（非本期範圍）"
     ]
   }
 }

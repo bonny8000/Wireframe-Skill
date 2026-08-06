@@ -102,6 +102,14 @@ handed to engineering.
 - Notes with no target fall to the bottom of the rail as state-level
   commentary. Cards never overlap: a later card is pushed down rather than
   drawn over its neighbour.
+- **Write what a thing is, not what it is not.** A note that says "the
+  selection goes into the thread, not just the composer" spends half its words
+  on a design that was never built. The reader has to hold a wrong version in
+  mind to understand the right one. Cut the contrast and keep the rule.
+- **No internal codes.** Node ids, claim levels and state numbers are the
+  pipeline's vocabulary, not the reader's. A note is read by content,
+  engineering and whoever inherits the file; write what the thing is. Ids stay
+  as data attributes for traceability and out of the visible copy.
 - Notes state the rule and its reason together. `不顯示 Trigger` is a
   screenshot caption; `選超過 5 項時不顯示 Trigger，避免產出的回答過長` is a
   specification.

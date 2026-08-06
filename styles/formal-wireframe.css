@@ -161,9 +161,9 @@
 .flowcraft-wire-message{display:flex;align-items:flex-start;gap:6px}
 .flowcraft-wire-message[data-role='user']{justify-content:flex-end}
 
-/* Submitting sends the selection with the question. The context leaves the
-   composer and becomes part of what the user said, so the thread records what
-   each answer was actually about rather than only the words typed. */
+/* Submitting sends the selection with the question, so the thread records what
+   each answer was about. It is the same selection component the composer uses:
+   one object the user learns once, in both places it can appear. */
 .flowcraft-wire-sent{
   display:flex;
   flex-direction:column;
@@ -171,45 +171,6 @@
   gap:5px;
   max-width:100%;
 }
-
-.flowcraft-wire-sent-context{
-  max-width:100%;
-  padding:6px 11px;
-  border-radius:7.59px;
-  background:var(--wire-sent-context);
-  color:var(--wire-context-ink);
-  font:400 11px/1.5 var(--font-ui);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  box-sizing:border-box;
-}
-
-.flowcraft-wire-avatar{
-  flex:none;
-  width:31px;
-  height:31px;
-  border-radius:999px;
-  background:var(--wire-avatar);
-}
-
-/* The assistant bubble is the darker of the two. The user's own words need no
-   emphasis; the answer is the thing under review. */
-.flowcraft-wire-bubble{
-  max-width:calc(100% - 37px);
-  min-height:32px;
-  padding:6px 13.66px;
-  border-radius:7.59px;
-  background:var(--wire-bubble-assistant);
-  color:var(--wire-bubble-ink);
-  font:400 12px/18px var(--font-ui);
-  letter-spacing:.4px;
-  overflow-wrap:anywhere;
-  box-sizing:border-box;
-}
-
-.flowcraft-wire-bubble[data-role='user']{background:var(--wire-bubble-user)}
-.flowcraft-wire-message[data-role='user'] .flowcraft-wire-bubble{max-width:100%}
 
 /* The hydrated facts and the model's explanation read as one answer. The user
    is not shown the seam — which half was source-bound is a review question,
@@ -265,22 +226,26 @@
   position:relative;
   display:flex;
   flex-direction:column;
-  justify-content:center;
-  gap:3px;
+  align-items:flex-start;
+  gap:5.77px;
   min-height:59.21px;
-  padding:6px 11.4px;
-  border-radius:12.14px;
+  padding:9px 13px 10px 12px;
+  border-radius:12.145px;
   background:var(--wire-context-chip);
   box-sizing:border-box;
 }
 
-.flowcraft-wire-context-label{color:var(--wire-bubble-ink);font:400 12px/1.4 var(--font-ui)}
-.flowcraft-wire-context-value{color:var(--wire-context-ink);font:400 12px/1.4 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* In the thread the component sizes to the message column; in the composer it
+   fills the composer. Everything else about it is identical. */
+.flowcraft-wire-sent .flowcraft-wire-context{max-width:100%}
+
+.flowcraft-wire-context-label{color:var(--wire-context-label-ink);font:400 13.6631px/17px var(--font-ui)}
+.flowcraft-wire-context-value{align-self:stretch;color:var(--wire-context-ink);font:400 13.6631px/17px var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* The same GPU wording appears on several product cards, so the selected text
    alone does not say which machine the answer is about. The exact product and
    SKU travel with the context and stay visible. */
-.flowcraft-wire-context-source{color:var(--wire-context-ink);font:400 10px/1.4 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.flowcraft-wire-context-source{align-self:stretch;color:var(--wire-context-ink);font:400 11px/15px var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
 
 /* Revealed on hover only. A control that is always visible invites a dismissal
    the user did not intend; one that never appears strands the context. */

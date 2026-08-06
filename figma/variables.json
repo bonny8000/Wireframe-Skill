@@ -774,6 +774,11 @@
         "dark": "#6a6a70"
       },
       {
+        "name": "wire-context-label-ink",
+        "light": "#626262",
+        "dark": "#626262"
+      },
+      {
         "name": "wire-frame-bezel",
         "light": "#e4e4e7",
         "dark": "#000000"

@@ -2,6 +2,9 @@
 
 ## 0.5.0
 
+- Changed the selection to one component shown identically in the composer and the thread, matching the supplied Frame 4 spec, rather than a second look-alike for the same idea.
+- Added two annotation writing rules to the wireframe spec: write what a thing is rather than what it is not, and keep internal codes out of visible copy. Node ids are now data attributes only.
+
 - Changed the assistant bubbles to a light surface: body text now clears 9.1:1 against its own fill instead of grey-on-grey. Secondary context lines, the placeholder and the next-step link were raised to 4.5:1 or better; `--flow-formal-blue-ink` is a darker blue for text, since the 1px outline blue lands near 2:1 as body copy.
 - Changed a submitted question to carry its selection into the thread, so the conversation records what each answer was about.
 - Changed answers to hydrated fact plus the model's explanation of what it means, read as one continuous answer. Removed the numbered verification checklist; an unconfirmed result states its condition and where to check in one sentence.
