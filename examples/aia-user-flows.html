@@ -78,6 +78,17 @@
 --wire-trigger-ink:#ededed;
 --wire-trigger-glyph:#c9c9c9;
 --wire-scroll-dot-active:#979797;
+/* Expanded assistant panel. Bubbles stay neutral gray: the panel is still a
+   wireframe, and the only saturated thing on screen must remain the selection. */
+--wire-panel-header:#f0f0f0;
+--wire-panel-surface:#ffffff;
+--wire-bubble:#ededed;
+--wire-bubble-ink:#3f3f46;
+--wire-avatar:#d9d9d9;
+--wire-composer-border:#d0d0d0;
+--wire-placeholder:#c9c9c9;
+--wire-context-ink:#8a8a8a;
+--wire-send:#494949;
 --wire-board-canvas:#fdfdfd;
 /* Chrome the renderers draw around an artifact: the page a board or diagram
    sits on, not the artifact itself. */
@@ -206,6 +217,10 @@
 --wire-state-gap:120px;
 --wire-frame-radius:5px;
 --wire-rail-width:43px;
+/* The panel opens onto the same edge the rail reserves, so the host page keeps
+   the exact pixels it had while collapsed and the trigger never moves. */
+--wire-panel-width:275px;
+--wire-page-width:567px;
 --wire-bar-radius:5px;
 /* Annotation cards are drawn at reading size rather than at the board scale of
    a Figma export: the spec's own rule is that every label stays legible at

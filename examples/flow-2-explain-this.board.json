@@ -1,0 +1,340 @@
+{
+  "version": "1.0",
+  "flowId": "flow-2-使用-explain-this-取得說明-3",
+  "title": "Flow 2：使用 Explain this 取得說明",
+  "lede": "使用者對已選取的規格按下「解釋這段」，系統驗證 Context 後執行 Grounded Answer。回答有三種結果：可信說明、可確認內容＋查證步驟、暫時無法回答；Context 失效則要求重新選取。所有結果都在 AIA 面板內呈現，不用 modal 打斷。",
+  "page": {
+    "url": "https://rog.asus.com/tw/laptops/rog-flow/rog-flow-z13-2025/",
+    "title": "ROG Zephyrus G14 (2026) GU405",
+    "bands": [
+      {
+        "id": "hero",
+        "x": 0,
+        "y": 85,
+        "width": 567,
+        "height": 227
+      },
+      {
+        "id": "media",
+        "x": 141,
+        "y": 366,
+        "width": 286,
+        "height": 147
+      },
+      {
+        "id": "footer",
+        "x": 0,
+        "y": 670,
+        "width": 567,
+        "height": 28
+      }
+    ],
+    "bars": [
+      {
+        "id": "spec-h1",
+        "x": 317,
+        "y": 133,
+        "width": 214,
+        "height": 14,
+        "weight": "heading"
+      },
+      {
+        "id": "spec-h2",
+        "x": 317,
+        "y": 157,
+        "width": 160,
+        "height": 14,
+        "weight": "heading"
+      },
+      {
+        "id": "spec-1",
+        "x": 317,
+        "y": 198,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-2",
+        "x": 317,
+        "y": 217,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-3",
+        "x": 317,
+        "y": 236,
+        "width": 214,
+        "height": 9
+      },
+      {
+        "id": "spec-4",
+        "x": 317,
+        "y": 255,
+        "width": 142,
+        "height": 9
+      },
+      {
+        "id": "body-1",
+        "x": 97,
+        "y": 542,
+        "width": 374,
+        "height": 9
+      },
+      {
+        "id": "body-2",
+        "x": 97,
+        "y": 561,
+        "width": 374,
+        "height": 9
+      },
+      {
+        "id": "body-3",
+        "x": 160,
+        "y": 580,
+        "width": 248,
+        "height": 9
+      }
+    ],
+    "scrollbar": {
+      "x": 531,
+      "from": 327,
+      "count": 8,
+      "step": 17,
+      "activeIndex": 2
+    }
+  },
+  "states": [
+    {
+      "sourceNodeId": "U1",
+      "label": "使用者點擊「解釋這段」",
+      "outcome": "happy",
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
+      "trigger": {
+        "anchor": "spec-h1",
+        "expanded": true,
+        "actions": [
+          "解釋這段",
+          "快速提問"
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "trigger",
+          "body": "此狀態與 Flow 1 的最後一個狀態完全相同。Flow 2 從這裡接手，Trigger 位置不變。"
+        },
+        {
+          "kind": "note",
+          "target": "rail",
+          "body": "AIA 仍是收合狀態。面板尚未展開，頁面內容維持原樣。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "R1",
+      "label": "顯示可信說明",
+      "outcome": "happy",
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
+      "panel": {
+        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片",
+        "messages": [
+          {
+            "role": "user",
+            "text": "解釋這段"
+          },
+          {
+            "role": "assistant",
+            "text": "這是這台筆電的獨立顯示晶片。GeForce RTX 5070 Laptop GPU 搭配 8GB GDDR7 記憶體，負責處理遊戲與繪圖運算，效能高於內建顯示晶片。"
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "panel",
+          "body": "AIA 從收合的 43px 邊緣展開為 275px 面板。左側頁面像素完全不變，Trigger 不會位移。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "可信說明＝所有內容都能綁定到官方規格來源，因此不需要附加查證步驟。"
+        },
+        {
+          "kind": "content",
+          "target": "composer",
+          "body": "Context 以「From your selection →」持續顯示在輸入框內。使用者隨時看得到 AI 正在依據哪一段內容回答。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "R2",
+      "label": "顯示可確認內容＋查證步驟",
+      "outcome": "happy",
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
+      "panel": {
+        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片",
+        "messages": [
+          {
+            "role": "user",
+            "text": "解釋這段"
+          },
+          {
+            "role": "assistant",
+            "text": "可以確認的是：這台筆電使用 GeForce RTX 5070 Laptop GPU，顯示記憶體為 8GB GDDR7。實際效能還取決於本機的 TGP 設定，這一項頁面上沒有標示。",
+            "verify": [
+              "在規格表確認「顯示卡最大電力 (TGP)」欄位",
+              "比對同型號不同 SKU 的 TGP 差異",
+              "若頁面未標示，向客服確認出貨設定"
+            ]
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "answer",
+          "body": "查證步驟以分隔線與編號清單和答案本體區隔。不能直接接在答案後面 — 那會讓「已確認」與「待確認」看起來一樣可信。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "這是 Flow 2 最重要的狀態：系統承認證據不足，但仍然給出可用的下一步，而不是拒答。這不是錯誤狀態，屬於 happy path。"
+        },
+        {
+          "kind": "content",
+          "target": "composer",
+          "body": "查證步驟的文案需要 PM 與客服確認：步驟必須是使用者真的做得到的動作，不能只是「請洽詢客服」。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "X1",
+      "label": "Fail Mode: Context 失效",
+      "outcome": "fail",
+      "selections": [],
+      "panel": {
+        "context": "（已失效）先前選取的規格內容",
+        "contextLost": true,
+        "placeholder": "請重新選取要詢問的內容",
+        "messages": [
+          {
+            "role": "assistant",
+            "text": "剛才選取的內容已經失效，可能是頁面已更新或選取範圍已變更。請重新選取想了解的規格。"
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "composer",
+          "body": "Context 失效以刪除線呈現在輸入框內，而不是直接清空。使用者要看得見「失去了什麼」，才知道要重新選什麼。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "不使用 modal。失敗訊息與正常回答出現在同一個位置，面板是所有結果的唯一去處。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "X2",
+      "label": "Fail Mode: 暫時無法回答",
+      "outcome": "fail",
+      "selections": [
+        "spec-h1",
+        "spec-h2"
+      ],
+      "panel": {
+        "context": "NVIDIA® GeForce RTX™ 5070 Laptop GPU‧8GB GDDR7 電腦顯示晶片",
+        "messages": [
+          {
+            "role": "user",
+            "text": "解釋這段"
+          },
+          {
+            "role": "assistant",
+            "text": "目前暫時無法產生回答，請稍後再試一次。你選取的內容仍然保留。"
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "composer",
+          "body": "服務失敗時 Context 必須保留 — 使用者重試時不應該被要求重新選取一次。這是與 Context 失效最重要的差別。"
+        },
+        {
+          "kind": "note",
+          "target": "answer",
+          "body": "不說明失敗原因，只說明使用者能做什麼。技術原因屬於 system lane，不進 wireframe。"
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "U3",
+      "label": "使用者重新選取或重試",
+      "outcome": "happy",
+      "selections": [
+        "spec-1",
+        "spec-2"
+      ],
+      "trigger": {
+        "anchor": "spec-1",
+        "expanded": false
+      },
+      "panel": {
+        "context": "重新選取後的內容",
+        "placeholder": "有什麼想問的嗎？",
+        "messages": [
+          {
+            "role": "assistant",
+            "text": "剛才選取的內容已經失效，可能是頁面已更新或選取範圍已變更。請重新選取想了解的規格。"
+          }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "trigger",
+          "body": "重新選取時 AIA 保持展開，Trigger 以收合的圓點形式出現在新的選取範圍旁 — 回到 Flow 1 的觸發狀態，但面板不關閉。"
+        },
+        {
+          "kind": "note",
+          "target": "composer",
+          "body": "Context 隨新的選取更新。舊的對話留在上方作為紀錄，不清空。"
+        }
+      ]
+    }
+  ],
+  "mapping": {
+    "visible": [
+      "U1 點擊 Explain this — Trigger 展開狀態，與 Flow 1 結尾相同",
+      "R1 顯示可信說明 — 面板展開＋答案",
+      "R2 顯示可確認內容＋查證步驟 — 答案＋編號查證清單",
+      "X1 Context 失效 — 面板內訊息＋輸入框內 Context 刪除線",
+      "X2 暫時無法回答 — 面板內訊息，Context 保留",
+      "U3 重新選取或重試 — 面板保持展開，Trigger 回到收合圓點"
+    ],
+    "background": [
+      "S1 驗證 Context＋建立 Explain contract",
+      "D1 Context 仍有效？",
+      "S2 開啟 AIA＋執行 Grounded Answer",
+      "D2 回答 outcome？"
+    ],
+    "outOfScope": [
+      "自由提問與 suggestion chips（Flow 3 Ask about this）",
+      "Grounded Answer 內部的 Facts／Claims 驗證（System Reference）",
+      "AIA 面板的收合與關閉行為"
+    ]
+  }
+}

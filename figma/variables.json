@@ -694,6 +694,11 @@
     ],
     "Wireframe": [
       {
+        "name": "wire-avatar",
+        "light": "#d9d9d9",
+        "dark": "#d9d9d9"
+      },
+      {
         "name": "wire-band",
         "light": "#edeef0",
         "dark": "#edeef0"
@@ -724,9 +729,29 @@
         "dark": "#bbbcbe"
       },
       {
+        "name": "wire-bubble",
+        "light": "#ededed",
+        "dark": "#ededed"
+      },
+      {
+        "name": "wire-bubble-ink",
+        "light": "#3f3f46",
+        "dark": "#3f3f46"
+      },
+      {
         "name": "wire-chrome",
         "light": "#ffffff",
         "dark": "#ffffff"
+      },
+      {
+        "name": "wire-composer-border",
+        "light": "#d0d0d0",
+        "dark": "#d0d0d0"
+      },
+      {
+        "name": "wire-context-ink",
+        "light": "#8a8a8a",
+        "dark": "#8a8a8a"
       },
       {
         "name": "wire-frame-bezel",
@@ -759,6 +784,31 @@
         "dark": "#f7f8fa"
       },
       {
+        "name": "wire-page-width",
+        "light": "567px",
+        "dark": "567px"
+      },
+      {
+        "name": "wire-panel-header",
+        "light": "#f0f0f0",
+        "dark": "#f0f0f0"
+      },
+      {
+        "name": "wire-panel-surface",
+        "light": "#ffffff",
+        "dark": "#ffffff"
+      },
+      {
+        "name": "wire-panel-width",
+        "light": "275px",
+        "dark": "275px"
+      },
+      {
+        "name": "wire-placeholder",
+        "light": "#c9c9c9",
+        "dark": "#c9c9c9"
+      },
+      {
         "name": "wire-rail-width",
         "light": "43px",
         "dark": "43px"
@@ -782,6 +832,11 @@
         "name": "wire-selection-fill",
         "light": "rgba(104,162,255,.30)",
         "dark": "rgba(104,162,255,.30)"
+      },
+      {
+        "name": "wire-send",
+        "light": "#494949",
+        "dark": "#494949"
       },
       {
         "name": "wire-state-fail",

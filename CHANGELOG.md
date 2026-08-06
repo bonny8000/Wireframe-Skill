@@ -2,6 +2,11 @@
 
 ## 0.5.0
 
+- Added the expanded assistant panel: header, neutral message bubbles with avatar, stacked suggestion chips, and a composer that carries the Context (`From your selection →`, struck through when expired). Opening the panel grows the frame from 619 px to 851 px and leaves the host page pixel-identical, so a selection trigger never moves between flows.
+- Added `examples/flow-2-explain-this.board.json` and its generated board — all six Flow 2 states including both fail modes, with 查證步驟 rendered as a separated numbered list.
+- Changed error routing: failures now arrive inline in the panel as assistant messages rather than defaulting to `WireModal`. An answer and a failure are outcomes of the same request and belong in the same place.
+- Changed `ChatPanel`, `MessageBubble`, and `SuggestionChip` to the panel language and moved their appearance into `styles/formal-wireframe.css`.
+
 - Added `npm run build:tokens`, compiling `tokens/*.css` into `figma/tokens.generated.json` and `figma/variables.json`. `figma/variables.json` was previously a hand-written description of which collections ought to exist, carrying no values.
 - Changed the Figma plugin to bundle from `figma/plugin/src/main.js` and import `lib/flow-layout.js`. It had carried its own fork of the layout engine, which had fallen behind: no cycle handling, no connector-corridor clamping, fixed-size decision diamonds, and recovery routes inside the lane — so anything imported into Figma reproduced every bug the other renderers had fixed. It also hardcoded 15 colors that were already tokens, two of which had drifted.
 - Changed `npm run validate` to fail on raw colors outside `tokens/` and on stale generated token artifacts. The rule lives in validate rather than `_adherence.oxlintrc.json`, which has sat in the repository wired to nothing.

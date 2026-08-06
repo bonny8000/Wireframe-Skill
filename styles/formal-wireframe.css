@@ -109,6 +109,126 @@
   background:var(--wire-page);
 }
 
+/* --- Expanded assistant panel -------------------------------------------- */
+
+/* The panel opens onto the edge the rail reserves. The host page keeps exactly
+   the pixels it had while collapsed, which is what lets a selection trigger
+   stay put between Flow 1 and Flow 2 instead of jumping when the panel opens. */
+.flowcraft-wire-panel{
+  position:absolute;
+  inset-block:0;
+  right:0;
+  width:var(--wire-panel-width);
+  display:flex;
+  flex-direction:column;
+  background:var(--wire-panel-surface);
+  border-inline-start:1px solid var(--wire-frame-border);
+}
+
+.flowcraft-wire-panel-header{
+  flex:none;
+  display:grid;
+  place-items:center;
+  height:44px;
+  background:var(--wire-panel-header);
+  color:var(--flow-formal-ink);
+  font:600 13px/1.5 var(--font-ui);
+}
+
+.flowcraft-wire-panel-body{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:16px;
+}
+
+/* Pushes whatever follows to the bottom of the panel, so suggestions and the
+   composer sit on the composer edge while the conversation stays at the top. */
+.flowcraft-wire-panel-spacer{flex:1;min-height:8px}
+
+.flowcraft-wire-message{display:flex;align-items:flex-start;gap:8px}
+.flowcraft-wire-message[data-role='user']{justify-content:flex-end}
+
+.flowcraft-wire-avatar{
+  flex:none;
+  width:26px;
+  height:26px;
+  border-radius:999px;
+  background:var(--wire-avatar);
+}
+
+.flowcraft-wire-bubble{
+  max-width:84%;
+  padding:8px 12px;
+  border-radius:14px;
+  background:var(--wire-bubble);
+  color:var(--wire-bubble-ink);
+  font:400 12px/1.6 var(--font-ui);
+  text-wrap:pretty;
+}
+
+/* A limited-evidence answer has to look different from a confident one, or the
+   two read as equally certain. The verification steps are separated from the
+   answer rather than appended to it. */
+.flowcraft-wire-verify{
+  margin:8px 0 0;
+  padding:8px 0 0 18px;
+  border-top:1px solid var(--wire-composer-border);
+  font:400 12px/1.6 var(--font-ui);
+}
+
+.flowcraft-wire-verify-title{
+  margin:8px 0 0;
+  font:600 12px/1.6 var(--font-ui);
+  color:var(--flow-formal-ink);
+}
+
+.flowcraft-wire-suggestions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+
+.flowcraft-wire-chip{
+  padding:8px 12px;
+  border-radius:14px;
+  background:var(--wire-bubble);
+  color:var(--wire-bubble-ink);
+  font:400 12px/1.4 var(--font-ui);
+  text-align:start;
+}
+
+/* The composer carries the Context. Echoing the selection inside the input is
+   what makes Context a thing the user can see and lose, rather than invisible
+   state the system silently drops. */
+.flowcraft-wire-composer{
+  flex:none;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-height:120px;
+  padding:12px;
+  border:1px solid var(--wire-composer-border);
+  border-radius:10px;
+  background:var(--wire-panel-surface);
+}
+
+.flowcraft-wire-context{font:600 12px/1.5 var(--font-ui);color:var(--flow-formal-ink)}
+.flowcraft-wire-context-value{font:400 12px/1.5 var(--font-ui);color:var(--wire-context-ink);overflow-wrap:anywhere}
+.flowcraft-wire-composer[data-context='lost'] .flowcraft-wire-context-value{text-decoration:line-through}
+.flowcraft-wire-placeholder{font:400 12px/1.5 var(--font-ui);color:var(--wire-placeholder)}
+
+.flowcraft-wire-send{
+  align-self:flex-end;
+  margin-block-start:auto;
+  width:28px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  background:var(--wire-send);
+}
+
+.flowcraft-wire-send svg{width:13px;height:13px;fill:#fff}
+
 /* --- Selection and trigger --------------------------------------------- */
 
 .flowcraft-wire-selection{

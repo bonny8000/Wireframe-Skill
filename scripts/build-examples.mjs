@@ -13,7 +13,10 @@ export const EXAMPLES = [{
   stem: 'examples/aia-user-flows',
   // The wireframe board embeds this flow's generated diagram, so it is rebuilt
   // in the same pass — the two must never disagree about what Flow 1 is.
-  boards: [{ board: 'examples/flow-1-selection-trigger.board.json', output: 'examples/flow-1-selection-trigger.html' }],
+  boards: [
+    { board: 'examples/flow-1-selection-trigger.board.json', output: 'examples/flow-1-selection-trigger.html' },
+    { board: 'examples/flow-2-explain-this.board.json', output: 'examples/flow-2-explain-this.html' },
+  ],
 }];
 
 function run(script, args) {

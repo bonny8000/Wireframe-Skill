@@ -777,13 +777,15 @@
   }
 
   // components/wireframe/SuggestionChip.jsx
-  function SuggestionChip({ children, selected = false, onClick }) {
-    return /* @__PURE__ */ react_default.createElement("button", { type: "button", onClick, style: { border: `1px solid ${selected ? "var(--accent-primary)" : "var(--border-strong)"}`, borderRadius: "var(--radius-pill)", background: selected ? "var(--accent-primary-soft)" : "var(--surface-card)", color: selected ? "var(--accent-primary-ink)" : "var(--text-primary)", padding: "7px 10px", fontFamily: "var(--font-ui)", fontSize: "var(--text-caption)", cursor: onClick ? "pointer" : "default", textAlign: "left" } }, children);
+  function SuggestionChip({ children, onClick }) {
+    const Tag = onClick ? "button" : "span";
+    return /* @__PURE__ */ react_default.createElement(Tag, { type: onClick ? "button" : void 0, onClick, className: "flowcraft-wire-chip", style: onClick ? { border: 0, cursor: "pointer" } : void 0 }, children);
   }
 
   // components/wireframe/ChatPanel.jsx
-  function ChatPanel({ title = "AI Assistant", contextLabel, suggestions = [], children, placeholder = "\u8F38\u5165\u554F\u984C\u2026", onSuggestion }) {
-    return /* @__PURE__ */ react_default.createElement("section", { style: { minHeight: 480, display: "flex", flexDirection: "column", borderRadius: "var(--radius-lg)", background: "var(--surface-overlay)", border: "1px solid var(--border-default)", overflow: "hidden", boxShadow: "var(--shadow-elevated)" } }, /* @__PURE__ */ react_default.createElement("header", { style: { padding: "var(--space-4)", borderBottom: "1px solid var(--border-default)", fontWeight: 700 } }, title), contextLabel && /* @__PURE__ */ react_default.createElement("div", { style: { margin: "var(--space-4) var(--space-4) 0", padding: "10px 12px", borderRadius: "var(--radius-sm)", background: "var(--accent-primary-soft)", color: "var(--accent-primary-ink)", fontSize: "var(--text-caption)" } }, "From your selection \u2192 ", contextLabel), /* @__PURE__ */ react_default.createElement("div", { style: { flex: 1, minHeight: 0, overflow: "auto", padding: "var(--space-4)", display: "grid", alignContent: "start", gap: 10 } }, children), suggestions.length > 0 && /* @__PURE__ */ react_default.createElement("div", { style: { padding: "0 var(--space-4) var(--space-3)", display: "flex", gap: 7, flexWrap: "wrap" } }, suggestions.map((item, i) => /* @__PURE__ */ react_default.createElement(SuggestionChip, { key: i, onClick: () => onSuggestion?.(item) }, item))), /* @__PURE__ */ react_default.createElement("div", { style: { margin: "0 var(--space-4) var(--space-4)", minHeight: 42, padding: "0 12px", display: "flex", alignItems: "center", borderRadius: "var(--radius-pill)", border: "1px solid var(--border-strong)", color: "var(--text-tertiary)", fontSize: "var(--text-body-sm)" } }, placeholder));
+  var SEND_GLYPH = /* @__PURE__ */ react_default.createElement("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" }, /* @__PURE__ */ react_default.createElement("path", { d: "M1 15 15 8 1 1l3 7z" }));
+  function ChatPanel({ title = "AI Assistant", context, contextLost = false, contextLabel = "From your selection \u2192", suggestions = [], children, placeholder = "\u6709\u4EC0\u9EBC\u60F3\u554F\u7684\u55CE\uFF1F", composer = true, onSuggestion }) {
+    return /* @__PURE__ */ react_default.createElement("aside", { className: "flowcraft-wire-panel", "aria-label": "AI assistant panel" }, /* @__PURE__ */ react_default.createElement("header", { className: "flowcraft-wire-panel-header" }, title), /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-wire-panel-body" }, children, /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-wire-panel-spacer" }), suggestions.length > 0 && /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-wire-suggestions" }, suggestions.map((item, index) => /* @__PURE__ */ react_default.createElement(SuggestionChip, { key: index, onClick: onSuggestion && (() => onSuggestion(item)) }, item))), composer && /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-wire-composer", "data-context": contextLost ? "lost" : "held" }, /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-wire-context" }, contextLabel), /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-wire-context-value" }, context), /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-wire-placeholder" }, placeholder), /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-wire-send" }, SEND_GLYPH))));
   }
 
   // components/wireframe/FloatingTrigger.jsx
@@ -795,9 +797,8 @@
   }
 
   // components/wireframe/MessageBubble.jsx
-  function MessageBubble({ children, role = "assistant", meta }) {
-    const user = role === "user";
-    return /* @__PURE__ */ react_default.createElement("div", { style: { display: "flex", justifyContent: user ? "flex-end" : "flex-start" } }, /* @__PURE__ */ react_default.createElement("div", { style: { maxWidth: "84%", padding: "10px 12px", borderRadius: user ? "14px 14px 4px 14px" : "14px 14px 14px 4px", background: user ? "var(--accent-primary)" : "var(--surface-sunken)", color: user ? "var(--text-on-accent)" : "var(--text-primary)", fontSize: "var(--text-body-sm)", lineHeight: "var(--leading-normal)" } }, /* @__PURE__ */ react_default.createElement("div", null, children), meta && /* @__PURE__ */ react_default.createElement("div", { style: { marginTop: 5, opacity: 0.7, fontSize: "var(--text-micro)" } }, meta)));
+  function MessageBubble({ children, role = "assistant", verify, verifyLabel = "\u67E5\u8B49\u6B65\u9A5F" }) {
+    return /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-wire-message", "data-role": role }, role !== "user" && /* @__PURE__ */ react_default.createElement("span", { className: "flowcraft-wire-avatar" }), /* @__PURE__ */ react_default.createElement("div", { className: "flowcraft-wire-bubble" }, children, verify?.length > 0 && /* @__PURE__ */ react_default.createElement(react_default.Fragment, null, /* @__PURE__ */ react_default.createElement("p", { className: "flowcraft-wire-verify-title" }, verifyLabel), /* @__PURE__ */ react_default.createElement("ol", { className: "flowcraft-wire-verify" }, verify.map((step, index) => /* @__PURE__ */ react_default.createElement("li", { key: index }, step))))));
   }
 
   // components/wireframe/SelectionHighlight.jsx
@@ -1133,7 +1134,7 @@
     if (/繼續|比較|推薦|continue|compare|recommend/i.test(label)) return "ChatPanel + MessageBubble";
     if (/澄清|補充|追問|clarif|follow[- ]?up/i.test(label)) return "ChatPanel + WireInput + WireButton";
     if (type === "blocked-state") return "Inline unchanged state on the originating surface";
-    if (kind === "error") return "WireModal or inline error state";
+    if (kind === "error") return /modal|dialog|彈窗|對話框/i.test(label) ? "WireModal or inline error state" : "ChatPanel + MessageBubble (inline failure)";
     if (/選取|反白|selection/i.test(label)) return "SelectionHighlight + FloatingTrigger";
     if (/輸入|問題|submit|送出/i.test(label)) return "ChatPanel + WireInput + WireButton";
     if (/閱讀|顯示|回答|說明/i.test(label)) return "ChatPanel + MessageBubble";

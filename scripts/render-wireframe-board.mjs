@@ -56,23 +56,62 @@ function frame(state) {
       ? `<span class="flowcraft-wire-trigger-actions" role="group" aria-label="Selection trigger" style="left:${right - state.trigger.actions.length * 58}px;top:${anchor.y - 36}px">${state.trigger.actions.map(action => `<span style="width:58px">${escape(action)}</span>`).join('')}</span>`
       : `<span class="flowcraft-wire-trigger" role="img" aria-label="Selection trigger" style="left:${right - 4}px;top:${anchor.y - 13}px"></span>`;
   }
-  return `<div class="flowcraft-wire-frame">
-    <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:${board.page.height || 698}px;background:var(--wire-page)"></span>
-    ${bands}<div class="flowcraft-wire-chrome">${escape(page.url)}</div>
+  // The host page is identical whether the panel is open or shut; only the
+  // frame grows. That is the whole point of reserving the edge — a trigger
+  // anchored to a selection must not move when the assistant appears.
+  const width = state.panel ? PAGE_WIDTH + 9 + PANEL_WIDTH : FRAME_WIDTH;
+  const edge = state.panel ? panel(state.panel) : '<span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>';
+  return `<div class="flowcraft-wire-frame" style="width:${width}px">
+    <span class="flowcraft-wire-band" style="left:0;top:0;width:${PAGE_WIDTH}px;height:${board.page.height || 698}px;background:var(--wire-page)"></span>
+    ${bands}<div class="flowcraft-wire-chrome" style="right:${width - PAGE_WIDTH + 15}px">${escape(page.url)}</div>
     <div class="flowcraft-wire-title">${escape(page.title)}</div>
     ${bars}${selections}${scroll}${trigger}
-    <span class="flowcraft-wire-rail" aria-label="Collapsed assistant rail"></span>
+    ${edge}
   </div>`;
+}
+
+const SEND_GLYPH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 15 15 8 1 1l3 7z"/></svg>';
+
+function message(entry) {
+  const verify = entry.verify
+    ? `<p class="flowcraft-wire-verify-title">查證步驟</p><ol class="flowcraft-wire-verify">${entry.verify.map(step => `<li>${escape(step)}</li>`).join('')}</ol>`
+    : '';
+  const avatar = entry.role === 'user' ? '' : '<span class="flowcraft-wire-avatar"></span>';
+  return `<div class="flowcraft-wire-message" data-role="${escape(entry.role)}">${avatar}<div class="flowcraft-wire-bubble">${escape(entry.text)}${verify}</div></div>`;
+}
+
+function panel(model) {
+  const messages = (model.messages || []).map(message).join('');
+  const suggestions = (model.suggestions || []).length
+    ? `<div class="flowcraft-wire-suggestions">${model.suggestions.map(item => `<span class="flowcraft-wire-chip">${escape(item)}</span>`).join('')}</div>`
+    : '';
+  const composer = model.composer === false ? '' : `<div class="flowcraft-wire-composer" data-context="${model.contextLost ? 'lost' : 'held'}">
+    <span class="flowcraft-wire-context">From your selection →</span>
+    <span class="flowcraft-wire-context-value">${escape(model.context || '')}</span>
+    <span class="flowcraft-wire-placeholder">${escape(model.placeholder || '有什麼想問的嗎？')}</span>
+    <span class="flowcraft-wire-send">${SEND_GLYPH}</span>
+  </div>`;
+  return `<aside class="flowcraft-wire-panel" aria-label="AI assistant panel">
+    <header class="flowcraft-wire-panel-header">${escape(model.title || 'AI Assistant')}</header>
+    <div class="flowcraft-wire-panel-body">${messages}<span class="flowcraft-wire-panel-spacer"></span>${suggestions}${composer}</div>
+  </aside>`;
 }
 
 const CARD_WIDTH = 260, GUTTER = 32, CARD_GAP = 18;
 // Vertical distance from a card's top edge to the centre of its owner chip.
 const CHIP_OFFSET = 28;
-const FRAME_WIDTH = 619, RAIL_X = FRAME_WIDTH + GUTTER;
+const FRAME_WIDTH = 619, PAGE_WIDTH = 567, PANEL_WIDTH = 275;
+const RAIL_X = FRAME_WIDTH + GUTTER;
 
 /** The point on the frame that a note is about, in frame coordinates. */
+function frameWidth(state) { return state.panel ? PAGE_WIDTH + 9 + PANEL_WIDTH : FRAME_WIDTH; }
+
 function targetPoint(state, id) {
-  if (id === 'rail') return { x: FRAME_WIDTH - 22, y: 349 };
+  if (id === 'rail') return { x: frameWidth(state) - 22, y: 349 };
+  if (id === 'panel') return { x: PAGE_WIDTH + 9 + PANEL_WIDTH / 2, y: 120 };
+  if (id === 'composer') return { x: PAGE_WIDTH + 9 + PANEL_WIDTH / 2, y: 610 };
+  if (id === 'suggestions') return { x: PAGE_WIDTH + 9 + PANEL_WIDTH / 2, y: 470 };
+  if (id === 'answer') return { x: PAGE_WIDTH + 9 + PANEL_WIDTH / 2, y: 200 };
   if (id === 'trigger') {
     const anchor = board.page.bars.find(bar => bar.id === state.trigger?.anchor);
     if (!anchor) return null;
@@ -97,6 +136,7 @@ function cardHeight(body) {
 }
 
 function annotations(state) {
+  const railX = frameWidth(state) + GUTTER;
   const notes = (state.annotations || []).map(note => ({ ...note, point: targetPoint(state, note.target), height: cardHeight(note.body) }));
   // Anchored notes lead; unanchored commentary falls to the bottom.
   notes.sort((a, b) => (a.point ? a.point.y : Infinity) - (b.point ? b.point.y : Infinity));
@@ -108,23 +148,23 @@ function annotations(state) {
     note.y = Math.max(cursor, note.point ? note.point.y - CHIP_OFFSET : cursor);
     cursor = note.y + note.height + CARD_GAP;
   }
-  const cards = notes.map(note => `<article class="flowcraft-annotation-card" data-kind="${escape(note.kind)}" style="position:absolute;left:${RAIL_X}px;top:${note.y}px"><span class="flowcraft-annotation-chip">${escape({ interaction: 'Interaction', content: 'Content', note: 'UX Note' }[note.kind])}</span><div><p>${escape(note.body)}</p></div></article>`).join('');
+  const cards = notes.map(note => `<article class="flowcraft-annotation-card" data-kind="${escape(note.kind)}" style="position:absolute;left:${railX}px;top:${note.y}px"><span class="flowcraft-annotation-chip">${escape({ interaction: 'Interaction', content: 'Content', note: 'UX Note' }[note.kind])}</span><div><p>${escape(note.body)}</p></div></article>`).join('');
   const leaders = notes.filter(note => note.point).map(note => {
-    const bendX = FRAME_WIDTH + 14;
+    const bendX = frameWidth(state) + 14;
     const cardY = note.y + CHIP_OFFSET;
-    const path = `M${note.point.x},${note.point.y} L${bendX},${note.point.y} L${bendX},${cardY} L${RAIL_X},${cardY}`;
+    const path = `M${note.point.x},${note.point.y} L${bendX},${note.point.y} L${bendX},${cardY} L${railX},${cardY}`;
     return `<g data-kind="${escape(note.kind)}"><circle cx="${note.point.x}" cy="${note.point.y}" r="3"/><path d="${path}" fill="none"/></g>`;
   }).join('');
   const height = Math.max(board.page.height || 698, cursor);
-  return { cards, leaders, height };
+  return { cards, leaders, height, width: railX + CARD_WIDTH };
 }
 
 const states = board.states.map(state => {
   const rail = annotations(state);
   return `<article class="flowcraft-wire-state" data-source-node-id="${escape(state.sourceNodeId)}">
   <header class="flowcraft-wire-state-label" data-outcome="${escape(state.outcome)}">${escape(state.label)}</header>
-  <div class="flowcraft-wire-state-body" style="height:${rail.height}px">${frame(state)}
-    <svg class="flowcraft-annotation-leader" width="${RAIL_X}" height="${rail.height}" aria-hidden="true">${rail.leaders}</svg>
+  <div class="flowcraft-wire-state-body" style="height:${rail.height}px;width:${rail.width}px">${frame(state)}
+    <svg class="flowcraft-annotation-leader" width="${rail.width}" height="${rail.height}" aria-hidden="true">${rail.leaders}</svg>
     ${rail.cards}</div>
   <p class="state-source">Flow node · ${escape(state.sourceNodeId)}</p>
 </article>`;
@@ -146,7 +186,7 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 .section-card>p.hint{margin:0 0 20px;color:var(--flow-formal-label);max-width:720px;text-wrap:pretty}
 .board-scroll{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;border:1px solid var(--page-border);border-radius:16px}
 .flowcraft-wire-board{width:max-content}
-.flowcraft-wire-state{width:calc(619px + 32px + 260px)}
+.flowcraft-wire-state{width:max-content}
 .state-source{margin:18px 0 0;color:var(--flow-formal-label);font-size:12px;letter-spacing:.04em}
 .diagram{border:1px solid var(--page-border);border-radius:16px;padding:18px;margin:0}
 .mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}

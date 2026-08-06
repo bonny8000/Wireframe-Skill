@@ -52,6 +52,32 @@ handed to engineering.
 - Expanded, it becomes joined actions growing from that same corner. The anchor
   does not move between the two states.
 
+## Expanded assistant panel
+
+- The panel opens onto the edge the collapsed rail reserves: 43 px becomes
+  275 px, and the host page keeps **exactly** the pixels it had. This is not a
+  detail — it is the reason a selection trigger can stay anchored to its
+  content across Flow 1 and Flow 2 instead of jumping when the assistant
+  appears. A board that moves the page when the panel opens has broken the
+  contract, whatever else it gets right.
+- Header: 44 px, centred title on a tinted band. Body is white.
+- Messages are neutral gray for both roles. The assistant carries a 26 px
+  avatar; the user does not. Nothing in the panel may be saturated — the
+  selection is still the only coloured thing on screen.
+- Suggestion chips stack left-aligned directly above the composer.
+- The composer carries the Context: `From your selection →` with the selected
+  text echoed beneath it, then the placeholder, then the send control. Echoing
+  the selection is what makes Context something the user can see, and — struck
+  through when it expires — something they can see they have lost. Context that
+  only exists in the system is context the user cannot reason about.
+- A limited-evidence answer separates its 查證步驟 from the answer body with a
+  rule and a numbered list. Run together, what was confirmed and what still
+  needs checking read as equally certain, which is the failure a grounded
+  answer exists to prevent.
+- Failures arrive in the panel, as assistant messages, not as modals. An answer
+  and a failure are outcomes of the same request and belong in the same place.
+  A service failure keeps the Context; only an expired Context is struck out.
+
 ## UX specification annotations
 
 - One note is one card: 260 px wide, 10 px radius, white, soft drop shadow.

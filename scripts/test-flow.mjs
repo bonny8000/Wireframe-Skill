@@ -157,6 +157,14 @@ assert.equal(journeyExit.surface, 'downstream-journey');
 const continues = examplePlan.flows.flatMap(flow => flow.sequence).find(state => state.label.includes('繼續比較'));
 assert.equal(continues.surface, 'assistant-panel');
 
+// A failure arrives where answers arrive. Flow 2's two fail modes belong in the
+// panel beside the answers they replace, not behind a dialog.
+const flow2 = examplePlan.flows.find(flow => flow.title.startsWith('Flow 2'));
+for (const failure of flow2.sequence.filter(state => state.type === 'error-state')) {
+  assert.equal(failure.surface, 'assistant-panel', `${failure.label} should fail inline in the panel`);
+}
+assert.equal(flow2.surfaces.some(surface => surface.id === 'modal-or-inline-error'), false, 'Flow 2 should not need a modal surface');
+
 // A function map is an inventory of capabilities, not a record of user actions,
 // so it must not inherit the user lane and its blue treatment.
 const functionMap = example.diagrams.find(item => item.kind === 'function-map');

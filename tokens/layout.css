@@ -20,6 +20,10 @@
 --wire-state-gap:120px;
 --wire-frame-radius:5px;
 --wire-rail-width:43px;
+/* The panel opens onto the same edge the rail reserves, so the host page keeps
+   the exact pixels it had while collapsed and the trigger never moves. */
+--wire-panel-width:275px;
+--wire-page-width:567px;
 --wire-bar-radius:5px;
 /* Annotation cards are drawn at reading size rather than at the board scale of
    a Figma export: the spec's own rule is that every label stays legible at

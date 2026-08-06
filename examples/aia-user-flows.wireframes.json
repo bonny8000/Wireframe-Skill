@@ -213,9 +213,9 @@
           "sourceNodeId": "X1",
           "label": "Context 失效",
           "type": "error-state",
-          "surface": "modal-or-inline-error",
+          "surface": "assistant-panel",
           "surfaceConfidence": "derived",
-          "component": "WireModal or inline error state",
+          "component": "ChatPanel + MessageBubble (inline failure)",
           "confidence": "suggested",
           "requiresDesignReview": true
         },
@@ -261,9 +261,9 @@
           "sourceNodeId": "X2",
           "label": "暫時無法回答",
           "type": "error-state",
-          "surface": "modal-or-inline-error",
+          "surface": "assistant-panel",
           "surfaceConfidence": "derived",
-          "component": "WireModal or inline error state",
+          "component": "ChatPanel + MessageBubble (inline failure)",
           "confidence": "suggested",
           "requiresDesignReview": true
         },
@@ -313,9 +313,9 @@
           ]
         },
         {
-          "id": "modal-or-inline-error",
-          "name": "Error presentation",
-          "frame": "WireModal or inline state",
+          "id": "assistant-panel",
+          "name": "AI assistant panel",
+          "frame": "SidePanel + ChatPanel",
           "states": [
             {
               "step": 2,
@@ -323,31 +323,12 @@
               "sourceNodeId": "X1",
               "label": "Context 失效",
               "type": "error-state",
-              "surface": "modal-or-inline-error",
+              "surface": "assistant-panel",
               "surfaceConfidence": "derived",
-              "component": "WireModal or inline error state",
+              "component": "ChatPanel + MessageBubble (inline failure)",
               "confidence": "suggested",
               "requiresDesignReview": true
             },
-            {
-              "step": 6,
-              "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
-              "sourceNodeId": "X2",
-              "label": "暫時無法回答",
-              "type": "error-state",
-              "surface": "modal-or-inline-error",
-              "surfaceConfidence": "derived",
-              "component": "WireModal or inline error state",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            }
-          ]
-        },
-        {
-          "id": "assistant-panel",
-          "name": "AI assistant panel",
-          "frame": "SidePanel + ChatPanel",
-          "states": [
             {
               "step": 3,
               "id": "flow-2-使用-explain-this-取得說明-3-ui-3",
@@ -381,6 +362,18 @@
               "surface": "assistant-panel",
               "surfaceConfidence": "derived",
               "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 6,
+              "id": "flow-2-使用-explain-this-取得說明-3-ui-6",
+              "sourceNodeId": "X2",
+              "label": "暫時無法回答",
+              "type": "error-state",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
               "confidence": "suggested",
               "requiresDesignReview": true
             }

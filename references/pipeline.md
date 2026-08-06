@@ -9,7 +9,7 @@ Use this pipeline after `$user-flow` produces `user-flows.md`.
 5. Confirm screen boundaries and visible states. Background system/evidence nodes must remain excluded from wireframes.
 6. Build HTML/React wireframes with Flowcraft components, or import the same Flowcraft IR through `figma/plugin` to create native Figma layers.
 
-Formal flow output follows `formal-flow-visual-spec.md`; wireframe boards follow `formal-wireframe-visual-spec.md`. Generated wireframe reviews must show every required state directly rather than hiding states behind tabs, and must preserve a stable expansion edge for later assistant-panel states.
+Formal flow output follows `formal-flow-visual-spec.md`; wireframe boards follow `formal-wireframe-visual-spec.md`. Boards are described by a `*.board.json` and rendered with `node scripts/render-wireframe-board.mjs <board.json> <flow.html> <output.html>`, which lifts the matching diagram out of the generated flow page so the chart beside the wireframes is the same artifact the pipeline produced. Generated wireframe reviews must show every required state directly rather than hiding states behind tabs, and must preserve a stable expansion edge for later assistant-panel states.
 
 For large diagrams, `AutoFlowDiagram` and the static renderer partition by rank at 18 nodes per page. Each page ends on a complete rank boundary and receives explicit `Continue on page…` / `From page…` nodes, so cross-page relationships are not silently dropped.
 

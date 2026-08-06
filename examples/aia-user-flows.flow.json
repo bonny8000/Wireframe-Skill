@@ -1491,7 +1491,7 @@
             "sourceNodeId": "X1",
             "label": "Context 失效",
             "type": "error-state",
-            "suggestedComponent": "WireModal or inline error state",
+            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
             "reviewRequired": true
           },
           {
@@ -1527,7 +1527,7 @@
             "sourceNodeId": "X2",
             "label": "暫時無法回答",
             "type": "error-state",
-            "suggestedComponent": "WireModal or inline error state",
+            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
             "reviewRequired": true
           },
           {

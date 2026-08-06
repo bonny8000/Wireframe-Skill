@@ -1,12 +1,35 @@
 import React from 'react';
 import { SuggestionChip } from './SuggestionChip.jsx';
 
-export function ChatPanel({ title = 'AI Assistant', contextLabel, suggestions = [], children, placeholder = '輸入問題…', onSuggestion }) {
-  return <section style={{ minHeight: 480, display: 'flex', flexDirection: 'column', borderRadius: 'var(--radius-lg)', background: 'var(--surface-overlay)', border: '1px solid var(--border-default)', overflow: 'hidden', boxShadow: 'var(--shadow-elevated)' }}>
-    <header style={{ padding: 'var(--space-4)', borderBottom: '1px solid var(--border-default)', fontWeight: 700 }}>{title}</header>
-    {contextLabel && <div style={{ margin: 'var(--space-4) var(--space-4) 0', padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--accent-primary-soft)', color: 'var(--accent-primary-ink)', fontSize: 'var(--text-caption)' }}>From your selection → {contextLabel}</div>}
-    <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 'var(--space-4)', display: 'grid', alignContent: 'start', gap: 10 }}>{children}</div>
-    {suggestions.length > 0 && <div style={{ padding: '0 var(--space-4) var(--space-3)', display: 'flex', gap: 7, flexWrap: 'wrap' }}>{suggestions.map((item, i) => <SuggestionChip key={i} onClick={() => onSuggestion?.(item)}>{item}</SuggestionChip>)}</div>}
-    <div style={{ margin: '0 var(--space-4) var(--space-4)', minHeight: 42, padding: '0 12px', display: 'flex', alignItems: 'center', borderRadius: 'var(--radius-pill)', border: '1px solid var(--border-strong)', color: 'var(--text-tertiary)', fontSize: 'var(--text-body-sm)' }}>{placeholder}</div>
-  </section>;
+const SEND_GLYPH = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 15 15 8 1 1l3 7z"/></svg>;
+
+/**
+ * ChatPanel — the expanded assistant, docked to the edge the collapsed rail
+ * reserves. The host page keeps exactly the pixels it had while collapsed, so a
+ * selection trigger does not move when the panel opens.
+ *
+ * `context` is the selection the assistant is answering about, echoed inside
+ * the composer. Keeping it visible is what makes Context something a user can
+ * see — and, when `contextLost` is set, something they can see they have lost,
+ * rather than invisible state the system silently drops.
+ */
+export function ChatPanel({ title = 'AI Assistant', context, contextLost = false, contextLabel = 'From your selection →', suggestions = [], children, placeholder = '有什麼想問的嗎？', composer = true, onSuggestion }) {
+  return (
+    <aside className="flowcraft-wire-panel" aria-label="AI assistant panel">
+      <header className="flowcraft-wire-panel-header">{title}</header>
+      <div className="flowcraft-wire-panel-body">
+        {children}
+        <span className="flowcraft-wire-panel-spacer" />
+        {suggestions.length > 0 && <div className="flowcraft-wire-suggestions">
+          {suggestions.map((item, index) => <SuggestionChip key={index} onClick={onSuggestion && (() => onSuggestion(item))}>{item}</SuggestionChip>)}
+        </div>}
+        {composer && <div className="flowcraft-wire-composer" data-context={contextLost ? 'lost' : 'held'}>
+          <span className="flowcraft-wire-context">{contextLabel}</span>
+          <span className="flowcraft-wire-context-value">{context}</span>
+          <span className="flowcraft-wire-placeholder">{placeholder}</span>
+          <span className="flowcraft-wire-send">{SEND_GLYPH}</span>
+        </div>}
+      </div>
+    </aside>
+  );
 }
