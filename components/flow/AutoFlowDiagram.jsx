@@ -21,7 +21,7 @@ function FlowPage({ diagram }) {
       <div className="flowcraft-lane-heading" style={{ position: 'absolute', left: 14, top: 14 }}><span className="flowcraft-lane-index">{lane.index}</span><span>{lane.label}</span></div>
     </div>)}
     <svg aria-hidden="true" width={layout.width} height={layout.height} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
-      <defs>{['neutral', 'success', 'danger'].map(name => <marker key={name} id={`${marker}-${name}`} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill={STROKE[name] || 'var(--flow-formal-line)'}/></marker>)}</defs>
+      <defs>{['neutral', 'success', 'danger'].map(name => <marker key={name} id={`${marker}-${name}`} viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path className="flowcraft-arrow" data-tone={name} d="M0,0 L8,4 L0,8 Z"/></marker>)}</defs>
       {layout.edges.map(edge => {
         const semantic = semanticTone(edge.tone);
         const stroke = STROKE[semantic] || (edge.handoff ? 'var(--flow-formal-handoff)' : 'var(--flow-formal-line)');

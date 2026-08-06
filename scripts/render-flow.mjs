@@ -50,7 +50,7 @@ function renderPage(diagram, pageIndex) {
     : `<div class="flowcraft-formal-node" data-role="${node.laneType === 'user' ? 'user' : 'system'}" data-tone="${escape(node.tone)}" style="left:${node.x}px;top:${node.y}px;width:${node.width}px;height:${node.height}px" data-node-id="${escape(node.id)}">${escape(node.label)}</div>`).join('');
   // One marker per semantic tone: `context-stroke` is not supported everywhere,
   // and a single grey arrowhead on a red failure branch reads as a neutral step.
-  const markers = ['neutral','success','danger'].map(name => `<marker id="arrow-${pageIndex}-${name}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${name === 'success' ? 'var(--flow-formal-success)' : name === 'danger' ? 'var(--flow-formal-danger)' : 'var(--flow-formal-line)'}"/></marker>`).join('');
+  const markers = ['neutral','success','danger'].map(name => `<marker id="arrow-${pageIndex}-${name}" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="${name}" d="M0,0 L8,4 L0,8 Z"/></marker>`).join('');
   return `<div class="flowcraft-flow-scroll"><div class="flowcraft-flow-page flowcraft-formal-flow" style="width:${flow.width}px;height:${flow.height}px"><header class="flowcraft-section-title" style="left:${flow.padding}px;right:${flow.padding}px;top:${flow.padding}px;height:${flow.titleHeight}px">${escape(diagram.title)}</header>${lanes}<svg width="${flow.width}" height="${flow.height}" aria-hidden="true"><defs>${markers}</defs>${edges}</svg>${nodes}</div></div>`;
 }
 

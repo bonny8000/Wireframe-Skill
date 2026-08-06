@@ -170,6 +170,14 @@
   stroke-width:1.25;
 }
 
+/* An arrowhead is filled by a stylesheet rule, never by a `var()` in a
+   presentation attribute: only engines that treat presentation attributes as
+   CSS resolve those, so elsewhere the marker paints nothing and the connector
+   silently loses its head. */
+.flowcraft-arrow{fill:var(--flow-formal-line)}
+.flowcraft-arrow[data-tone='success']{fill:var(--flow-formal-success)}
+.flowcraft-arrow[data-tone='danger']{fill:var(--flow-formal-danger)}
+
 .flowcraft-edge[data-tone='success']{stroke:var(--flow-formal-success)}
 .flowcraft-edge[data-tone='danger']{stroke:var(--flow-formal-danger)}
 .flowcraft-edge[data-handoff='true']{stroke:var(--flow-formal-handoff)}

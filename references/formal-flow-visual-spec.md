@@ -24,7 +24,11 @@ This is the default visual contract for review-ready Flowcraft diagrams. It is b
 
 ## Connector grammar
 
-- Main sequence: thin neutral orthogonal line with an arrowhead.
+- Main sequence: thin neutral orthogonal line with an arrowhead. The arrowhead
+  carries a `viewBox` and absolute marker units, and is filled by a stylesheet
+  rule. A custom property inside a presentation attribute resolves only where
+  presentation attributes are treated as CSS, so elsewhere the marker paints
+  nothing and every connector silently loses its head.
 - User path: blue node treatment; the line may remain neutral so actions dominate.
 - Cross-lane handoff: vertical or orthogonal neutral line. Use dashed styling only when the relationship is asynchronous, inferred, or a recovery.
 - Success branch: green connector and label.

@@ -63,6 +63,16 @@ const declared = new Set([...stylesheets.matchAll(/\.(flowcraft-[\w-]+)/g)].map(
 const unused = [...declared].filter(name => !emitted.has(name));
 if (unused.length) console.warn(`Rules not exercised by any example: ${unused.join(', ')}`);
 
+// A custom property inside a presentation attribute is resolved only by engines
+// that treat presentation attributes as CSS. Everywhere else the value is
+// invalid and the element paints nothing — which is how the connector
+// arrowheads vanished outside a browser while looking correct inside one.
+const varInAttribute = [...rendered.matchAll(/\s(fill|stroke|stop-color|flood-color)="var\([^"]*\)"/g)];
+if (varInAttribute.length) {
+  const sample = [...new Set(varInAttribute.map(match => match[0].trim()))].slice(0, 3).join(', ');
+  failures.push(`Custom property in a presentation attribute (${varInAttribute.length}×): ${sample} — style it with a CSS rule instead.`);
+}
+
 // Figma cannot read CSS, so its copy of the tokens is compiled. A compiled
 // copy is only as good as the guarantee that it was recompiled.
 const { light } = await readTokens();

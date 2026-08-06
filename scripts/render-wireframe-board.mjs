@@ -339,7 +339,7 @@ function transitions() {
   const height = frameTop + Math.max(...rails.map(rail => rail.height)) + BOARD_PAD;
   return {
     labelGap,
-    svg: `<svg class="flowcraft-wire-transitions" width="${width}" height="${height}" aria-hidden="true"><defs><marker id="wire-transition-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"/></marker></defs>${paths.join('')}</svg>`,
+    svg: `<svg class="flowcraft-wire-transitions" width="${width}" height="${height}" aria-hidden="true"><defs><marker id="wire-transition-arrow" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"/></marker></defs>${paths.join('')}</svg>`,
   };
 }
 
