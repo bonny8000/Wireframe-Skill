@@ -1129,7 +1129,8 @@
     if (/不顯示.*trigger|no trigger/i.test(label)) return "BrowserFrame with absent trigger state";
     if (/trigger/i.test(label)) return "FloatingTrigger anchored to SelectionHighlight";
     if (/點擊|click|tap/i.test(label) && /explain|ask|解釋|提問|問/i.test(label)) return "FloatingTrigger anchored to SelectionHighlight";
-    if (/交給|既有流程|其他旅程|handoff|hand off|existing flow|downstream/i.test(label)) return "Existing downstream journey \u2014 out of scope for this wireframe";
+    if (/交給|既有流程|handoff|hand off|existing flow|downstream/i.test(label)) return "Existing downstream journey \u2014 out of scope for this wireframe";
+    if (/繼續|比較|推薦|continue|compare|recommend/i.test(label)) return "ChatPanel + MessageBubble";
     if (/澄清|補充|追問|clarif|follow[- ]?up/i.test(label)) return "ChatPanel + WireInput + WireButton";
     if (type === "blocked-state") return "Inline unchanged state on the originating surface";
     if (kind === "error") return "WireModal or inline error state";

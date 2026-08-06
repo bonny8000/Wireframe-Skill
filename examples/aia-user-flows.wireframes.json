@@ -553,9 +553,9 @@
           "sourceNodeId": "U6",
           "label": "繼續比較／推薦／其他旅程",
           "type": "interaction",
-          "surface": "downstream-journey",
+          "surface": "assistant-panel",
           "surfaceConfidence": "derived",
-          "component": "Existing downstream journey — out of scope for this wireframe",
+          "component": "ChatPanel + MessageBubble",
           "confidence": "suggested",
           "requiresDesignReview": true
         },
@@ -694,6 +694,18 @@
               "requiresDesignReview": true
             },
             {
+              "step": 8,
+              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
+              "sourceNodeId": "U6",
+              "label": "繼續比較／推薦／其他旅程",
+              "type": "interaction",
+              "surface": "assistant-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
               "step": 9,
               "id": "flow-3-使用-ask-about-this-提出問題-4-ui-9",
               "sourceNodeId": "R1",
@@ -724,18 +736,6 @@
           "name": "Existing downstream journey",
           "frame": "Out of scope — existing screens",
           "states": [
-            {
-              "step": 8,
-              "id": "flow-3-使用-ask-about-this-提出問題-4-ui-8",
-              "sourceNodeId": "U6",
-              "label": "繼續比較／推薦／其他旅程",
-              "type": "interaction",
-              "surface": "downstream-journey",
-              "surfaceConfidence": "derived",
-              "component": "Existing downstream journey — out of scope for this wireframe",
-              "confidence": "suggested",
-              "requiresDesignReview": true
-            },
             {
               "step": 10,
               "id": "flow-3-使用-ask-about-this-提出問題-4-ui-10",

@@ -148,9 +148,14 @@ assert.deepEqual(assumed, [], `unclassified wireframe surfaces: ${assumed.join('
 const explainClick = examplePlan.flows.flatMap(flow => flow.sequence).find(state => state.label === '點擊 Explain this');
 assert.equal(explainClick.surface, 'host-page');
 
-// A handoff leaves the flow; it is not a state of either surface.
+// An explicit hand-off to something that already exists leaves the flow.
 const journeyExit = examplePlan.flows.flatMap(flow => flow.sequence).find(state => state.label.includes('交給既有流程'));
 assert.equal(journeyExit.surface, 'downstream-journey');
+
+// Carrying on into comparison or recommendation is still the assistant: the
+// conversation changes subject, not surface.
+const continues = examplePlan.flows.flatMap(flow => flow.sequence).find(state => state.label.includes('繼續比較'));
+assert.equal(continues.surface, 'assistant-panel');
 
 // A function map is an inventory of capabilities, not a record of user actions,
 // so it must not inherit the user lane and its blue treatment.

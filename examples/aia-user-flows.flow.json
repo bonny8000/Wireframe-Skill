@@ -1642,7 +1642,7 @@
             "sourceNodeId": "U6",
             "label": "繼續比較／推薦／其他旅程",
             "type": "interaction",
-            "suggestedComponent": "Existing downstream journey — out of scope for this wireframe",
+            "suggestedComponent": "ChatPanel + MessageBubble",
             "reviewRequired": true
           },
           {
