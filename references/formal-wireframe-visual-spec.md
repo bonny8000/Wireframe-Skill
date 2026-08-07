@@ -285,6 +285,25 @@ so the text alone does not identify what the answer is about.
 
 An answer closes with one next step, and only one.
 
+## The flow above the board
+
+The board carries the flow diagram it was planned from, lifted from the
+generated flow page rather than redrawn, so the two are provably the same
+artifact.
+
+A diagram that exceeds the page budget renders as several pages, and **all** of
+them belong on the board. Carrying only the first leaves `Continue on page 2 →`
+nodes pointing at a page the reader cannot look at, which is worse than no
+diagram: it tells them the flow goes on somewhere and then does not say where.
+
+A flow that needs several pages beside its wireframes is usually a flow that is
+drawing two different things at once. Before accepting the pages, check whether
+the background work belongs in its own diagram: a reader following the user's
+route does not need parsing, request assembly or the model call in front of
+them, and mixing those in makes the visible path hard to pick out of the
+machinery. Keep the main diagram to what the user does and what the screen shows
+back; put the rest in a system reference beside it.
+
 ## Review gates
 
 - Every state on the board traces to a flow node, and carries that node's id.
