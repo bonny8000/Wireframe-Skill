@@ -51,6 +51,20 @@ which button produced the second.
   across its span; runs that never overlap horizontally share a channel. When
   the channels need more room than the band has, the band grows rather than the
   lines crowding the labels.
+- Where several transitions arrive at one state, each takes its own entry
+  height. Entering at the same height puts every arrowhead on a single mark,
+  which says one path arrives where two do.
+- A transition never passes under an annotation card. The gutter between a frame
+  and its cards is three lanes, in order out from the frame: the leaders' bend
+  columns, a lane reserved for the transition riser that no leader enters, and
+  the padding before the cards begin. All three are sized from what the state
+  actually holds, so a state with many notes widens its gutter instead of having
+  its riser routed through the leaders.
+- A leader on its way to its card still has to cross that riser — the cards are
+  beyond the gutter and the riser is inside it. The transition is cased against
+  the canvas so the crossing reads as two lines meeting rather than one line
+  breaking. The casing is applied only outside the frame: inside, it would paint
+  a stripe of canvas across the screen the board exists to show.
 
 If one frame cannot show an interaction, split it into more states. States are
 cheap; a frame carrying two moments at once is not readable.
@@ -137,6 +151,21 @@ and a reviewer will read it that way.
   the selection is what makes Context something the user can see, and — struck
   through when it expires — something they can see they have lost. Context that
   only exists in the system is context the user cannot reason about.
+- Context carries what the user chose. Identifiers the request needs but the
+  user did not pick — a record id, a product variant, a SKU — are `meta`, and a
+  board sets `meta` only where the thread has to survive the user switching
+  between records. Where it does not, they stay system parameters and take no
+  space in the panel.
+- `composer: false` and `composer: 'disabled'` are different claims. The first
+  is a product with no input at all. The second is a product whose input exists
+  but whose current state cannot send: the field stays where the product puts
+  it, the send control goes visibly inert, and the block recedes. Removing an
+  input the product has is not neutral — a reviewer reads the gap as a decision.
+- A gate is a statement the user must accept before the panel will go on. It
+  renders inside the conversation, *after* whatever the thread already holds. A
+  gate on an empty panel asks the user to accept something before they can see
+  what they asked for; with their own entry above it, consenting reads as
+  continuing rather than as committing to an unknown.
 - A limited-evidence answer separates its 查證步驟 from the answer body with a
   rule and a numbered list. Run together, what was confirmed and what still
   needs checking read as equally certain, which is the failure a grounded
@@ -144,10 +173,21 @@ and a reviewer will read it that way.
 - Failures arrive in the panel, as messages, not as modals. A reply and a
   failure are outcomes of the same request and belong in the same place. A
   service failure keeps the Context; only an expired Context is struck out.
-- A standing disclaimer the product shows under every reply is furniture: quieter
-  than the message it qualifies and separated by a rule, so it never reads as one
-  more sentence of that message. The sentence itself is the project's, declared
-  in the board's `copy.disclaimer`. The system will not supply one.
+- A standing disclaimer the product shows under every reply is furniture, and it
+  sits **outside** the bubble, directly beneath it. Inside, however quietly it is
+  set, it is still one more line of the reply — and a sentence saying the reply
+  may be wrong cannot be part of the reply it qualifies. Off the fill and under
+  the bubble it reads as what it is: something attached to every answer. The
+  sentence itself is the project's, declared in the board's `copy.disclaimer`.
+  The system will not supply one.
+- Where an answer is grounded in retrieved material, the material is named on the
+  answer, between the reply and the disclaimer: it qualifies this reply, where
+  the disclaimer qualifies every reply. References are dashed and unfilled. A
+  solid rounded box on a filled ground is the shape of a button in every product
+  a reviewer has used, and a citation that looks pressable will be pressed. An
+  answer that searched and found nothing to cite drops the frame entirely and
+  says so — that is a different state from an answer that was never grounded, and
+  the board has to be able to show which one it is.
 
 ## UX specification annotations
 
