@@ -25,9 +25,16 @@ async function flowSection() {
   if (!flowArg) return '';
   const html = await readFile(resolve(flowArg), 'utf8');
   const sections = html.split('<section class="flowcraft-diagram"');
-  const match = sections.find(section => section.includes(`aria-label="${escape(board.title)}"`));
-  if (!match) throw new Error(`No generated diagram found for ${board.title}`);
-  return `<section class="flowcraft-diagram"${match.slice(0, match.lastIndexOf('</section>'))}</section>`;
+  // A diagram that exceeds the page budget is rendered as several sections, all
+  // carrying the same label. Taking only the first showed page 1 beside the
+  // wireframes with its `Continue on page 2 →` nodes pointing at a page that was
+  // not on the board — the reader is told the flow continues somewhere they
+  // cannot look. Every page of the matching diagram is lifted.
+  const matches = sections.filter(section => section.includes(`aria-label="${escape(board.title)}"`));
+  if (!matches.length) throw new Error(`No generated diagram found for ${board.title}`);
+  return matches
+    .map(section => `<section class="flowcraft-diagram"${section.slice(0, section.lastIndexOf('</section>'))}</section>`)
+    .join('');
 }
 
 // A flow that moves between screens needs more than one screen. `board.page` is
