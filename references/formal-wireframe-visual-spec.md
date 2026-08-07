@@ -199,11 +199,56 @@ and a reviewer will read it that way.
   - `UX Note` `#5748E5` — why a decision was made, so the next person does not
     quietly undo it.
 - A card with no chip is a note nobody owns. Do not ship one.
-- A leader anchors to the element's own geometry, not to the frame edge. The
-  panel places its furniture at known positions — header at the top, composer on
-  the bottom edge, suggestions stacked above it, the conversation between — so a
-  note about one of them can point at it. Anchoring to a fixed spot near the
-  frame edge produces a dot that lands wherever it happens to land.
+- A leader anchors to the element's own geometry, **measured on the rendered
+  board**, not to a coordinate computed alongside it. Some furniture sits at a
+  known position — a header at the top, a composer on the bottom edge — but
+  anything below copy does not: a gate under a thread starts wherever that
+  thread ended. An anchor derived from a formula that restates the layout is an
+  estimate checked against itself, and it drifts the moment the layout changes.
+  That is not hypothetical: notes about a consent gate ended up pointing into
+  the message column above it, and two notes about different things resolved to
+  one identical point.
+- Cards are stacked in the order their subjects appear down the frame, by the
+  same measurement. Ordering them any other way forces crossings that no
+  routing can undo: where a card sits above another whose subject is higher, the
+  two leaders must cross. Fix the order, not the route.
+- Each leader bends in its own column, and which column follows how far down its
+  card sits: **lowest card, innermost column.** Every leader runs a horizontal
+  leg from its column out to the rail, so a leader whose card is lower has to
+  get past all of those legs on the way down — an outer column crosses each one.
+  Innermost-for-lowest nests the runs instead, and because cards are stacked in
+  subject order, card order and subject order agree, so the nesting always
+  holds.
+- Two leaders sharing a column is worse than two crossing, and it is the failure
+  a crossing-only check misses: collinear segments never "cross", so a search
+  scored on crossings alone will happily reuse an occupied column and draw
+  several leaders as one line. Searching cannot fix this either — moving a
+  leader outward to escape a shared column is exactly what makes it cross the
+  legs above it, so the search correctly refuses and the overlap stays. The
+  order is the fix; the search is not.
+- A leader never runs over another leader's dot. The dot is the one part of an
+  annotation that says which component it belongs to, and a line through it
+  claims that component for a second note.
+- A transition leaves its frame by the shortest run inside it, not merely the
+  one crossing the fewest things. Counting obstacles alone ties whenever the
+  control is inside the panel — the panel is one box either way — and the tie
+  used to go to "up", which drew a line down the whole height of the panel
+  through the column the annotation dots sit in. A control on the panel's inner
+  edge is a few pixels from the frame edge and the height of the conversation
+  from the top of it.
+- One control can be both what a note is about and what carries the user
+  onward — a consent button usually is. Both marks belong there, so the dot
+  stays on the control and the *lines* separate: where the control is tall
+  enough the annotation dot fans along its edge, and where it is not — a
+  selected bar is 14 px — the leader steps off the transition's height
+  immediately at the edge. Leaving both to run out at the same height draws them
+  as one line for the width of the gutter.
+- Every name a board can write must resolve to a real element. A target that
+  matches nothing leaves that one leader on its fallback path while its
+  neighbours are re-anchored, and the mixed result is worse than either — so
+  alternate names for the same element are declared, not improvised.
+- All of this degrades: the generator still writes a computed path, and a board
+  opened without scripting keeps it.
 - A leader touches the **edge** of what it describes, never the middle. A dot
   dropped on a component covers the thing the note is about, and the reader
   loses both the component and the point.
