@@ -582,6 +582,18 @@
   stroke-dasharray:5 4;
 }
 
+/* A leader on its way to its card and a transition rising out of the frame have
+   to cross: the cards sit beyond the gutter and the riser runs inside it. The
+   casing decides which one reads as continuous, so a crossing looks like two
+   lines meeting rather than one line broken. It is drawn only outside the
+   frame, where the canvas is the only thing behind it. */
+.flowcraft-wire-transition-casing{
+  fill:none;
+  stroke:var(--wire-board-canvas);
+  stroke-width:5;
+  stroke-linejoin:round;
+}
+
 .flowcraft-wire-transition-dot{fill:var(--wire-transition)}
 .flowcraft-wire-transitions marker path{fill:var(--wire-transition)}
 
@@ -778,18 +790,72 @@
 .flowcraft-wire-claim{display:block;margin-block-start:7px}
 .flowcraft-wire-depends{display:block;margin-block-start:7px}
 
-/* Every answer carries the AI disclaimer. It is separated by a rule for the
-   same reason 查證步驟 is: run together with the answer, a caveat about the
-   whole reply reads as one more claim inside it. It stays quieter than the
-   answer body — it qualifies the answer, it does not compete with it. */
+/* A reply and the standing disclaimer attached to it are one column: the
+   bubble, then the disclaimer directly beneath it, both starting where the
+   bubble starts so the sentence is visibly about that reply. */
+.flowcraft-wire-reply{
+  min-width:0;
+  max-width:calc(100% - 37px);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+
+.flowcraft-wire-reply>.flowcraft-wire-bubble{max-width:100%}
+
+/* Every answer carries the AI disclaimer, and it sits *outside* the bubble.
+   Inside, however quietly it is set, it is still one more line of the reply —
+   and a sentence saying the reply may be wrong cannot be part of the reply it
+   qualifies. Directly beneath the bubble and off its fill, it reads as what it
+   is: furniture attached to every answer rather than the answer's last
+   sentence. */
 .flowcraft-wire-disclaimer{
   display:block;
-  margin-block-start:9px;
-  padding-block-start:7px;
-  border-block-start:1px solid var(--wire-disclaimer-rule);
+  margin-block-start:6px;
+  padding-inline-start:2px;
   color:var(--wire-disclaimer-ink);
   font-size:9.5px;
   line-height:1.5;
+}
+
+/* The material an answer was grounded in, named on the answer itself. Quieter
+   than the reply and louder than the standing disclaimer: it qualifies this
+   reply, where the disclaimer qualifies every reply. Rendering it as chips
+   rather than prose keeps it obviously a list of references and not one more
+   sentence of the answer — but the presentation is the part still under
+   review, so a board that shows it must say so in a note. */
+.flowcraft-wire-sources{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-block-start:8px;
+}
+
+/* The border is dashed and the fill stays transparent. A solid rounded box on
+   a filled ground is the shape of a button in every product a reviewer has
+   used, and a citation that looks pressable will be pressed — the dash is what
+   says "this is a reference, not a control". */
+.flowcraft-wire-source{
+  max-width:100%;
+  padding:2px 7px;
+  border:.76px dashed var(--wire-composer-border);
+  border-radius:5px;
+  background:none;
+  color:var(--wire-context-ink);
+  font-size:9.5px;
+  line-height:1.5;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* An answer that searched and found nothing to cite is not the same as an
+   answer that was never grounded. The absence is drawn, not omitted — and it
+   drops the frame entirely, because there is no reference there to bound. */
+.flowcraft-wire-source[data-empty='true']{
+  padding-inline:0;
+  border:0;
+  color:var(--wire-placeholder);
 }
 
 /* Exactly one next step, set apart from the answer it follows. */
@@ -798,6 +864,91 @@
   margin-block-start:8px;
   color:var(--flow-formal-blue-ink);
   font-weight:600;
+}
+
+/* A gate stands in front of the conversation: a statement the user has to
+   accept before the panel will do anything. It takes the thread's column
+   because that is where the product puts it — this is a state of the
+   conversation, not a screen of its own. The statement flows with its copy; the
+   acceptance row and the primary action are fixed-height and pinned to the
+   foot, so a note can point at either one. */
+.flowcraft-wire-gate{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:9px;
+  overflow:hidden;
+}
+
+/* Following a thread, the gate stops claiming the column. The entries above it
+   keep their height and the gate takes only what its own copy needs, so the
+   user's own message stays visible while they read what they are accepting. */
+.flowcraft-wire-gate[data-follows-thread='true']{
+  flex:none;
+  margin-block-start:12px;
+  padding-block-start:12px;
+  border-block-start:1px solid var(--wire-disclaimer-rule);
+}
+
+.flowcraft-wire-gate-title{
+  color:var(--wire-bubble-ink);
+  font:600 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+}
+
+.flowcraft-wire-gate-body{
+  color:var(--wire-bubble-ink);
+  font:400 11px/17px var(--font-ui);
+  letter-spacing:.4px;
+  overflow-wrap:anywhere;
+}
+
+/* The acceptance control is the thing the whole branch turns on, so it is drawn
+   as a control and not described in a note. Unchecked is the state the user
+   arrives in; the primary action stays inert until it is checked. */
+.flowcraft-wire-gate-consent{
+  flex:none;
+  height:20px;
+  margin-block-start:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--wire-bubble-ink);
+  font:400 11px/17px var(--font-ui);
+  letter-spacing:.4px;
+}
+
+.flowcraft-wire-gate-box{
+  flex:none;
+  width:13px;
+  height:13px;
+  border:1px solid var(--wire-composer-border);
+  border-radius:3px;
+  background:var(--wire-frame-surface);
+}
+
+.flowcraft-wire-gate-consent[data-checked='true'] .flowcraft-wire-gate-box{
+  border-color:var(--flow-formal-blue-ink);
+  background:var(--flow-formal-blue-ink);
+}
+
+.flowcraft-wire-gate-action{
+  flex:none;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:7.59px;
+  background:var(--wire-chip);
+  color:var(--wire-placeholder);
+  font:600 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+}
+
+.flowcraft-wire-gate-action[data-enabled='true']{
+  background:var(--flow-formal-blue-ink);
+  color:#fff;
 }
 
 .flowcraft-wire-suggestions{
@@ -920,6 +1071,15 @@
 }
 
 .flowcraft-wire-send svg{width:15px;height:15px;fill:var(--wire-send-glyph)}
+
+/* A composer that exists but cannot send. The input stays where the product
+   puts it — removing it would show a panel this product does not have, and a
+   reviewer reads a missing input as a decision — while the send control goes
+   visibly inert. The whole block recedes, so the state still reads as one where
+   the user is waiting rather than one where they are expected to type. */
+.flowcraft-wire-composer[data-enabled='false']{opacity:.55}
+.flowcraft-wire-send[data-enabled='false']{background:var(--wire-block)}
+.flowcraft-wire-send[data-enabled='false'] svg{fill:var(--wire-scroll-dot)}
 
 /* --- Selection and trigger --------------------------------------------- */
 
@@ -1060,64 +1220,64 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 .legend b{display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px;vertical-align:-1px}
 </style></head><body><main>
 <header><h1>Flow 1: Submit an expense claim</h1><p class="lede">A second worked example, deliberately unlike the Selection-to-AIA one: no assistant, no side panel, no text selection. It moves between three screens — the claims list, the new-claim form, and the list again with the claim on it — so a board that has to cross screens is covered by the shipped examples rather than only by the project it was first written for.</p></header>
-<section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p><section class="flowcraft-diagram" aria-label="Flow 1: Submit an expense claim"><div class="flowcraft-legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flowcraft-flow-scroll"><div class="flowcraft-flow-page flowcraft-formal-flow" style="width:2407px;height:793px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">Flow 1: Submit an expense claim</header><section class="flowcraft-formal-lane" data-lane="user" style="left:28px;right:28px;top:144px;height:185px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>LINE 1 — USER ACTION｜what the user does</span></header></section><section class="flowcraft-formal-lane" data-lane="system" style="left:28px;right:28px;top:365px;height:400px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">2</span><span>LINE 2 — SYSTEM FLOW｜automatic／background／UI</span></header></section><svg width="2407" height="793" aria-hidden="true"><defs><marker id="arrow-0-neutral" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="neutral" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-0-success" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="success" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-0-danger" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="danger" d="M0,0 L8,4 L0,8 Z"/></marker></defs><path d="M287,251 L446.5,251 L446.5,251 L606,251" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M287,495 L338.75,495 L338.75,495 L390.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M502.5,495 L554.25,495 L554.25,495 L606,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><text class="flowcraft-branch-label" data-tone="success" x="542.25" y="487">Yes</text><path d="M502.5,495 L542.25,495 L542.25,638 L606,638" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><text class="flowcraft-branch-label" data-tone="success" x="549.25" y="566.5">No</text><path d="M1315,495 L1366.75,495 L1366.75,495 L1418.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M1530.5,495 L1582.25,495 L1582.25,495 L1634,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1574.25" y="487">No</text><path d="M1530.5,495 L1570.25,495 L1570.25,638 L1634,638" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1577.25" y="566.5">Yes</text><path d="M1829,638 L1880.75,638 L1880.75,495 L1932.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M2044.5,495 L2096.25,495 L2096.25,495 L2148,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><text class="flowcraft-branch-label" data-tone="success" x="2084.25" y="487">Yes</text><path d="M2044.5,495 L2084.25,495 L2084.25,638 L2148,638" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="2091.25" y="566.5">No</text><path d="M189.5,284 L189.5,373 L189.5,373 L189.5,462" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="196.5" y="328.5">① Open</text><path d="M801,638 L832,638 L832,347 L832,347 L832,251 L801,251" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="839" y="492.5">② Empty state</text><path d="M736,462 L736,373 L736,373 L736,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="743" y="417.5">② List</text><path d="M1217.5,284 L1217.5,373 L1217.5,373 L1217.5,462" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1224.5" y="328.5">③ Submit</text><path d="M2245.5,462 L2245.5,373 L2245.5,373 L2245.5,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="2252.5" y="417.5">④ Claim added</text><path d="M1634,495 L1598,495 L1598,724 L827,724 L827,251 L863,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="1463" y="609.5">Fix and resubmit</text><path d="M2148,638 L2100,638 L2100,738 L1072,738 L1072,251 L1120,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="2107" y="688">Retry</text></svg><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:92px;top:218px;width:195px;height:66px" data-node-id="U1">Open claims list</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:606px;top:218px;width:195px;height:66px" data-node-id="U2">Start a new claim</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:863px;top:218px;width:195px;height:66px" data-node-id="U3">Fill amount, date and category</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1120px;top:218px;width:195px;height:66px" data-node-id="U4">Submit the claim</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:2148px;top:218px;width:195px;height:66px" data-node-id="U5">See the claim in the list</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:92px;top:462px;width:195px;height:66px" data-node-id="S1">Load this user&#39;s claims</div><div class="flowcraft-decision-diamond" style="left:390.5px;top:439px;width:112px;height:112px" data-node-id="D1"><span>Any claims yet?</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:606px;top:462px;width:195px;height:66px" data-node-id="R1">Show the list</div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:606px;top:605px;width:195px;height:66px" data-node-id="R2">Show the empty state</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:1120px;top:462px;width:195px;height:66px" data-node-id="S2">Validate the required fields</div><div class="flowcraft-decision-diamond" style="left:1418.5px;top:439px;width:112px;height:112px" data-node-id="D2"><span>All fields valid?</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:1634px;top:462px;width:195px;height:66px" data-node-id="X1">Mark the fields that need fixing</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:1634px;top:605px;width:195px;height:66px" data-node-id="S3">Post the claim</div><div class="flowcraft-decision-diamond" style="left:1932.5px;top:439px;width:112px;height:112px" data-node-id="D3"><span>Accepted?</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:2148px;top:462px;width:195px;height:66px" data-node-id="R3">Add the row with status Pending</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:2148px;top:605px;width:195px;height:66px" data-node-id="X2">Keep the form and everything typed</div></div></div></section></section>
+<section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p><section class="flowcraft-diagram" aria-label="Flow 1: Submit an expense claim"><div class="flowcraft-legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flowcraft-flow-scroll"><div class="flowcraft-flow-page flowcraft-formal-flow" style="width:2407px;height:793px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">Flow 1: Submit an expense claim</header><section class="flowcraft-formal-lane" data-lane="user" style="left:28px;right:28px;top:144px;height:185px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>LINE 1 — USER ACTION｜what the user does</span></header></section><section class="flowcraft-formal-lane" data-lane="system" style="left:28px;right:28px;top:365px;height:400px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">2</span><span>LINE 2 — SYSTEM FLOW｜automatic／background／UI</span></header></section><svg width="2407" height="793" aria-hidden="true"><defs><marker id="arrow-0-neutral" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="neutral" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-0-success" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="success" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-0-danger" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="danger" d="M0,0 L8,4 L0,8 Z"/></marker></defs><path d="M287,251 L446.5,251 L446.5,251 L606,251" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M287,495 L338.75,495 L338.75,495 L390.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M502.5,490.5 L554.25,490.5 L554.25,495 L606,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><text class="flowcraft-branch-label" data-tone="success" x="561.25" y="492.75">Yes</text><path d="M502.5,499.5 L542.25,499.5 L542.25,638 L606,638" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><text class="flowcraft-branch-label" data-tone="success" x="549.25" y="568.75">No</text><path d="M1315,495 L1366.75,495 L1366.75,495 L1418.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M1530.5,490.5 L1582.25,490.5 L1582.25,490.5 L1634,490.5" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1574.25" y="482.5">No</text><path d="M1530.5,499.5 L1570.25,499.5 L1570.25,638 L1634,638" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1577.25" y="568.75">Yes</text><path d="M1829,638 L1880.75,638 L1880.75,495 L1932.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M2044.5,490.5 L2096.25,490.5 L2096.25,495 L2148,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><text class="flowcraft-branch-label" data-tone="success" x="2103.25" y="492.75">Yes</text><path d="M2044.5,499.5 L2084.25,499.5 L2084.25,633.5 L2148,633.5" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="2091.25" y="566.5">No</text><path d="M189.5,284 L189.5,373 L189.5,373 L189.5,462" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="196.5" y="328.5">① Open</text><path d="M801,638 L832,638 L832,347 L832,347 L832,251 L801,251" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="839" y="492.5">② Empty state</text><path d="M736,462 L736,373 L736,373 L736,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="743" y="417.5">② List</text><path d="M1217.5,284 L1217.5,373 L1217.5,373 L1217.5,462" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1224.5" y="328.5">③ Submit</text><path d="M2245.5,462 L2245.5,373 L2245.5,373 L2245.5,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="2252.5" y="417.5">④ Claim added</text><path d="M1634,499.5 L1598,499.5 L1598,724 L827,724 L827,251 L863,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="1463" y="611.75">Fix and resubmit</text><path d="M2148,642.5 L2100,642.5 L2100,738 L1072,738 L1072,251 L1120,251" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="2107" y="690.25">Retry</text></svg><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:92px;top:218px;width:195px;height:66px" data-node-id="U1">Open claims list</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:606px;top:218px;width:195px;height:66px" data-node-id="U2">Start a new claim</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:863px;top:218px;width:195px;height:66px" data-node-id="U3">Fill amount, date and category</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1120px;top:218px;width:195px;height:66px" data-node-id="U4">Submit the claim</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:2148px;top:218px;width:195px;height:66px" data-node-id="U5">See the claim in the list</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:92px;top:462px;width:195px;height:66px" data-node-id="S1">Load this user&#39;s claims</div><div class="flowcraft-decision-diamond" style="left:390.5px;top:439px;width:112px;height:112px" data-node-id="D1"><span>Any claims yet?</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:606px;top:462px;width:195px;height:66px" data-node-id="R1">Show the list</div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:606px;top:605px;width:195px;height:66px" data-node-id="R2">Show the empty state</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:1120px;top:462px;width:195px;height:66px" data-node-id="S2">Validate the required fields</div><div class="flowcraft-decision-diamond" style="left:1418.5px;top:439px;width:112px;height:112px" data-node-id="D2"><span>All fields valid?</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:1634px;top:462px;width:195px;height:66px" data-node-id="X1">Mark the fields that need fixing</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:1634px;top:605px;width:195px;height:66px" data-node-id="S3">Post the claim</div><div class="flowcraft-decision-diamond" style="left:1932.5px;top:439px;width:112px;height:112px" data-node-id="D3"><span>Accepted?</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:2148px;top:462px;width:195px;height:66px" data-node-id="R3">Add the row with status Pending</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:2148px;top:605px;width:195px;height:66px" data-node-id="X2">Keep the form and everything typed</div></div></div></section></section>
 <section class="section-card"><h2>Wireframe states</h2><p class="hint">所有必要狀態直接攤在同一條 board 上，依 flow 順序由左至右閱讀；藍框是 happy path，黑框是 fail mode。規格說明放在每個 state 右側的 annotation rail。</p>
 <ul class="legend"><li><b style="background:var(--annotation-interaction)"></b>Interaction — 設計與工程要實作的行為</li><li><b style="background:var(--annotation-content)"></b>Content — 給文案／PM 的內容請求</li><li><b style="background:var(--annotation-note)"></b>UX Note — 決策理由與注意事項</li></ul>
-<div class="flowcraft-wire-board" style="--wire-state-label-gap:68px"><svg class="flowcraft-wire-transitions" width="4839" height="908" aria-hidden="true"><defs><marker id="wire-transition-arrow" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"/></marker></defs><g><circle class="flowcraft-wire-transition-dot" cx="561" cy="286" r="3.5"/><path class="flowcraft-wire-transition" d="M561,286 L561,164 L613,164 L991,164 L991,238 L1011,238" marker-end="url(#wire-transition-arrow)"/><text class="flowcraft-wire-transition-label" x="802" y="158" text-anchor="middle">Start a new claim</text></g><g><circle class="flowcraft-wire-transition-dot" cx="1145" cy="605" r="3.5"/><path class="flowcraft-wire-transition" d="M1145,605 L1592,605 L1592,164 L1970,164 L1970,238 L1990,238" marker-end="url(#wire-transition-arrow)"/><text class="flowcraft-wire-transition-label" x="1781" y="158" text-anchor="middle">Submit the claim</text></g></svg><article class="flowcraft-wire-state" data-source-node-id="R2">
+<div class="flowcraft-wire-board" style="--wire-state-label-gap:68px"><svg class="flowcraft-wire-transitions" width="4951" height="908" aria-hidden="true"><defs><marker id="wire-transition-arrow" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"/></marker></defs><g><circle class="flowcraft-wire-transition-dot" cx="561" cy="286" r="3.5"/><path class="flowcraft-wire-transition-casing" d="M561,178 L561,164 L636,164 L1017,164 L1017,238 L1037,238"/><path class="flowcraft-wire-transition" d="M561,286 L561,178"/><path class="flowcraft-wire-transition" d="M561,178 L561,164 L636,164 L1017,164 L1017,238 L1037,238" marker-end="url(#wire-transition-arrow)"/><text class="flowcraft-wire-transition-label" x="826.5" y="158" text-anchor="middle">Start a new claim</text></g><g><circle class="flowcraft-wire-transition-dot" cx="1171" cy="605" r="3.5"/><path class="flowcraft-wire-transition-casing" d="M1604,605 L1632,605 L1632,164 L2013,164 L2013,238 L2033,238"/><path class="flowcraft-wire-transition" d="M1171,605 L1604,605"/><path class="flowcraft-wire-transition" d="M1604,605 L1632,605 L1632,164 L2013,164 L2013,238 L2033,238" marker-end="url(#wire-transition-arrow)"/><text class="flowcraft-wire-transition-label" x="1822.5" y="158" text-anchor="middle">Submit the claim</text></g></svg><article class="flowcraft-wire-state" data-source-node-id="R2">
   <header class="flowcraft-wire-state-label" data-outcome="happy">First visit — no claims yet</header>
-  <div class="flowcraft-wire-state-body" style="height:698px;width:859px"><div class="flowcraft-wire-frame" style="width:567px">
+  <div class="flowcraft-wire-state-body" style="height:698px;width:885px"><div class="flowcraft-wire-frame" style="width:567px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
     <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:46px"></span><span class="flowcraft-wire-band" style="left:24px;top:190px;width:519px;height:180px"></span><div class="flowcraft-wire-chrome" style="right:15px">https://app.example.com/expenses</div>
     <div class="flowcraft-wire-title">Expenses</div>
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:440px;top:101px;width:84px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:190px;top:246px;width:188px;height:12px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:156px;top:276px;width:256px;height:9px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:100px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:117px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:134px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:151px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:168px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:185px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:202px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:219px"></span>
     
   </div>
-    <svg class="flowcraft-annotation-leader" width="859" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="529" cy="108" r="3"/><path d="M529,108 L577,108 L577,108 L599,108" fill="none"/></g><g data-kind="content"><circle cx="383" cy="252" r="3"/><path d="M383,252 L586,252 L586,272 L599,272" fill="none"/></g><g data-kind="note"><circle cx="548" cy="280" r="3"/><path d="M548,280 L595,280 L595,416 L599,416" fill="none"/></g></svg>
-    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:599px;top:80px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>The primary action is in the same place whether the list is empty or full, so it does not move once the user has claims.</p></div></article><article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:599px;top:244px"><span class="flowcraft-annotation-chip">Content</span><div><p>Say what the user can do here, not that the list is empty. They can already see that it is.</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:599px;top:388px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>The empty state is a state of this flow, not a separate screen to design later. A list that has never had a row is what most people see first.</p></div></article></div>
+    <svg class="flowcraft-annotation-leader" width="885" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="529" cy="108" r="3"/><path d="M529,108 L577,108 L577,108 L625,108" fill="none"/></g><g data-kind="content"><circle cx="383" cy="252" r="3"/><path d="M383,252 L586,252 L586,272 L625,272" fill="none"/></g><g data-kind="note"><circle cx="548" cy="280" r="3"/><path d="M548,280 L595,280 L595,416 L625,416" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:625px;top:80px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>The primary action is in the same place whether the list is empty or full, so it does not move once the user has claims.</p></div></article><article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:625px;top:244px"><span class="flowcraft-annotation-chip">Content</span><div><p>Say what the user can do here, not that the list is empty. They can already see that it is.</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:625px;top:388px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>The empty state is a state of this flow, not a separate screen to design later. A list that has never had a row is what most people see first.</p></div></article></div>
 </article><article class="flowcraft-wire-state" data-source-node-id="U3">
   <header class="flowcraft-wire-state-label" data-outcome="happy">The user fills the new-claim form</header>
-  <div class="flowcraft-wire-state-body" style="height:698px;width:859px"><div class="flowcraft-wire-frame" style="width:567px">
+  <div class="flowcraft-wire-state-body" style="height:698px;width:876px"><div class="flowcraft-wire-frame" style="width:567px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
     <span class="flowcraft-wire-band" style="left:24px;top:100px;width:519px;height:430px"></span><div class="flowcraft-wire-chrome" style="right:15px">https://app.example.com/expenses/new</div>
     <div class="flowcraft-wire-title">New expense claim</div>
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:140px;width:66px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:162px;width:300px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:208px;width:46px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:230px;width:300px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:276px;width:76px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:298px;width:300px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:344px;width:84px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:366px;width:440px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:452px;width:86px;height:16px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:100px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:117px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:134px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:151px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:168px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:185px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:202px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:219px"></span><span class="flowcraft-wire-trigger-actions" role="group" aria-label="Selection trigger" style="left:76px;top:416px"><span style="width:58px">Submit</span></span>
     
   </div>
-    <svg class="flowcraft-annotation-leader" width="859" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="493" cy="373" r="3"/><path d="M493,373 L577,373 L577,373 L599,373" fill="none"/></g><g data-kind="note"><circle cx="139" cy="460" r="3"/><path d="M139,460 L586,460 L586,537 L599,537" fill="none"/></g></svg>
-    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:599px;top:345px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>Note is the only optional field. Everything above it must be filled before the claim can be submitted.</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:599px;top:509px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>Submit stays enabled on an incomplete form. Disabling it hides which fields are missing behind a control that simply does nothing when pressed.</p></div></article></div>
+    <svg class="flowcraft-annotation-leader" width="876" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="493" cy="373" r="3"/><path d="M493,373 L577,373 L577,373 L616,373" fill="none"/></g><g data-kind="note"><circle cx="139" cy="460" r="3"/><path d="M139,460 L586,460 L586,537 L616,537" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:616px;top:345px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>Note is the only optional field. Everything above it must be filled before the claim can be submitted.</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:616px;top:509px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>Submit stays enabled on an incomplete form. Disabling it hides which fields are missing behind a control that simply does nothing when pressed.</p></div></article></div>
 </article><article class="flowcraft-wire-state" data-source-node-id="R3">
   <header class="flowcraft-wire-state-label" data-outcome="happy">The claim is on the list as Pending</header>
-  <div class="flowcraft-wire-state-body" style="height:698px;width:859px"><div class="flowcraft-wire-frame" style="width:567px">
+  <div class="flowcraft-wire-state-body" style="height:698px;width:876px"><div class="flowcraft-wire-frame" style="width:567px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
     <span class="flowcraft-wire-band" style="left:0px;top:85px;width:567px;height:46px"></span><span class="flowcraft-wire-band" style="left:24px;top:152px;width:519px;height:30px"></span><div class="flowcraft-wire-chrome" style="right:15px">https://app.example.com/expenses</div>
     <div class="flowcraft-wire-title">Expenses</div>
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:440px;top:101px;width:84px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:44px;top:162px;width:96px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:300px;top:162px;width:58px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:430px;top:162px;width:58px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:44px;top:208px;width:150px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:300px;top:208px;width:58px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:430px;top:208px;width:58px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:44px;top:243px;width:150px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:300px;top:243px;width:58px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:430px;top:243px;width:58px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:44px;top:278px;width:128px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:300px;top:278px;width:58px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:430px;top:278px;width:58px;height:9px"></span><span class="flowcraft-wire-selection" style="left:41px;top:203.5px;width:156px;height:18px"></span><span class="flowcraft-wire-selection" style="left:297px;top:203.5px;width:64px;height:18px"></span><span class="flowcraft-wire-selection" style="left:427px;top:203.5px;width:64px;height:18px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:100px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:117px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:134px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:151px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:168px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:185px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:202px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:219px"></span>
     
   </div>
-    <svg class="flowcraft-annotation-leader" width="859" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="493" cy="212.5" r="3"/><path d="M493,212.5 L577,212.5 L577,212.5 L599,212.5" fill="none"/></g><g data-kind="note"><circle cx="199" cy="212.5" r="3"/><path d="M199,212.5 L586,212.5 L586,416.5 L599,416.5" fill="none"/></g></svg>
-    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:599px;top:184.5px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>The flow ends on the list with the claim actually on it, not on a confirmation screen. A success message the user has to take on trust is not the result they came for.</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:599px;top:388.5px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>The new row is briefly distinguished so the user can find what they just made in a list they did not read. It is the one highlighted item on this board.</p></div></article></div>
+    <svg class="flowcraft-annotation-leader" width="876" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="493" cy="212.5" r="3"/><path d="M493,212.5 L577,212.5 L577,212.5 L616,212.5" fill="none"/></g><g data-kind="note"><circle cx="199" cy="212.5" r="3"/><path d="M199,212.5 L586,212.5 L586,416.5 L616,416.5" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:616px;top:184.5px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>The flow ends on the list with the claim actually on it, not on a confirmation screen. A success message the user has to take on trust is not the result they came for.</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:616px;top:388.5px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>The new row is briefly distinguished so the user can find what they just made in a list they did not read. It is the one highlighted item on this board.</p></div></article></div>
 </article><article class="flowcraft-wire-state" data-source-node-id="X1">
   <header class="flowcraft-wire-state-label" data-outcome="fail">Fail Mode: required fields are empty</header>
-  <div class="flowcraft-wire-state-body" style="height:698px;width:859px"><div class="flowcraft-wire-frame" style="width:567px">
+  <div class="flowcraft-wire-state-body" style="height:698px;width:885px"><div class="flowcraft-wire-frame" style="width:567px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
     <span class="flowcraft-wire-band" style="left:24px;top:100px;width:519px;height:430px"></span><div class="flowcraft-wire-chrome" style="right:15px">https://app.example.com/expenses/new</div>
     <div class="flowcraft-wire-title">New expense claim</div>
     <span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:140px;width:66px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:162px;width:300px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:186px;width:168px;height:8px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:208px;width:46px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:230px;width:300px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:276px;width:76px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:298px;width:300px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:322px;width:148px;height:8px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:344px;width:84px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:366px;width:440px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:452px;width:86px;height:16px"></span><span class="flowcraft-wire-invalid" style="left:43px;top:157px;width:310px;height:24px"></span><span class="flowcraft-wire-invalid" style="left:43px;top:293px;width:310px;height:24px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:100px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:117px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:134px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:151px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:168px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:185px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:202px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:219px"></span>
     
   </div>
-    <svg class="flowcraft-annotation-leader" width="859" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="353" cy="169" r="3"/><path d="M353,169 L577,169 L577,169 L599,169" fill="none"/></g><g data-kind="content"><circle cx="201" cy="326" r="3"/><path d="M201,326 L586,326 L586,353 L599,353" fill="none"/></g><g data-kind="note"><circle cx="493" cy="373" r="3"/><path d="M493,373 L595,373 L595,497 L599,497" fill="none"/></g></svg>
-    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:599px;top:141px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>Every field that needs fixing is marked at the field, all at once. Reporting the first problem only makes the user submit repeatedly to discover the rest.</p></div></article><article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:599px;top:325px"><span class="flowcraft-annotation-chip">Content</span><div><p>The message under a field says what to do — pick a category — not that the field is invalid.</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:599px;top:469px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>Everything already typed stays. A failed submit must never cost the user work they have done.</p></div></article></div>
+    <svg class="flowcraft-annotation-leader" width="885" height="698" aria-hidden="true"><g data-kind="interaction"><circle cx="353" cy="169" r="3"/><path d="M353,169 L577,169 L577,169 L625,169" fill="none"/></g><g data-kind="content"><circle cx="201" cy="326" r="3"/><path d="M201,326 L586,326 L586,353 L625,353" fill="none"/></g><g data-kind="note"><circle cx="493" cy="373" r="3"/><path d="M493,373 L595,373 L595,497 L625,497" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:625px;top:141px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>Every field that needs fixing is marked at the field, all at once. Reporting the first problem only makes the user submit repeatedly to discover the rest.</p></div></article><article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:625px;top:325px"><span class="flowcraft-annotation-chip">Content</span><div><p>The message under a field says what to do — pick a category — not that the field is invalid.</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:625px;top:469px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>Everything already typed stays. A failed submit must never cost the user work they have done.</p></div></article></div>
 </article><article class="flowcraft-wire-state" data-source-node-id="X2">
   <header class="flowcraft-wire-state-label" data-outcome="fail">Fail Mode: the server rejects the claim</header>
-  <div class="flowcraft-wire-state-body" style="height:698px;width:859px"><div class="flowcraft-wire-frame" style="width:567px">
+  <div class="flowcraft-wire-state-body" style="height:698px;width:885px"><div class="flowcraft-wire-frame" style="width:567px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
     <span class="flowcraft-wire-band" style="left:24px;top:100px;width:519px;height:430px"></span><span class="flowcraft-wire-band" style="left:48px;top:118px;width:471px;height:40px"></span><div class="flowcraft-wire-chrome" style="right:15px">https://app.example.com/expenses/new</div>
     <div class="flowcraft-wire-title">New expense claim</div>
     <span class="flowcraft-wire-bar" data-weight="body" style="left:64px;top:134px;width:300px;height:9px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:178px;width:66px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:200px;width:300px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:240px;width:46px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:262px;width:300px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:302px;width:76px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:324px;width:300px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:364px;width:84px;height:10px"></span><span class="flowcraft-wire-bar" data-weight="body" style="left:48px;top:386px;width:440px;height:14px"></span><span class="flowcraft-wire-bar" data-weight="heading" style="left:48px;top:452px;width:86px;height:16px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:100px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:117px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:134px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:151px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:168px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:185px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:202px"></span><span class="flowcraft-wire-scrollbar" style="left:551px;top:219px"></span><span class="flowcraft-wire-trigger-actions" role="group" aria-label="Selection trigger" style="left:76px;top:416px"><span style="width:58px">Submit</span></span>
     
   </div>
-    <svg class="flowcraft-annotation-leader" width="859" height="698" aria-hidden="true"><g data-kind="content"><circle cx="524" cy="138" r="3"/><path d="M524,138 L577,138 L577,138 L599,138" fill="none"/></g><g data-kind="interaction"><circle cx="369" cy="138.5" r="3"/><path d="M369,138.5 L586,138.5 L586,282 L599,282" fill="none"/></g><g data-kind="note"><circle cx="139" cy="460" r="3"/><path d="M139,460 L595,460 L595,466 L599,466" fill="none"/></g></svg>
-    <article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:599px;top:110px"><span class="flowcraft-annotation-chip">Content</span><div><p>Say that the claim was not saved and that they can submit again. Do not print a status code.</p></div></article><article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:599px;top:254px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>A failure that belongs to the whole submission goes above the form, not against one field. Nothing here is the user&#39;s to correct.</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:599px;top:438px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>Submit stays available and the form keeps everything typed, so retrying is one press rather than filling the form a second time.</p></div></article></div>
+    <svg class="flowcraft-annotation-leader" width="885" height="698" aria-hidden="true"><g data-kind="content"><circle cx="524" cy="138" r="3"/><path d="M524,138 L577,138 L577,138 L625,138" fill="none"/></g><g data-kind="interaction"><circle cx="369" cy="138.5" r="3"/><path d="M369,138.5 L586,138.5 L586,282 L625,282" fill="none"/></g><g data-kind="note"><circle cx="139" cy="460" r="3"/><path d="M139,460 L595,460 L595,466 L625,466" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="content" style="position:absolute;left:625px;top:110px"><span class="flowcraft-annotation-chip">Content</span><div><p>Say that the claim was not saved and that they can submit again. Do not print a status code.</p></div></article><article class="flowcraft-annotation-card" data-kind="interaction" style="position:absolute;left:625px;top:254px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>A failure that belongs to the whole submission goes above the form, not against one field. Nothing here is the user&#39;s to correct.</p></div></article><article class="flowcraft-annotation-card" data-kind="note" style="position:absolute;left:625px;top:438px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>Submit stays available and the form keeps everything typed, so retrying is one press rather than filling the form a second time.</p></div></article></div>
 </article></div></section>
 <section class="section-card"><h2>What became UI — and what did not</h2><p class="hint">系統節點不會變成 wireframe 狀態；它們只以 annotation 或實作參考的形式存在。</p>
 <div class="mapping"><div><h3>User-visible UI</h3><ul><li>First visit — the empty list and the primary action</li><li>The new-claim form, filled in</li><li>The list with the claim on it, marked Pending</li><li>Required fields empty — every offending field marked at once</li><li>Server rejected — a banner above the form, nothing typed lost</li></ul></div><div><h3>Background only</h3><ul><li>Load this user&#39;s claims</li><li>Validate the required fields</li><li>Post the claim</li><li>Decide whether the claim was accepted</li></ul></div><div><h3>Explicitly out of Flow 1</h3><ul><li>Approval and reimbursement, which belong to the approver&#39;s journey</li><li>Receipt upload and OCR</li><li>Editing or withdrawing a submitted claim</li></ul></div></div></section>

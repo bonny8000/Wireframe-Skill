@@ -71,6 +71,18 @@
   stroke-dasharray:5 4;
 }
 
+/* A leader on its way to its card and a transition rising out of the frame have
+   to cross: the cards sit beyond the gutter and the riser runs inside it. The
+   casing decides which one reads as continuous, so a crossing looks like two
+   lines meeting rather than one line broken. It is drawn only outside the
+   frame, where the canvas is the only thing behind it. */
+.flowcraft-wire-transition-casing{
+  fill:none;
+  stroke:var(--wire-board-canvas);
+  stroke-width:5;
+  stroke-linejoin:round;
+}
+
 .flowcraft-wire-transition-dot{fill:var(--wire-transition)}
 .flowcraft-wire-transitions marker path{fill:var(--wire-transition)}
 
@@ -267,18 +279,72 @@
 .flowcraft-wire-claim{display:block;margin-block-start:7px}
 .flowcraft-wire-depends{display:block;margin-block-start:7px}
 
-/* Every answer carries the AI disclaimer. It is separated by a rule for the
-   same reason 查證步驟 is: run together with the answer, a caveat about the
-   whole reply reads as one more claim inside it. It stays quieter than the
-   answer body — it qualifies the answer, it does not compete with it. */
+/* A reply and the standing disclaimer attached to it are one column: the
+   bubble, then the disclaimer directly beneath it, both starting where the
+   bubble starts so the sentence is visibly about that reply. */
+.flowcraft-wire-reply{
+  min-width:0;
+  max-width:calc(100% - 37px);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+
+.flowcraft-wire-reply>.flowcraft-wire-bubble{max-width:100%}
+
+/* Every answer carries the AI disclaimer, and it sits *outside* the bubble.
+   Inside, however quietly it is set, it is still one more line of the reply —
+   and a sentence saying the reply may be wrong cannot be part of the reply it
+   qualifies. Directly beneath the bubble and off its fill, it reads as what it
+   is: furniture attached to every answer rather than the answer's last
+   sentence. */
 .flowcraft-wire-disclaimer{
   display:block;
-  margin-block-start:9px;
-  padding-block-start:7px;
-  border-block-start:1px solid var(--wire-disclaimer-rule);
+  margin-block-start:6px;
+  padding-inline-start:2px;
   color:var(--wire-disclaimer-ink);
   font-size:9.5px;
   line-height:1.5;
+}
+
+/* The material an answer was grounded in, named on the answer itself. Quieter
+   than the reply and louder than the standing disclaimer: it qualifies this
+   reply, where the disclaimer qualifies every reply. Rendering it as chips
+   rather than prose keeps it obviously a list of references and not one more
+   sentence of the answer — but the presentation is the part still under
+   review, so a board that shows it must say so in a note. */
+.flowcraft-wire-sources{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-block-start:8px;
+}
+
+/* The border is dashed and the fill stays transparent. A solid rounded box on
+   a filled ground is the shape of a button in every product a reviewer has
+   used, and a citation that looks pressable will be pressed — the dash is what
+   says "this is a reference, not a control". */
+.flowcraft-wire-source{
+  max-width:100%;
+  padding:2px 7px;
+  border:.76px dashed var(--wire-composer-border);
+  border-radius:5px;
+  background:none;
+  color:var(--wire-context-ink);
+  font-size:9.5px;
+  line-height:1.5;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* An answer that searched and found nothing to cite is not the same as an
+   answer that was never grounded. The absence is drawn, not omitted — and it
+   drops the frame entirely, because there is no reference there to bound. */
+.flowcraft-wire-source[data-empty='true']{
+  padding-inline:0;
+  border:0;
+  color:var(--wire-placeholder);
 }
 
 /* Exactly one next step, set apart from the answer it follows. */
@@ -287,6 +353,91 @@
   margin-block-start:8px;
   color:var(--flow-formal-blue-ink);
   font-weight:600;
+}
+
+/* A gate stands in front of the conversation: a statement the user has to
+   accept before the panel will do anything. It takes the thread's column
+   because that is where the product puts it — this is a state of the
+   conversation, not a screen of its own. The statement flows with its copy; the
+   acceptance row and the primary action are fixed-height and pinned to the
+   foot, so a note can point at either one. */
+.flowcraft-wire-gate{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:9px;
+  overflow:hidden;
+}
+
+/* Following a thread, the gate stops claiming the column. The entries above it
+   keep their height and the gate takes only what its own copy needs, so the
+   user's own message stays visible while they read what they are accepting. */
+.flowcraft-wire-gate[data-follows-thread='true']{
+  flex:none;
+  margin-block-start:12px;
+  padding-block-start:12px;
+  border-block-start:1px solid var(--wire-disclaimer-rule);
+}
+
+.flowcraft-wire-gate-title{
+  color:var(--wire-bubble-ink);
+  font:600 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+}
+
+.flowcraft-wire-gate-body{
+  color:var(--wire-bubble-ink);
+  font:400 11px/17px var(--font-ui);
+  letter-spacing:.4px;
+  overflow-wrap:anywhere;
+}
+
+/* The acceptance control is the thing the whole branch turns on, so it is drawn
+   as a control and not described in a note. Unchecked is the state the user
+   arrives in; the primary action stays inert until it is checked. */
+.flowcraft-wire-gate-consent{
+  flex:none;
+  height:20px;
+  margin-block-start:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--wire-bubble-ink);
+  font:400 11px/17px var(--font-ui);
+  letter-spacing:.4px;
+}
+
+.flowcraft-wire-gate-box{
+  flex:none;
+  width:13px;
+  height:13px;
+  border:1px solid var(--wire-composer-border);
+  border-radius:3px;
+  background:var(--wire-frame-surface);
+}
+
+.flowcraft-wire-gate-consent[data-checked='true'] .flowcraft-wire-gate-box{
+  border-color:var(--flow-formal-blue-ink);
+  background:var(--flow-formal-blue-ink);
+}
+
+.flowcraft-wire-gate-action{
+  flex:none;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:7.59px;
+  background:var(--wire-chip);
+  color:var(--wire-placeholder);
+  font:600 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+}
+
+.flowcraft-wire-gate-action[data-enabled='true']{
+  background:var(--flow-formal-blue-ink);
+  color:#fff;
 }
 
 .flowcraft-wire-suggestions{
@@ -409,6 +560,15 @@
 }
 
 .flowcraft-wire-send svg{width:15px;height:15px;fill:var(--wire-send-glyph)}
+
+/* A composer that exists but cannot send. The input stays where the product
+   puts it — removing it would show a panel this product does not have, and a
+   reviewer reads a missing input as a decision — while the send control goes
+   visibly inert. The whole block recedes, so the state still reads as one where
+   the user is waiting rather than one where they are expected to type. */
+.flowcraft-wire-composer[data-enabled='false']{opacity:.55}
+.flowcraft-wire-send[data-enabled='false']{background:var(--wire-block)}
+.flowcraft-wire-send[data-enabled='false'] svg{fill:var(--wire-scroll-dot)}
 
 /* --- Selection and trigger --------------------------------------------- */
 

@@ -110,6 +110,13 @@ const P = {
   composer: { x: 591.12, y: 531.12, width: 255.04, height: 153.33, radius: 15.18 },
   contextChip: { x: 600.22, y: 538.71, width: 238.35, height: 59.21, radius: 12.14 },
   send: { size: 30.36, x: 808.21, y: 644.98 },
+  // The panel body's inner foot: frame height 698 less the body's 13.55 bottom
+  // padding. Anything pinned to the bottom of the panel is measured from here.
+  bodyBottom: 684.45,
+  // The gate's statement flows with its copy; the acceptance row and the
+  // primary action are fixed-height, so both keep a stable anchor a leader can
+  // use wherever the block's foot lands.
+  gate: { actionHeight: 34, consentHeight: 20, gap: 12 },
 };
 
 // Message bubbles are laid out by the browser, not by arithmetic here. Guessing
@@ -175,21 +182,64 @@ function panel(model) {
     const claim = entry.claim ? `<span class="flowcraft-wire-claim">${escape(entry.claim)}</span>` : '';
     const depends = entry.depends ? `<span class="flowcraft-wire-depends">${escape(entry.depends)}</span>` : '';
     const next = entry.next ? `<span class="flowcraft-wire-next">${escape(entry.next)} →</span>` : '';
+    // Where an answer is grounded in retrieved material, the material is named
+    // on the answer. It sits between the reply and the standing disclaimer
+    // because it qualifies this reply specifically, where the disclaimer
+    // qualifies every reply. An empty array is not the same as an absent one:
+    // it is an answer that went looking and found nothing to cite, which is a
+    // state a reviewer has to be able to see.
+    const sources = Array.isArray(entry.sources)
+      ? `<span class="flowcraft-wire-sources" data-empty="${entry.sources.length ? 'false' : 'true'}">${
+          entry.sources.length
+            ? entry.sources.map(item => `<span class="flowcraft-wire-source">${escape(item)}</span>`).join('')
+            : `<span class="flowcraft-wire-source" data-empty="true">${escape(entry.sourcesEmpty || '')}</span>`
+        }</span>`
+      : '';
     const disclaimerText = disclaimerFor(entry);
     const disclaimer = disclaimerText ? `<span class="flowcraft-wire-disclaimer">${escape(disclaimerText)}</span>` : '';
-    return `<div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-bubble">${escape(entry.text)}${claim}${depends}${next}${disclaimer}</div></div>`;
+    // The standing disclaimer sits under the bubble, not inside it. Inside, it
+    // is one more line of the reply however quietly it is set — and a sentence
+    // saying the reply may be wrong cannot be part of the reply it qualifies.
+    // Outside and directly beneath, it reads as what it is: furniture attached
+    // to every answer.
+    return `<div class="flowcraft-wire-message" data-role="assistant"><span class="flowcraft-wire-avatar"></span><div class="flowcraft-wire-reply"><div class="flowcraft-wire-bubble">${escape(entry.text)}${claim}${depends}${next}${sources}</div>${disclaimer}</div></div>`;
   }).join('');
 
   const suggestions = (model.suggestions || []).length
     ? `<div class="flowcraft-wire-suggestions">${model.suggestions.map(item => `<span class="flowcraft-wire-chip">${escape(item)}</span>`).join('')}</div>`
     : '';
 
-  const composer = model.composer === false ? '' : `<div class="flowcraft-wire-composer">
+  // A gate is a statement the user must accept before the panel will go on. It
+  // sits in the conversation, below whatever the thread already holds, because
+  // that is where the product puts it — a state of the conversation, not a
+  // screen of its own.
+  //
+  // It renders *after* the messages rather than instead of them. A gate shown
+  // on an empty panel asks the user to accept something before they can see
+  // what they asked for; with their own entry already above it, the gate reads
+  // as one step inside a conversation that has visibly started, and consenting
+  // reads as continuing rather than as committing to an unknown.
+  //
+  // Its acceptance row and primary action are fixed-height and pinned to the
+  // foot, so a note can point at either one rather than at the block as a whole.
+  const gate = model.gate ? `<div class="flowcraft-wire-gate" data-follows-thread="${(model.messages || []).length ? 'true' : 'false'}">
+    <span class="flowcraft-wire-gate-title">${escape(model.gate.title)}</span>
+    <span class="flowcraft-wire-gate-body">${escape(model.gate.body)}</span>
+    <span class="flowcraft-wire-gate-consent" data-checked="${model.gate.checked ? 'true' : 'false'}"><span class="flowcraft-wire-gate-box"></span>${escape(model.gate.consent)}</span>
+    <span class="flowcraft-wire-gate-action" data-enabled="${model.gate.checked ? 'true' : 'false'}">${escape(model.gate.action)}</span>
+  </div>` : '';
+
+  // `composer: false` is for a product that has no input at all. `'disabled'`
+  // is a different claim: the input exists and the user can see it, but this
+  // state cannot send. Removing it instead would show a panel the product does
+  // not have, and a reviewer would read the missing input as a decision.
+  const composerMode = model.composer === false ? 'none' : model.composer === 'disabled' ? 'disabled' : 'enabled';
+  const composer = composerMode === 'none' ? '' : `<div class="flowcraft-wire-composer" data-enabled="${composerMode === 'enabled'}">
     ${model.context ? contextChip(model, true) : ''}
     ${model.composerText
       ? `<span class="flowcraft-wire-input">${escape(model.composerText)}</span>`
       : `<span class="flowcraft-wire-placeholder">${escape(model.placeholder || COPY.placeholder)}</span>`}
-    <span class="flowcraft-wire-send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
+    <span class="flowcraft-wire-send" data-enabled="${composerMode === 'enabled'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
   </div>`;
 
   const title = model.title || COPY.panelTitle;
@@ -197,16 +247,19 @@ function panel(model) {
     <header class="flowcraft-wire-panel-header">${escape(title)}</header>
     <div class="flowcraft-wire-panel-body">
       <div class="flowcraft-wire-messages">${messages}</div>
-      ${suggestions}${composer}
+      ${gate}${suggestions}${composer}
     </div>
   </aside>`;
 }
 
-const CARD_WIDTH = 260, GUTTER = 32, CARD_GAP = 18;
+const CARD_WIDTH = 260, CARD_GAP = 18;
+// The gutter is not one space but three lanes, in order out from the frame:
+// the leaders' bend columns, a lane reserved for the transition riser that no
+// leader enters, and the padding before the cards begin.
+const LEADER_LANE = 10, LEADER_STEP = 9, TRANSITION_LANE = 18, RAIL_PAD = 12;
 // Vertical distance from a card's top edge to the centre of its owner chip.
 const CHIP_OFFSET = 28;
 const FRAME_WIDTH = 619, PAGE_WIDTH = 567, FRAME_WIDTH_EXPANDED = 861;
-const RAIL_X = FRAME_WIDTH + GUTTER;
 
 /** The point on the frame a note is about — on the element's edge, never on
  *  top of it. A dot dropped in the middle of a component covers the very thing
@@ -227,6 +280,9 @@ function panelParts(state) {
   const chips = (state.panel?.suggestions || []).length;
   const suggestionsHeight = chips ? chips * 31.88 + (chips - 1) * 10.63 + 12 : 0;
   const suggestionsBottom = composerTop - 19.73;
+  const gateFoot = state.panel?.composer === false ? P.bodyBottom : suggestionsBottom - suggestionsHeight;
+  const gateAction = gateFoot - P.gate.actionHeight / 2;
+  const gateConsent = gateFoot - P.gate.actionHeight - P.gate.gap - P.gate.consentHeight / 2;
   return {
     header: { x: P.x + P.width, y: P.headerHeight / 2 },
     composer: { x: P.contentRight, y: composerTop + P.composer.height / 2 },
@@ -239,6 +295,15 @@ function panelParts(state) {
     // Message heights depend on their copy, so the conversation is anchored as
     // a column: its top is fixed and its foot is wherever the composer starts.
     messages: { x: P.contentRight, y: (bodyTop + suggestionsBottom - suggestionsHeight) / 2 },
+    // The gate's statement flows with its copy, but its acceptance control and
+    // primary action are fixed-height furniture sitting on the foot of whatever
+    // is below them, so both can be pointed at individually — which matters,
+    // because a note about a gate is almost always about one of those two and
+    // not about the statement. Where that foot falls depends on whether the
+    // product's composer is on screen, so it is measured rather than assumed.
+    gate: { x: P.contentRight, y: (bodyTop + gateAction) / 2 },
+    gateConsent: { x: P.contentRight, y: gateConsent },
+    gateAction: { x: P.contentRight, y: gateAction },
   };
 }
 
@@ -252,6 +317,9 @@ function targetPoint(state, id) {
     if (id === 'context') return parts.context;
     if (id === 'suggestions') return parts.suggestions;
     if (id === 'answer' || id === 'messages') return parts.messages;
+    if (id === 'gate') return parts.gate;
+    if (id === 'gate-consent') return parts.gateConsent;
+    if (id === 'gate-action') return parts.gateAction;
   }
   if (id === 'trigger') {
     const anchor = pageFor(state).bars.find(bar => bar.id === state.trigger?.anchor);
@@ -290,7 +358,6 @@ function cardHeight(body) {
 }
 
 function annotations(state) {
-  const railX = frameWidth(state) + GUTTER;
   const notes = (state.annotations || []).map(note => ({ ...note, point: targetPoint(state, note.target), height: cardHeight(note.body) }));
   // Anchored notes lead; unanchored commentary falls to the bottom.
   notes.sort((a, b) => (a.point ? a.point.y : Infinity) - (b.point ? b.point.y : Infinity));
@@ -306,6 +373,18 @@ function annotations(state) {
     seen.set(note.target, index + 1);
     note.point = { ...note.point, y: note.point.y + (index - (shared.get(note.target) - 1) / 2) * 14 };
   }
+  // The gutter between a frame and its cards carries two different kinds of
+  // line, and they must not be drawn through each other: annotation leaders
+  // turning out of the frame, and the transition rising out of it towards the
+  // next state. Each gets its own reserved lane, sized to what this state
+  // actually holds — the leaders' bend columns first, then a lane the leaders
+  // never enter and the transition always uses, then the cards. A fixed gutter
+  // put the riser at a constant offset that landed among the bend columns, so
+  // on any state with more than a couple of notes the transition crossed every
+  // leader on its way up.
+  const anchored = notes.filter(note => note.point).length;
+  const leaderZone = LEADER_LANE + Math.max(0, anchored - 1) * LEADER_STEP;
+  const railX = frameWidth(state) + leaderZone + TRANSITION_LANE + RAIL_PAD;
   // The leader enters at the chip, not at the card's midline: the card's top is
   // set explicitly here, so a chip-relative endpoint is exact, while a
   // midline endpoint would inherit every error in the height estimate above.
@@ -316,13 +395,13 @@ function annotations(state) {
   }
   const cards = notes.map(note => `<article class="flowcraft-annotation-card" data-kind="${escape(note.kind)}" style="position:absolute;left:${railX}px;top:${note.y}px"><span class="flowcraft-annotation-chip">${escape({ interaction: 'Interaction', content: 'Content', note: 'UX Note' }[note.kind])}</span><div><p>${escape(note.body)}</p></div></article>`).join('');
   const leaders = notes.filter(note => note.point).map((note, index) => {
-    const bendX = frameWidth(state) + 10 + index * 9;
+    const bendX = frameWidth(state) + LEADER_LANE + index * LEADER_STEP;
     const cardY = note.y + CHIP_OFFSET;
     const path = `M${note.point.x},${note.point.y} L${bendX},${note.point.y} L${bendX},${cardY} L${railX},${cardY}`;
     return `<g data-kind="${escape(note.kind)}"><circle cx="${note.point.x}" cy="${note.point.y}" r="3"/><path d="${path}" fill="none"/></g>`;
   }).join('');
   const height = Math.max(pageFor(state).height || 698, cursor);
-  return { cards, leaders, height, width: railX + CARD_WIDTH };
+  return { cards, leaders, height, width: railX + CARD_WIDTH, leaderZone };
 }
 
 const BOARD_PAD = 32, STATE_GAP = 120;
@@ -382,7 +461,7 @@ function leaveFrame(state, origin) {
 // between them. A transition names the action and points at what it produces —
 // it is a flow arrow, so unlike an annotation leader it carries an arrowhead.
 function transitions() {
-  const ENTRY = 60, EXIT_GUTTER = 14, APPROACH = 20, CHANNEL = 13, CLEARANCE = 14;
+  const ENTRY = 60, APPROACH = 20, CHANNEL = 13, CLEARANCE = 14, ARRIVAL_STEP = 9;
   const planned = board.states.flatMap((state, index) => {
     if (!state.from) return [];
     const source = indexOfState.get(state.from.state);
@@ -393,11 +472,29 @@ function transitions() {
       state, source: sourceState, label: state.from.label,
       origin, sx: stateX[source] + origin.x, sy: origin.y,
       sourceX: stateX[source],
-      riseX: stateX[source] + frameWidth(sourceState) + EXIT_GUTTER,
+      // The riser takes the lane the source state reserved for it, clear of
+      // every annotation leader bending out of that same frame.
+      riseX: stateX[source] + frameWidth(sourceState) + rails[source].leaderZone + TRANSITION_LANE / 2,
       approachX: stateX[index] - APPROACH,
       entryX: stateX[index],
+      target: state.sourceNodeId,
     }];
   });
+
+  // Two transitions can arrive at one state — an ordinary path and a resumed
+  // one, say. Entering at the same height puts both arrowheads on a single
+  // mark, which says one thing arrives where two do. Each arrival takes its own
+  // entry height, spread about the original one.
+  const arrivals = new Map();
+  for (const run of planned) {
+    if (!arrivals.has(run.target)) arrivals.set(run.target, []);
+    run.arrival = arrivals.get(run.target).length;
+    arrivals.get(run.target).push(run);
+  }
+  for (const run of planned) {
+    const count = arrivals.get(run.target).length;
+    run.entryOffset = count < 2 ? 0 : (run.arrival - (count - 1) / 2) * ARRIVAL_STEP;
+  }
 
   // Several outcomes can leave the same state. Sharing one band would draw them
   // as a single line with their labels on top of each other, so each run takes
@@ -419,19 +516,29 @@ function transitions() {
 
   const paths = planned.map(run => {
     const band = frameTop - CLEARANCE - run.channel * CHANNEL;
-    const entryY = frameTop + ENTRY;
+    const entryY = frameTop + ENTRY + run.entryOffset;
     // Leaving straight to the right drags the line across whatever sits between
     // the control and the frame edge — with the panel open that is the whole
     // conversation. The exit takes the direction that crosses the least.
     const exit = leaveFrame(run.source, run.origin);
-    const lead = exit === 'up'
-      ? `M${run.sx},${frameTop + run.sy} L${run.sx},${band} L${run.riseX},${band}`
-      : `M${run.sx},${frameTop + run.sy} L${run.riseX},${frameTop + run.sy} L${run.riseX},${band}`;
-    const d = `${lead} L${run.approachX},${band} L${run.approachX},${entryY} L${run.entryX},${entryY}`;
+    // The run is split where it leaves the source frame. Only the part outside
+    // gets a casing: a leader on its way to a card and this line have to cross
+    // somewhere — the cards are beyond the gutter and the riser is in it — and
+    // an uncased crossing reads as one line breaking rather than two lines
+    // meeting. Casing the in-frame part instead would paint a stripe of canvas
+    // across the very screen the board exists to show.
+    const frameEdge = run.sourceX + frameWidth(run.source);
+    const inFrame = exit === 'up'
+      ? `M${run.sx},${frameTop + run.sy} L${run.sx},${frameTop}`
+      : `M${run.sx},${frameTop + run.sy} L${frameEdge},${frameTop + run.sy}`;
+    const outside = exit === 'up'
+      ? `M${run.sx},${frameTop} L${run.sx},${band} L${run.riseX},${band}`
+      : `M${frameEdge},${frameTop + run.sy} L${run.riseX},${frameTop + run.sy} L${run.riseX},${band}`;
+    const d = `${outside} L${run.approachX},${band} L${run.approachX},${entryY} L${run.entryX},${entryY}`;
     const label = run.label
       ? `<text class="flowcraft-wire-transition-label" x="${(run.riseX + run.approachX) / 2}" y="${band - 6}" text-anchor="middle">${escape(run.label)}</text>`
       : '';
-    return `<g><circle class="flowcraft-wire-transition-dot" cx="${run.sx}" cy="${frameTop + run.sy}" r="3.5"/><path class="flowcraft-wire-transition" d="${d}" marker-end="url(#wire-transition-arrow)"/>${label}</g>`;
+    return `<g><circle class="flowcraft-wire-transition-dot" cx="${run.sx}" cy="${frameTop + run.sy}" r="3.5"/><path class="flowcraft-wire-transition-casing" d="${d}"/><path class="flowcraft-wire-transition" d="${inFrame}"/><path class="flowcraft-wire-transition" d="${d}" marker-end="url(#wire-transition-arrow)"/>${label}</g>`;
   });
 
   if (!paths.length) return { svg: '', labelGap: 68 };
