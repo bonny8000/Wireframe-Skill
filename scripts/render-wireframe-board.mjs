@@ -60,8 +60,8 @@ function frame(state) {
       ? `<span class="flowcraft-wire-scrollbar" style="left:${page.scrollbar.x}px;top:${y}px;background:transparent;border:.5px solid var(--wire-scroll-dot-active)"></span>`
       : `<span class="flowcraft-wire-scrollbar" style="left:${page.scrollbar.x}px;top:${y}px"></span>`;
   }).join('');
-  const bands = page.bands.map(band => `<span class="flowcraft-wire-band" style="left:${band.x}px;top:${band.y}px;width:${band.width}px;height:${band.height}px"></span>`).join('');
-  const bars = page.bars.map(bar => `<span class="flowcraft-wire-bar" data-weight="${bar.weight || 'body'}" style="left:${bar.x}px;top:${bar.y}px;width:${bar.width}px;height:${bar.height}px"></span>`).join('');
+  const bands = page.bands.map(band => `<span class="flowcraft-wire-band" data-part="${escape(band.id)}" style="left:${band.x}px;top:${band.y}px;width:${band.width}px;height:${band.height}px"></span>`).join('');
+  const bars = page.bars.map(bar => `<span class="flowcraft-wire-bar" data-part="${escape(bar.id)}" data-weight="${bar.weight || 'body'}" style="left:${bar.x}px;top:${bar.y}px;width:${bar.width}px;height:${bar.height}px"></span>`).join('');
   const selections = [...selected].map(id => {
     const bar = barById.get(id);
     if (!bar) throw new Error(`Unknown selection target ${id}`);
@@ -80,8 +80,8 @@ function frame(state) {
     const anchor = barById.get(state.trigger.anchor);
     const right = anchor.x + anchor.width;
     trigger = state.trigger.expanded
-      ? `<span class="flowcraft-wire-trigger-actions" role="group" aria-label="Selection trigger" style="left:${right - state.trigger.actions.length * 58}px;top:${anchor.y - 36}px">${state.trigger.actions.map(action => `<span style="width:58px">${escape(action)}</span>`).join('')}</span>`
-      : `<span class="flowcraft-wire-trigger" role="img" aria-label="Selection trigger" style="left:${right - 4}px;top:${anchor.y - 13}px"></span>`;
+      ? `<span class="flowcraft-wire-trigger-actions" data-part="trigger" role="group" aria-label="Selection trigger" style="left:${right - state.trigger.actions.length * 58}px;top:${anchor.y - 36}px">${state.trigger.actions.map(action => `<span data-part="action:${escape(action)}" style="width:58px">${escape(action)}</span>`).join('')}</span>`
+      : `<span class="flowcraft-wire-trigger" data-part="trigger" role="img" aria-label="Selection trigger" style="left:${right - 4}px;top:${anchor.y - 13}px"></span>`;
   }
   // The host page is identical whether the panel is open or shut; only the
   // frame grows. That is the whole point of reserving the edge — a control
@@ -93,7 +93,7 @@ function frame(state) {
   const width = frameWidth(state);
   const edge = state.panel
     ? panel(state.panel)
-    : (hasRail(state) ? '<span class="flowcraft-wire-rail" aria-label="Collapsed side panel"></span>' : '');
+    : (hasRail(state) ? '<span class="flowcraft-wire-rail" data-part="rail" aria-label="Collapsed side panel"></span>' : '');
   return `<div class="flowcraft-wire-frame" style="width:${width}px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:${PAGE_WIDTH}px;height:${page.height || 698}px;background:var(--wire-page)"></span>
     ${bands}<div class="flowcraft-wire-chrome" style="right:${width - PAGE_WIDTH + 15}px">${escape(page.url)}</div>
@@ -166,7 +166,7 @@ function disclaimerFor(entry) {
  *  about the current record from one produced before the user switched. */
 function contextChip(model, dismissible = false) {
   const meta = model.meta ? `<span class="flowcraft-wire-context-meta">${escape(model.meta)}</span>` : '';
-  return `<span class="flowcraft-wire-context">
+  return `<span class="flowcraft-wire-context" data-part="context">
     <span class="flowcraft-wire-context-label">${escape(COPY.contextLabel)}</span>
     ${meta}
     <span class="flowcraft-wire-context-value">${escape(model.context)}</span>
@@ -213,7 +213,7 @@ function panel(model) {
   }).join('');
 
   const suggestions = (model.suggestions || []).length
-    ? `<div class="flowcraft-wire-suggestions">${model.suggestions.map(item => `<span class="flowcraft-wire-chip">${escape(item)}</span>`).join('')}</div>`
+    ? `<div class="flowcraft-wire-suggestions" data-part="suggestions">${model.suggestions.map(item => `<span class="flowcraft-wire-chip">${escape(item)}</span>`).join('')}</div>`
     : '';
 
   // A gate is a statement the user must accept before the panel will go on. It
@@ -229,11 +229,11 @@ function panel(model) {
   //
   // Its acceptance row and primary action are fixed-height and pinned to the
   // foot, so a note can point at either one rather than at the block as a whole.
-  const gate = model.gate ? `<div class="flowcraft-wire-gate" data-follows-thread="${(model.messages || []).length ? 'true' : 'false'}">
+  const gate = model.gate ? `<div class="flowcraft-wire-gate" data-part="gate" data-follows-thread="${(model.messages || []).length ? 'true' : 'false'}">
     <span class="flowcraft-wire-gate-title">${escape(model.gate.title)}</span>
     <span class="flowcraft-wire-gate-body">${escape(model.gate.body)}</span>
-    <span class="flowcraft-wire-gate-consent" data-checked="${model.gate.checked ? 'true' : 'false'}"><span class="flowcraft-wire-gate-box"></span>${escape(model.gate.consent)}</span>
-    <span class="flowcraft-wire-gate-action" data-enabled="${model.gate.checked ? 'true' : 'false'}">${escape(model.gate.action)}</span>
+    <span class="flowcraft-wire-gate-consent" data-part="gate-consent" data-checked="${model.gate.checked ? 'true' : 'false'}"><span class="flowcraft-wire-gate-box"></span>${escape(model.gate.consent)}</span>
+    <span class="flowcraft-wire-gate-action" data-part="gate-action" data-enabled="${model.gate.checked ? 'true' : 'false'}">${escape(model.gate.action)}</span>
   </div>` : '';
 
   // `composer: false` is for a product that has no input at all. `'disabled'`
@@ -241,7 +241,7 @@ function panel(model) {
   // state cannot send. Removing it instead would show a panel the product does
   // not have, and a reviewer would read the missing input as a decision.
   const composerMode = model.composer === false ? 'none' : model.composer === 'disabled' ? 'disabled' : 'enabled';
-  const composer = composerMode === 'none' ? '' : `<div class="flowcraft-wire-composer" data-enabled="${composerMode === 'enabled'}">
+  const composer = composerMode === 'none' ? '' : `<div class="flowcraft-wire-composer" data-part="composer" data-enabled="${composerMode === 'enabled'}">
     ${model.context ? contextChip(model, true) : ''}
     ${model.composerText
       ? `<span class="flowcraft-wire-input">${escape(model.composerText)}</span>`
@@ -250,10 +250,10 @@ function panel(model) {
   </div>`;
 
   const title = model.title || COPY.panelTitle;
-  return `<aside class="flowcraft-wire-panel" aria-label="${escape(title)}">
-    <header class="flowcraft-wire-panel-header">${escape(title)}</header>
+  return `<aside class="flowcraft-wire-panel" data-part="rail" aria-label="${escape(title)}">
+    <header class="flowcraft-wire-panel-header" data-part="panel">${escape(title)}</header>
     <div class="flowcraft-wire-panel-body">
-      <div class="flowcraft-wire-messages">${messages}</div>
+      <div class="flowcraft-wire-messages" data-part="messages">${messages}</div>
       ${gate}${suggestions}${composer}
     </div>
   </aside>`;
@@ -264,6 +264,10 @@ const CARD_WIDTH = 260, CARD_GAP = 18;
 // the leaders' bend columns, a lane reserved for the transition riser that no
 // leader enters, and the padding before the cards begin.
 const LEADER_LANE = 10, LEADER_STEP = 9, TRANSITION_LANE = 18, RAIL_PAD = 12;
+// Names a board may use for an element the DOM calls something else. Both the
+// static anchor and the measured one resolve through this, so a note written
+// with either word points at the same thing.
+const PART_ALIAS = { answer: 'messages' };
 // Vertical distance from a card's top edge to the centre of its owner chip.
 const CHIP_OFFSET = 28;
 const FRAME_WIDTH = 619, PAGE_WIDTH = 567, FRAME_WIDTH_EXPANDED = 861;
@@ -325,6 +329,9 @@ function targetPoint(state, id) {
     if (id === 'suggestions') return parts.suggestions;
     if (id === 'answer' || id === 'messages') return parts.messages;
     if (id === 'gate') return parts.gate;
+    // `answer` is the author's word for the thread; the DOM calls it `messages`.
+    // Both names must resolve the same way here and in `PART_ALIAS`, or a note
+    // written with one of them silently keeps the fallback anchor.
     if (id === 'gate-consent') return parts.gateConsent;
     if (id === 'gate-action') return parts.gateAction;
   }
@@ -400,16 +407,124 @@ function annotations(state) {
     note.y = Math.max(cursor, note.point ? note.point.y - CHIP_OFFSET : cursor);
     cursor = note.y + note.height + CARD_GAP;
   }
-  const cards = notes.map(note => `<article class="flowcraft-annotation-card" data-kind="${escape(note.kind)}" style="position:absolute;left:${railX}px;top:${note.y}px"><span class="flowcraft-annotation-chip">${escape({ interaction: 'Interaction', content: 'Content', note: 'UX Note' }[note.kind])}</span><div><p>${escape(note.body)}</p></div></article>`).join('');
-  const leaders = notes.filter(note => note.point).map((note, index) => {
-    const bendX = frameWidth(state) + LEADER_LANE + index * LEADER_STEP;
+  const cards = notes.map((note, index) => `<article class="flowcraft-annotation-card" data-kind="${escape(note.kind)}" data-note="${index}" style="position:absolute;left:${railX}px;top:${note.y}px"><span class="flowcraft-annotation-chip">${escape({ interaction: 'Interaction', content: 'Content', note: 'UX Note' }[note.kind])}</span><div><p>${escape(note.body)}</p></div></article>`).join('');
+  // The path written here is a fallback. It is computed from formulas that
+  // restate the panel's CSS, and a formula that restates a layout drifts from it
+  // the moment the layout changes — which is how notes about a consent gate came
+  // to point into the message column above it. `data-target` and `data-note` let
+  // the board re-anchor each leader to where its subject actually rendered, and
+  // re-route so leaders do not cross. Without scripting the fallback still draws.
+  const leaders = notes.map((note, index) => ({ note, index })).filter(item => item.note.point).map((item, order) => {
+    const { note, index } = item;
+    const bendX = frameWidth(state) + LEADER_LANE + order * LEADER_STEP;
     const cardY = note.y + CHIP_OFFSET;
     const path = `M${note.point.x},${note.point.y} L${bendX},${note.point.y} L${bendX},${cardY} L${railX},${cardY}`;
-    return `<g data-kind="${escape(note.kind)}"><circle cx="${note.point.x}" cy="${note.point.y}" r="3"/><path d="${path}" fill="none"/></g>`;
+    return `<g data-kind="${escape(note.kind)}" data-note="${index}" data-target="${escape(PART_ALIAS[note.target] || note.target || '')}"><circle cx="${note.point.x}" cy="${note.point.y}" r="3"/><path d="${path}" fill="none"/></g>`;
   }).join('');
   const height = Math.max(pageFor(state).height || 698, cursor);
-  return { cards, leaders, height, width: railX + CARD_WIDTH, leaderZone };
+  return { cards, leaders, height, width: railX + CARD_WIDTH, leaderZone, railX };
 }
+
+// Leaders are re-anchored and re-routed against the rendered board.
+//
+// The generator cannot know where a panel's furniture ends up: the gate sits
+// below a thread whose height is its copy's, so any anchor computed here is an
+// estimate checked against itself. Measuring instead makes every dot land on the
+// edge of the thing its note is about, and — knowing where all of them actually
+// are — lets each leader take the first bend column that crosses none of the
+// leaders already placed, rather than a column assigned by declaration order.
+//
+// A leader whose subject is not on this state, or a board opened without
+// scripting, keeps the path the generator wrote.
+const LEADER_SCRIPT = `<script>(function(){
+  var LANE=${LEADER_LANE},STEP=${LEADER_STEP},CHIP=${CHIP_OFFSET};
+  function box(el,frame){var r=el.getBoundingClientRect(),f=frame.getBoundingClientRect();
+    return {x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height};}
+  function hits(a,b){var ah=Math.abs(a[0].y-a[1].y)<0.5,bh=Math.abs(b[0].y-b[1].y)<0.5;
+    if(ah===bh)return false;var h=ah?a:b,v=ah?b:a;
+    var x0=Math.min(h[0].x,h[1].x),x1=Math.max(h[0].x,h[1].x);
+    var y0=Math.min(v[0].y,v[1].y),y1=Math.max(v[0].y,v[1].y);
+    return v[0].x>x0+0.5&&v[0].x<x1-0.5&&h[0].y>y0+0.5&&h[0].y<y1-0.5;}
+  function segs(p){var s=[];for(var i=1;i<p.length;i++)s.push([p[i-1],p[i]]);return s;}
+  Array.prototype.forEach.call(document.querySelectorAll('.flowcraft-wire-state'),function(state){
+    var frame=state.querySelector('.flowcraft-wire-frame');
+    var svg=state.querySelector('.flowcraft-annotation-leader');
+    if(!frame||!svg)return;
+    var groups=Array.prototype.slice.call(svg.querySelectorAll('g[data-target]'));
+    var items=[];
+    groups.forEach(function(g){
+      var id=g.getAttribute('data-target');if(!id)return;
+      var card=state.querySelector('.flowcraft-annotation-card[data-note="'+g.getAttribute('data-note')+'"]');
+      if(!card)return;
+      var found=Array.prototype.slice.call(state.querySelectorAll('[data-part]')).filter(function(el){
+        return el.getAttribute('data-part')===id;});
+      if(!found.length)return;
+      var circle=g.querySelector('circle');
+      var was={x:parseFloat(circle.getAttribute('cx')),y:parseFloat(circle.getAttribute('cy'))};
+      // Several elements can answer to one name — a context chip appears both in
+      // the thread and in the composer. The generator's estimate says which one
+      // the note meant, so take the match nearest to it.
+      var el=found.reduce(function(best,cand){
+        var b=box(cand,frame),bb=box(best,frame);
+        var dc=Math.abs(b.y+b.h/2-was.y),db=Math.abs(bb.y+bb.h/2-was.y);
+        return dc<db?cand:best;});
+      var b=box(el,frame);
+      items.push({g:g,circle:circle,path:g.querySelector('path'),card:card,part:id,
+        x:b.x+b.w,y:b.y+b.h/2,cy:b.y+b.h/2,h:b.h,
+        cardY:box(card,frame).y+CHIP,railX:box(card,frame).x});
+    });
+    // Several notes about one element would otherwise start from one identical
+    // point and run the same first leg, drawing one line where there are three.
+    // They fan along that element's own edge, within its height.
+    var groups={};
+    items.forEach(function(it){(groups[it.part]=groups[it.part]||[]).push(it);});
+    Object.keys(groups).forEach(function(k){
+      var g=groups[k];if(g.length<2)return;
+      var step=Math.min(14,Math.max(4,(g[0].h-8)/(g.length-1)));
+      g.forEach(function(it,i){it.y=it.cy+(i-(g.length-1)/2)*step;});
+    });
+    // The cards are restacked in the order their subjects actually appear down
+    // the frame. Ordering them by the generator's estimate is what forced most
+    // crossings: where a card sat above another whose subject was higher, no
+    // routing could keep the two leaders apart — the crossing was topological,
+    // not a matter of picking better columns. Cards with no subject keep to the
+    // bottom as state-level commentary.
+    var cards=Array.prototype.slice.call(state.querySelectorAll('.flowcraft-annotation-card'));
+    var order=cards.map(function(card){
+      var it=items.filter(function(i){return i.card===card;})[0];
+      return {card:card,y:it?it.y:Infinity,h:card.getBoundingClientRect().height};
+    }).sort(function(a,b){return a.y-b.y;});
+    var cursor=0;
+    order.forEach(function(row){
+      var top=Math.max(cursor,row.y===Infinity?cursor:row.y-CHIP);
+      row.card.style.top=top+'px';
+      cursor=top+row.h+${CARD_GAP};
+    });
+    var body=state.querySelector('.flowcraft-wire-state-body');
+    if(body&&cursor>parseFloat(body.style.height||0))body.style.height=cursor+'px';
+    items.forEach(function(it){it.cardY=box(it.card,frame).y+CHIP;});
+    // Nearest subject first: a leader with little vertical travel is placed
+    // before one that has to reach past it, so the short runs take the inner
+    // columns and the long ones go around them.
+    items.sort(function(a,b){return Math.abs(a.cardY-a.y)-Math.abs(b.cardY-b.y);});
+    var placed=[],lane=frame.getBoundingClientRect().width+LANE;
+    items.forEach(function(it){
+      var best=null,bestCost=Infinity;
+      for(var k=0;k<Math.max(12,items.length+4);k++){
+        var bx=lane+k*STEP;
+        if(bx>=it.railX-4)break;
+        var pts=[{x:it.x,y:it.y},{x:bx,y:it.y},{x:bx,y:it.cardY},{x:it.railX,y:it.cardY}];
+        var mine=segs(pts),cost=0;
+        placed.forEach(function(other){mine.forEach(function(m){other.forEach(function(o){if(hits(m,o))cost++;});});});
+        if(cost<bestCost){bestCost=cost;best=pts;if(!cost)break;}
+      }
+      if(!best)return;
+      placed.push(segs(best));
+      it.circle.setAttribute('cx',it.x);it.circle.setAttribute('cy',it.y);
+      it.path.setAttribute('d','M'+best.map(function(p){return p.x+','+p.y;}).join(' L'));
+    });
+  });
+})();<\/script>`;
 
 const BOARD_PAD = 32, STATE_GAP = 120;
 
@@ -602,7 +717,7 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 <div class="flowcraft-wire-board" style="--wire-state-label-gap:${wired.labelGap}px">${wired.svg}${states}</div></section>
 <section class="section-card"><h2>What became UI — and what did not</h2><p class="hint">系統節點不會變成 wireframe 狀態；它們只以 annotation 或實作參考的形式存在。</p>
 <div class="mapping"><div><h3>User-visible UI</h3>${list(board.mapping.visible)}</div><div><h3>Background only</h3>${list(board.mapping.background)}</div><div><h3>Explicitly out of Flow 1</h3>${list(board.mapping.outOfScope)}</div></div></section>
-</main></body></html>`;
+</main>${LEADER_SCRIPT}</body></html>`;
 
 await writeFile(output, html);
 console.log(`Rendered ${board.states.length} wireframe states to ${output}`);
