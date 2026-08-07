@@ -1396,11 +1396,20 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
   var LANE=10,STEP=9,CHIP=28;
   function box(el,frame){var r=el.getBoundingClientRect(),f=frame.getBoundingClientRect();
     return {x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height};}
-  function hits(a,b){var ah=Math.abs(a[0].y-a[1].y)<0.5,bh=Math.abs(b[0].y-b[1].y)<0.5;
-    if(ah===bh)return false;var h=ah?a:b,v=ah?b:a;
-    var x0=Math.min(h[0].x,h[1].x),x1=Math.max(h[0].x,h[1].x);
-    var y0=Math.min(v[0].y,v[1].y),y1=Math.max(v[0].y,v[1].y);
-    return v[0].x>x0+0.5&&v[0].x<x1-0.5&&h[0].y>y0+0.5&&h[0].y<y1-0.5;}
+  // Distance from a dot to an axis-aligned segment. A leader may not run over
+  // another leader's dot: the dot is the one part of an annotation that says
+  // which component it belongs to, and a line passing through it claims that
+  // component for a second note.
+  function near(seg,p){
+    var x0=Math.min(seg[0].x,seg[1].x),x1=Math.max(seg[0].x,seg[1].x);
+    var y0=Math.min(seg[0].y,seg[1].y),y1=Math.max(seg[0].y,seg[1].y);
+    var cx=Math.max(x0,Math.min(p.x,x1)),cy=Math.max(y0,Math.min(p.y,y1));
+    return Math.abs(p.x-cx)<4&&Math.abs(p.y-cy)<4;}
+  function overDot(pts,dots,self){var ss=segs(pts);
+    for(var i=0;i<dots.length;i++){var d=dots[i];
+      if(Math.abs(d.x-self.x)<0.5&&Math.abs(d.y-self.y)<0.5)continue;
+      for(var j=0;j<ss.length;j++)if(near(ss[j],d))return true;}
+    return false;}
   function segs(p){var s=[];for(var i=1;i<p.length;i++)s.push([p[i-1],p[i]]);return s;}
   Array.prototype.forEach.call(document.querySelectorAll('.flowcraft-wire-state'),function(state){
     var frame=state.querySelector('.flowcraft-wire-frame');
@@ -1436,8 +1445,29 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
     items.forEach(function(it){(groups[it.part]=groups[it.part]||[]).push(it);});
     Object.keys(groups).forEach(function(k){
       var g=groups[k];if(g.length<2)return;
-      var step=Math.min(14,Math.max(4,(g[0].h-8)/(g.length-1)));
+      var step=Math.min(14,Math.max(6,(g[0].h-8)/(g.length-1)));
       g.forEach(function(it,i){it.y=it.cy+(i-(g.length-1)/2)*step;});
+    });
+    // A control can be both what a note is about and what carries the user to
+    // the next state — the consent button is both. Both marks belong there, but
+    // on the same pixel they read as one, so the annotation dot steps aside
+    // along the control's own edge and the transition keeps the exact point.
+    var tDots=[];
+    Array.prototype.forEach.call(document.querySelectorAll('.flowcraft-wire-transition-dot'),function(c){
+      var r=c.getBoundingClientRect(),f=frame.getBoundingClientRect();
+      tDots.push({x:r.left+r.width/2-f.left,y:r.top+r.height/2-f.top});
+    });
+    items.forEach(function(it){
+      tDots.forEach(function(d){
+        if(Math.abs(d.x-it.x)>=7||Math.abs(d.y-it.y)>=7)return;
+        // The dot stays exactly on the control: that is the mark saying which
+        // control the note is about, and moving it off would cost more than the
+        // overlap. The line steps off the transition's height instead, right at
+        // the edge — a selected bar is 14px tall, so there is no room to fan
+        // along it, and without this the two run together for the width of the
+        // gutter and read as one line.
+        it.dy=(it.cardY>=it.y)?9:-9;
+      });
     });
     // The cards are restacked in the order their subjects actually appear down
     // the frame. Ordering them by the generator's estimate is what forced most
@@ -1459,25 +1489,39 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
     var body=state.querySelector('.flowcraft-wire-state-body');
     if(body&&cursor>parseFloat(body.style.height||0))body.style.height=cursor+'px';
     items.forEach(function(it){it.cardY=box(it.card,frame).y+CHIP;});
-    // Nearest subject first: a leader with little vertical travel is placed
-    // before one that has to reach past it, so the short runs take the inner
-    // columns and the long ones go around them.
-    items.sort(function(a,b){return Math.abs(a.cardY-a.y)-Math.abs(b.cardY-b.y);});
-    var placed=[],lane=frame.getBoundingClientRect().width+LANE;
-    items.forEach(function(it){
-      var best=null,bestCost=Infinity;
-      for(var k=0;k<Math.max(12,items.length+4);k++){
-        var bx=lane+k*STEP;
-        if(bx>=it.railX-4)break;
-        var pts=[{x:it.x,y:it.y},{x:bx,y:it.y},{x:bx,y:it.cardY},{x:it.railX,y:it.cardY}];
-        var mine=segs(pts),cost=0;
-        placed.forEach(function(other){mine.forEach(function(m){other.forEach(function(o){if(hits(m,o))cost++;});});});
-        if(cost<bestCost){bestCost=cost;best=pts;if(!cost)break;}
+    // Which column a leader bends in is decided by how far down its card sits,
+    // not by the order the notes were written, and not by searching.
+    //
+    // Every leader runs a horizontal leg from its own column out to the rail. A
+    // leader whose card is lower has to get past all of those legs on its way
+    // down, so an outer column makes it cross each one; searching correctly
+    // refuses to move it and leaves it sharing the innermost column with its
+    // neighbours, which draws several leaders as one line.
+    //
+    // Innermost-for-lowest nests the runs instead. Because the cards are stacked
+    // in subject order, card order and subject order agree, so each leader's
+    // vertical stays to the left of every card leg it passes and to the right of
+    // every leader below it. No two share a column and none of them cross.
+    items.sort(function(a,b){return b.cardY-a.cardY;});
+    var lane=frame.getBoundingClientRect().width+LANE;
+    var dots=items.map(function(it){return {x:it.x,y:it.y};});
+    // The zone ends where the generator's reserved transition lane begins. A
+    // nudge that runs past it puts a leader on the column the transition riser
+    // uses, and the two are then drawn as one line for the height of the state —
+    // which is the collision the reserved lane exists to prevent.
+    var maxBx=lane+Math.max(0,items.length-1)*STEP;
+    items.forEach(function(it,i){
+      var bx=lane+i*STEP,pts;
+      var build=function(){var at=it.y+(it.dy||0);
+        return (it.dy?[{x:it.x,y:it.y},{x:it.x,y:at}]:[{x:it.x,y:it.y}])
+          .concat([{x:bx,y:at},{x:bx,y:it.cardY},{x:it.railX,y:it.cardY}]);};
+      pts=build();
+      for(var n=0;n<6&&overDot(pts,dots,it);n+=1){
+        bx+=(bx+STEP<=maxBx)?STEP:-STEP;
+        pts=build();
       }
-      if(!best)return;
-      placed.push(segs(best));
       it.circle.setAttribute('cx',it.x);it.circle.setAttribute('cy',it.y);
-      it.path.setAttribute('d','M'+best.map(function(p){return p.x+','+p.y;}).join(' L'));
+      it.path.setAttribute('d','M'+pts.map(function(p){return p.x+','+p.y;}).join(' L'));
     });
   });
 })();</script></body></html>

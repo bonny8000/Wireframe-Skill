@@ -1223,7 +1223,7 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
 <section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p><section class="flowcraft-diagram" aria-label="Flow 1：選取規格並取得 Selection Trigger"><div class="flowcraft-legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flowcraft-flow-scroll"><div class="flowcraft-flow-page flowcraft-formal-flow" style="width:1450px;height:779px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">Flow 1：選取規格並取得 Selection Trigger</header><section class="flowcraft-formal-lane" data-lane="user" style="left:28px;right:28px;top:144px;height:185px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>LINE 1 — USER ACTION｜只放使用者主動操作</span></header></section><section class="flowcraft-formal-lane" data-lane="system" style="left:28px;right:28px;top:365px;height:386px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">2</span><span>LINE 2 — SYSTEM FLOW｜Automatic／Background／UI</span></header></section><svg width="1450" height="779" aria-hidden="true"><defs><marker id="arrow-1-neutral" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="neutral" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-1-success" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="success" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-1-danger" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="danger" d="M0,0 L8,4 L0,8 Z"/></marker></defs><path d="M287,251 L318,251 L318,246.5 L349,246.5" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M544,495 L575,495 L575,495 L606,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M801,495 L852.75,495 L852.75,495 L904.5,495" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><path d="M1016.5,490.5 L1068.25,490.5 L1068.25,495 L1120,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-success)"/><text class="flowcraft-branch-label" data-tone="success" x="1075.25" y="492.75">Yes</text><path d="M1016.5,499.5 L1056.25,499.5 L1056.25,638 L1120,638" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1063.25" y="568.75">No</text><path d="M446.5,284 L446.5,373 L446.5,373 L446.5,462" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="453.5" y="328.5">① Selection</text><path d="M1217.5,462 L1217.5,373 L1217.5,373 L1217.5,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1224.5" y="417.5">② Trigger ready</text><path d="M1315,638 L1351,638 L1351,724 L313,724 L313,255.5 L349,255.5" class="flowcraft-edge" data-tone="danger" data-handoff="true" data-dashed="true" marker-end="url(#arrow-1-danger)"/><text class="flowcraft-branch-label" data-tone="danger" x="1358" y="681">Reselect</text></svg><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:92px;top:218px;width:195px;height:66px" data-node-id="U1">開啟產品頁</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:349px;top:218px;width:195px;height:66px" data-node-id="U2">反白 1–5 項規格</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1120px;top:218px;width:195px;height:66px" data-node-id="U3">點擊 Explain／Ask</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:349px;top:462px;width:195px;height:66px" data-node-id="S1">讀取 Selection Range</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:606px;top:462px;width:195px;height:66px" data-node-id="S2">解析 exact SKU 與 content units</div><div class="flowcraft-decision-diamond" style="left:904.5px;top:439px;width:112px;height:112px" data-node-id="S3"><span>符合 Selection 規則？</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:1120px;top:462px;width:195px;height:66px" data-node-id="S4">建立 Context 並顯示 Trigger</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:1120px;top:605px;width:195px;height:66px" data-node-id="X1">不建立 Context／不顯示 Trigger</div></div></div></section></section>
 <section class="section-card"><h2>Wireframe states</h2><p class="hint">所有必要狀態直接攤在同一條 board 上，依 flow 順序由左至右閱讀；藍框是 happy path，黑框是 fail mode。規格說明放在每個 state 右側的 annotation rail。</p>
 <ul class="legend"><li><b style="background:var(--annotation-interaction)"></b>Interaction — 設計與工程要實作的行為</li><li><b style="background:var(--annotation-content)"></b>Content — 給文案／PM 的內容請求</li><li><b style="background:var(--annotation-note)"></b>UX Note — 決策理由與注意事項</li></ul>
-<div class="flowcraft-wire-board" style="--wire-state-label-gap:68px"><svg class="flowcraft-wire-transitions" width="4127" height="908" aria-hidden="true"><defs><marker id="wire-transition-arrow" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"/></marker></defs><g><circle class="flowcraft-wire-transition-dot" cx="568" cy="318" r="3.5"/><path class="flowcraft-wire-transition-casing" d="M568,178 L568,164 L688,164 L1069,164 L1069,238 L1089,238"/><path class="flowcraft-wire-transition" d="M568,318 L568,178"/><path class="flowcraft-wire-transition" d="M568,178 L568,164 L688,164 L1069,164 L1069,238 L1089,238" marker-end="url(#wire-transition-arrow)"/><text class="flowcraft-wire-transition-label" x="878.5" y="158" text-anchor="middle">反白 1–5 項規格</text></g><g><circle class="flowcraft-wire-transition-dot" cx="1628" cy="304" r="3.5"/><path class="flowcraft-wire-transition-casing" d="M1628,178 L1628,164 L1736,164 L2117,164 L2117,238 L2137,238"/><path class="flowcraft-wire-transition" d="M1628,304 L1628,178"/><path class="flowcraft-wire-transition" d="M1628,178 L1628,164 L1736,164 L2117,164 L2117,238 L2137,238" marker-end="url(#wire-transition-arrow)"/><text class="flowcraft-wire-transition-label" x="1926.5" y="158" text-anchor="middle">點擊觸發點</text></g></svg><article class="flowcraft-wire-state" data-source-node-id="U1">
+<div class="flowcraft-wire-board" style="--wire-state-label-gap:68px"><svg class="flowcraft-wire-transitions" width="4127" height="908" aria-hidden="true"><defs><marker id="wire-transition-arrow" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"/></marker></defs><g><circle class="flowcraft-wire-transition-dot" cx="568" cy="318" r="3.5"/><path class="flowcraft-wire-transition-casing" d="M651,318 L688,318 L688,164 L1069,164 L1069,238 L1089,238"/><path class="flowcraft-wire-transition" d="M568,318 L651,318"/><path class="flowcraft-wire-transition" d="M651,318 L688,318 L688,164 L1069,164 L1069,238 L1089,238" marker-end="url(#wire-transition-arrow)"/><text class="flowcraft-wire-transition-label" x="878.5" y="158" text-anchor="middle">反白 1–5 項規格</text></g><g><circle class="flowcraft-wire-transition-dot" cx="1628" cy="304" r="3.5"/><path class="flowcraft-wire-transition-casing" d="M1708,304 L1736,304 L1736,164 L2117,164 L2117,238 L2137,238"/><path class="flowcraft-wire-transition" d="M1628,304 L1708,304"/><path class="flowcraft-wire-transition" d="M1708,304 L1736,304 L1736,164 L2117,164 L2117,238 L2137,238" marker-end="url(#wire-transition-arrow)"/><text class="flowcraft-wire-transition-label" x="1926.5" y="158" text-anchor="middle">點擊觸發點</text></g></svg><article class="flowcraft-wire-state" data-source-node-id="U1">
   <header class="flowcraft-wire-state-label" data-outcome="happy">使用者開啟頁面</header>
   <div class="flowcraft-wire-state-body" style="height:698px;width:937px"><div class="flowcraft-wire-frame" style="width:619px">
     <span class="flowcraft-wire-band" style="left:0;top:0;width:567px;height:698px;background:var(--wire-page)"></span>
@@ -1274,11 +1274,20 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
   var LANE=10,STEP=9,CHIP=28;
   function box(el,frame){var r=el.getBoundingClientRect(),f=frame.getBoundingClientRect();
     return {x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height};}
-  function hits(a,b){var ah=Math.abs(a[0].y-a[1].y)<0.5,bh=Math.abs(b[0].y-b[1].y)<0.5;
-    if(ah===bh)return false;var h=ah?a:b,v=ah?b:a;
-    var x0=Math.min(h[0].x,h[1].x),x1=Math.max(h[0].x,h[1].x);
-    var y0=Math.min(v[0].y,v[1].y),y1=Math.max(v[0].y,v[1].y);
-    return v[0].x>x0+0.5&&v[0].x<x1-0.5&&h[0].y>y0+0.5&&h[0].y<y1-0.5;}
+  // Distance from a dot to an axis-aligned segment. A leader may not run over
+  // another leader's dot: the dot is the one part of an annotation that says
+  // which component it belongs to, and a line passing through it claims that
+  // component for a second note.
+  function near(seg,p){
+    var x0=Math.min(seg[0].x,seg[1].x),x1=Math.max(seg[0].x,seg[1].x);
+    var y0=Math.min(seg[0].y,seg[1].y),y1=Math.max(seg[0].y,seg[1].y);
+    var cx=Math.max(x0,Math.min(p.x,x1)),cy=Math.max(y0,Math.min(p.y,y1));
+    return Math.abs(p.x-cx)<4&&Math.abs(p.y-cy)<4;}
+  function overDot(pts,dots,self){var ss=segs(pts);
+    for(var i=0;i<dots.length;i++){var d=dots[i];
+      if(Math.abs(d.x-self.x)<0.5&&Math.abs(d.y-self.y)<0.5)continue;
+      for(var j=0;j<ss.length;j++)if(near(ss[j],d))return true;}
+    return false;}
   function segs(p){var s=[];for(var i=1;i<p.length;i++)s.push([p[i-1],p[i]]);return s;}
   Array.prototype.forEach.call(document.querySelectorAll('.flowcraft-wire-state'),function(state){
     var frame=state.querySelector('.flowcraft-wire-frame');
@@ -1314,8 +1323,29 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
     items.forEach(function(it){(groups[it.part]=groups[it.part]||[]).push(it);});
     Object.keys(groups).forEach(function(k){
       var g=groups[k];if(g.length<2)return;
-      var step=Math.min(14,Math.max(4,(g[0].h-8)/(g.length-1)));
+      var step=Math.min(14,Math.max(6,(g[0].h-8)/(g.length-1)));
       g.forEach(function(it,i){it.y=it.cy+(i-(g.length-1)/2)*step;});
+    });
+    // A control can be both what a note is about and what carries the user to
+    // the next state — the consent button is both. Both marks belong there, but
+    // on the same pixel they read as one, so the annotation dot steps aside
+    // along the control's own edge and the transition keeps the exact point.
+    var tDots=[];
+    Array.prototype.forEach.call(document.querySelectorAll('.flowcraft-wire-transition-dot'),function(c){
+      var r=c.getBoundingClientRect(),f=frame.getBoundingClientRect();
+      tDots.push({x:r.left+r.width/2-f.left,y:r.top+r.height/2-f.top});
+    });
+    items.forEach(function(it){
+      tDots.forEach(function(d){
+        if(Math.abs(d.x-it.x)>=7||Math.abs(d.y-it.y)>=7)return;
+        // The dot stays exactly on the control: that is the mark saying which
+        // control the note is about, and moving it off would cost more than the
+        // overlap. The line steps off the transition's height instead, right at
+        // the edge — a selected bar is 14px tall, so there is no room to fan
+        // along it, and without this the two run together for the width of the
+        // gutter and read as one line.
+        it.dy=(it.cardY>=it.y)?9:-9;
+      });
     });
     // The cards are restacked in the order their subjects actually appear down
     // the frame. Ordering them by the generator's estimate is what forced most
@@ -1337,25 +1367,39 @@ h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balan
     var body=state.querySelector('.flowcraft-wire-state-body');
     if(body&&cursor>parseFloat(body.style.height||0))body.style.height=cursor+'px';
     items.forEach(function(it){it.cardY=box(it.card,frame).y+CHIP;});
-    // Nearest subject first: a leader with little vertical travel is placed
-    // before one that has to reach past it, so the short runs take the inner
-    // columns and the long ones go around them.
-    items.sort(function(a,b){return Math.abs(a.cardY-a.y)-Math.abs(b.cardY-b.y);});
-    var placed=[],lane=frame.getBoundingClientRect().width+LANE;
-    items.forEach(function(it){
-      var best=null,bestCost=Infinity;
-      for(var k=0;k<Math.max(12,items.length+4);k++){
-        var bx=lane+k*STEP;
-        if(bx>=it.railX-4)break;
-        var pts=[{x:it.x,y:it.y},{x:bx,y:it.y},{x:bx,y:it.cardY},{x:it.railX,y:it.cardY}];
-        var mine=segs(pts),cost=0;
-        placed.forEach(function(other){mine.forEach(function(m){other.forEach(function(o){if(hits(m,o))cost++;});});});
-        if(cost<bestCost){bestCost=cost;best=pts;if(!cost)break;}
+    // Which column a leader bends in is decided by how far down its card sits,
+    // not by the order the notes were written, and not by searching.
+    //
+    // Every leader runs a horizontal leg from its own column out to the rail. A
+    // leader whose card is lower has to get past all of those legs on its way
+    // down, so an outer column makes it cross each one; searching correctly
+    // refuses to move it and leaves it sharing the innermost column with its
+    // neighbours, which draws several leaders as one line.
+    //
+    // Innermost-for-lowest nests the runs instead. Because the cards are stacked
+    // in subject order, card order and subject order agree, so each leader's
+    // vertical stays to the left of every card leg it passes and to the right of
+    // every leader below it. No two share a column and none of them cross.
+    items.sort(function(a,b){return b.cardY-a.cardY;});
+    var lane=frame.getBoundingClientRect().width+LANE;
+    var dots=items.map(function(it){return {x:it.x,y:it.y};});
+    // The zone ends where the generator's reserved transition lane begins. A
+    // nudge that runs past it puts a leader on the column the transition riser
+    // uses, and the two are then drawn as one line for the height of the state —
+    // which is the collision the reserved lane exists to prevent.
+    var maxBx=lane+Math.max(0,items.length-1)*STEP;
+    items.forEach(function(it,i){
+      var bx=lane+i*STEP,pts;
+      var build=function(){var at=it.y+(it.dy||0);
+        return (it.dy?[{x:it.x,y:it.y},{x:it.x,y:at}]:[{x:it.x,y:it.y}])
+          .concat([{x:bx,y:at},{x:bx,y:it.cardY},{x:it.railX,y:it.cardY}]);};
+      pts=build();
+      for(var n=0;n<6&&overDot(pts,dots,it);n+=1){
+        bx+=(bx+STEP<=maxBx)?STEP:-STEP;
+        pts=build();
       }
-      if(!best)return;
-      placed.push(segs(best));
       it.circle.setAttribute('cx',it.x);it.circle.setAttribute('cy',it.y);
-      it.path.setAttribute('d','M'+best.map(function(p){return p.x+','+p.y;}).join(' L'));
+      it.path.setAttribute('d','M'+pts.map(function(p){return p.x+','+p.y;}).join(' L'));
     });
   });
 })();</script></body></html>
