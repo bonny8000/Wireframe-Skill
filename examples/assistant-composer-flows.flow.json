@@ -1,0 +1,468 @@
+{
+  "version": "1.0",
+  "source": "assistant-composer-flows.md",
+  "diagrams": [
+    {
+      "version": "1.0",
+      "id": "flow-1-ask-the-assistant-a-question-1",
+      "title": "Flow 1: Ask the assistant a question",
+      "kind": "user-flow",
+      "direction": "BT",
+      "lanes": [
+        {
+          "id": "USER",
+          "label": "LINE 1 — USER ACTION｜what the user does",
+          "type": "user",
+          "order": 0
+        },
+        {
+          "id": "SYSTEM",
+          "label": "LINE 2 — SYSTEM FLOW｜automatic／background／UI",
+          "type": "system",
+          "order": 1
+        }
+      ],
+      "nodes": [
+        {
+          "id": "U1",
+          "label": "Open the assistant",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U2",
+          "label": "Type a question",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U3",
+          "label": "Send it",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U4",
+          "label": "Read the reply",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S1",
+          "label": "Open the panel with an empty thread",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "R1",
+          "label": "Composer waits; no send control",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S2",
+          "label": "Accept the keystrokes",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "R2",
+          "label": "Send appears and is live",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S3",
+          "label": "Request the reply",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "R3",
+          "label": "Composer locks; stop replaces send",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "D1",
+          "label": "Input still enabled?",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "R4",
+          "label": "Reply lands; composer waits again",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X1",
+          "label": "Composer inert; no stop offered",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "U1",
+          "to": "U2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e2",
+          "from": "U2",
+          "to": "U3",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e3",
+          "from": "U3",
+          "to": "U4",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e4",
+          "from": "S1",
+          "to": "R1",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e5",
+          "from": "S2",
+          "to": "R2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e6",
+          "from": "S3",
+          "to": "R3",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e7",
+          "from": "R3",
+          "to": "D1",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e8",
+          "from": "D1",
+          "to": "R4",
+          "label": "Yes",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e9",
+          "from": "D1",
+          "to": "X1",
+          "label": "No",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e10",
+          "from": "U1",
+          "to": "S1",
+          "label": "① Open",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e11",
+          "from": "R1",
+          "to": "U2",
+          "label": "② Empty",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e12",
+          "from": "U2",
+          "to": "S2",
+          "label": "③ Keystrokes",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e13",
+          "from": "R2",
+          "to": "U3",
+          "label": "④ Send ready",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e14",
+          "from": "U3",
+          "to": "S3",
+          "label": "⑤ Submit",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e15",
+          "from": "R3",
+          "to": "U4",
+          "label": "⑥ Generating",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e16",
+          "from": "R4",
+          "to": "U4",
+          "label": "⑦ Reply",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        }
+      ]
+    }
+  ],
+  "wireframeMapping": {
+    "version": "1.0",
+    "source": "assistant-composer-flows.md",
+    "flows": [
+      {
+        "flowId": "flow-1-ask-the-assistant-a-question-1",
+        "title": "Flow 1: Ask the assistant a question",
+        "touchpoints": [
+          {
+            "id": "flow-1-ask-the-assistant-a-question-1-ui-1",
+            "order": 1,
+            "sourceNodeId": "U1",
+            "label": "Open the assistant",
+            "type": "interaction",
+            "suggestedComponent": "BrowserFrame + SidePanel",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-ask-the-assistant-a-question-1-ui-2",
+            "order": 2,
+            "sourceNodeId": "U2",
+            "label": "Type a question",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-ask-the-assistant-a-question-1-ui-3",
+            "order": 3,
+            "sourceNodeId": "R1",
+            "label": "Composer waits; no send control",
+            "type": "feedback-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-ask-the-assistant-a-question-1-ui-4",
+            "order": 4,
+            "sourceNodeId": "U3",
+            "label": "Send it",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-ask-the-assistant-a-question-1-ui-5",
+            "order": 5,
+            "sourceNodeId": "R2",
+            "label": "Send appears and is live",
+            "type": "feedback-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-ask-the-assistant-a-question-1-ui-6",
+            "order": 6,
+            "sourceNodeId": "R3",
+            "label": "Composer locks; stop replaces send",
+            "type": "feedback-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-ask-the-assistant-a-question-1-ui-7",
+            "order": 7,
+            "sourceNodeId": "U4",
+            "label": "Read the reply",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-ask-the-assistant-a-question-1-ui-8",
+            "order": 8,
+            "sourceNodeId": "R4",
+            "label": "Reply lands; composer waits again",
+            "type": "feedback-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-ask-the-assistant-a-question-1-ui-9",
+            "order": 9,
+            "sourceNodeId": "X1",
+            "label": "Composer inert; no stop offered",
+            "type": "error-state",
+            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
+            "reviewRequired": true
+          }
+        ],
+        "backgroundNodes": [
+          {
+            "id": "S1",
+            "label": "Open the panel with an empty thread",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "S2",
+            "label": "Accept the keystrokes",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "S3",
+            "label": "Request the reply",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "D1",
+            "label": "Input still enabled?",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          }
+        ],
+        "qualityGate": [
+          "Every user action has a visible affordance",
+          "Every response/error has a UI state",
+          "Background nodes remain outside the wireframe",
+          "Screen boundaries are confirmed by a designer"
+        ]
+      }
+    ]
+  }
+}

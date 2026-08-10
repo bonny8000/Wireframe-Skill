@@ -46,8 +46,38 @@ for (const directory of SCANNED) await scanForRawColor(directory);
 // unstyled bubble is invisible, not obviously broken, so it survives review.
 // The reverse is just as bad: a rule nothing emits is the dead CSS that made
 // the leader lines a promise the spec kept and the output did not.
-const stylesheets = (await Promise.all(['styles/formal-flow.css', 'styles/formal-wireframe.css']
+const stylesheets = (await Promise.all(['styles/formal-flow.css', 'styles/formal-wireframe.css', 'styles/hifi-wireframe.css']
   .map(file => readFile(resolve(root, file), 'utf8')))).join('\n');
+
+// The hi-fi layer names roles and never colours, which only holds if every role
+// it reads is one the contract actually defines. A `var()` with no declaration
+// resolves to nothing and the element renders unstyled — invisible rather than
+// obviously broken, so it survives review. This is the token-layer equivalent of
+// the class-with-no-rule check below, and it caught three roles that were
+// referenced by a component before anyone declared them.
+const hiFiLayer = await readFile(resolve(root, 'styles/hifi-wireframe.css'), 'utf8');
+const contract = await readFile(resolve(root, 'tokens/hifi-contract.css'), 'utf8');
+const declaredRoles = new Set([...contract.matchAll(/^\s*(--hifi-[\w-]+)\s*:/gm)].map(match => match[1]));
+const consumedRoles = new Set([...hiFiLayer.matchAll(/var\((--hifi-[\w-]+)/g)].map(match => match[1]));
+for (const token of consumedRoles) {
+  if (!declaredRoles.has(token)) failures.push(`Hi-fi role with no contract entry: ${token} is read by styles/hifi-wireframe.css but not declared in tokens/hifi-contract.css.`);
+}
+// The reverse is a maintenance cost rather than a defect: a contract entry
+// nothing reads is a value someone has to keep in every product palette for no
+// reason. Reported, not failed, because a palette may legitimately lead the layer.
+const orphaned = [...declaredRoles].filter(token => !consumedRoles.has(token));
+if (orphaned.length) console.warn(`Contract entries no component reads: ${orphaned.join(', ')}`);
+
+// A product palette must never be committed. The contract is the system's; a
+// brand is the consumer's, and one company's red in `tokens/` is how a
+// product-agnostic system quietly stops being one.
+const tokenFiles = await readdir(resolve(root, 'tokens'));
+for (const file of tokenFiles) {
+  const contents = await readFile(resolve(root, 'tokens', file), 'utf8');
+  if (/--hifi-/.test(contents) && file !== 'hifi-contract.css') {
+    failures.push(`Product palette in tokens/: ${file} declares --hifi-* roles. Palettes belong outside the repository — see references/hifi-wireframe.md.`);
+  }
+}
 // Derived from the example registry rather than listed here, so adding an
 // example extends this check automatically. A hand-kept list quietly stops
 // covering the newest output, which is the output most likely to be wrong.

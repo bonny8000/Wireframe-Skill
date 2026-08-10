@@ -2,3 +2,7 @@ node_modules/
 .DS_Store
 *.log
 dist/
+
+# Product palettes for hi-fi boards. Flowcraft ships the contract
+# (tokens/hifi-contract.css); one company's brand is not the system's business.
+product-tokens/

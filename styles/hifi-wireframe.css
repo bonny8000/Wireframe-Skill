@@ -1,0 +1,444 @@
+/* Hi-fi wireframe frame contents.
+ *
+ * Flowcraft's default wireframe is bars on bands: deliberately low-fi, so a
+ * review argues about structure rather than about copy nobody has approved. A
+ * hi-fi board is the other job — showing a flow in the product's real visual
+ * language so a reviewer can judge whether it belongs there at all.
+ *
+ * Everything outside the frame is unchanged: state labels, transitions,
+ * annotation cards and leaders are Flowcraft's, and they carry the review. Only
+ * what is inside the frame changes, and it is positioned with the same absolute
+ * coordinate model the low-fi frame uses — which is what keeps every annotation
+ * anchor and transition origin exact across both fidelities.
+ *
+ * Every value comes from `tokens/hifi-contract.css`, which is the complete list
+ * of what a product palette has to supply. Nothing here may hardcode a colour,
+ * and nothing here may name a product: the layer names roles, so swapping the
+ * palette swaps the brand and touches no rule below.
+ */
+
+.flowcraft-wire-frame[data-fidelity='hi']{
+  background:var(--hifi-bg-basement);
+  font-family:var(--hifi-font);
+  color:var(--hifi-fg-neutral);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Browser chrome stays Flowcraft's quiet pill: it is context for the state, not
+   part of the product being reviewed. Only its scale follows the bigger frame. */
+.flowcraft-wire-frame[data-fidelity='hi'] .flowcraft-wire-chrome{
+  top:14px;
+  height:28px;
+  border-radius:var(--hifi-radius-surface);
+  font-size:11px;
+}
+
+/* ---- generic positioned element ---------------------------------------- */
+
+.flowcraft-hifi-el{
+  position:absolute;
+  box-sizing:border-box;
+  font-family:var(--hifi-font);
+}
+
+/* ---- surfaces ----------------------------------------------------------- */
+
+.flowcraft-hifi-surface{
+  background:var(--hifi-bg-layer-1);
+  border-radius:var(--hifi-radius-surface);
+}
+.flowcraft-hifi-surface[data-elevation='1']{box-shadow:var(--hifi-depth-1)}
+.flowcraft-hifi-surface[data-elevation='1-2']{box-shadow:var(--hifi-depth-1-2)}
+.flowcraft-hifi-surface[data-elevation='3']{box-shadow:var(--hifi-depth-3)}
+.flowcraft-hifi-surface[data-elevation='4']{box-shadow:var(--hifi-depth-4)}
+.flowcraft-hifi-surface[data-outline='weak']{border:1px solid var(--hifi-stroke-weak)}
+.flowcraft-hifi-surface[data-outline='subtle']{border:1px solid var(--hifi-stroke-subtle)}
+.flowcraft-hifi-surface[data-outline='brand']{border:1px solid var(--hifi-stroke-brand)}
+.flowcraft-hifi-surface[data-radius='small']{border-radius:var(--hifi-radius-control)}
+.flowcraft-hifi-surface[data-radius='none']{border-radius:0}
+.flowcraft-hifi-surface[data-fill='basement']{background:var(--hifi-bg-basement)}
+.flowcraft-hifi-surface[data-fill='brand-weak']{background:var(--hifi-bg-brand-weak)}
+.flowcraft-hifi-surface[data-fill='neutral-weak']{background:var(--hifi-bg-neutral-weak)}
+.flowcraft-hifi-surface[data-fill='positive-weak']{background:var(--hifi-bg-positive-weak)}
+.flowcraft-hifi-surface[data-fill='none']{background:transparent}
+.flowcraft-hifi-surface[data-fill='notice']{background:var(--hifi-bg-notice)}
+.flowcraft-hifi-surface[data-radius='pill']{border-radius:var(--hifi-radius-pill)}
+
+/* A dashed surface is an empty target the user is invited to fill — the upload
+   dropzone. Solid would read as a filled container that simply has nothing in
+   it, which is a different claim. */
+.flowcraft-hifi-surface[data-border='dashed']{
+  border:1.5px dashed var(--hifi-stroke-weak);
+  background:var(--hifi-bg-layer-1);
+}
+.flowcraft-hifi-surface[data-border='dashed'][data-state='ready']{
+  border-color:var(--hifi-stroke-brand);
+  background:var(--hifi-bg-brand-weak);
+}
+
+/* ---- type --------------------------------------------------------------- */
+
+.flowcraft-hifi-text{
+  position:absolute;
+  margin:0;
+  display:flex;
+  align-items:center;
+  color:var(--hifi-fg-neutral);
+  font-size:var(--hifi-size-t2);
+  font-weight:var(--hifi-weight-regular);
+  line-height:var(--hifi-lh-title-cjk);
+  white-space:nowrap;
+}
+.flowcraft-hifi-text[data-wrap='true']{white-space:normal;display:block;line-height:var(--hifi-lh-body-cjk)}
+.flowcraft-hifi-text[data-align='center']{justify-content:center;text-align:center}
+.flowcraft-hifi-text[data-align='end']{justify-content:flex-end;text-align:right}
+
+/* The H*/Body* split. h7 and body4 are both 14px Roboto Regular and differ only
+   in line-height — in a control it is h7. */
+.flowcraft-hifi-text[data-type='h3m']{font-size:var(--hifi-size-t6);font-weight:var(--hifi-weight-medium)}
+.flowcraft-hifi-text[data-type='h4m']{font-size:var(--hifi-size-t5);font-weight:var(--hifi-weight-medium)}
+.flowcraft-hifi-text[data-type='h6m']{font-size:var(--hifi-size-t3);font-weight:var(--hifi-weight-medium)}
+.flowcraft-hifi-text[data-type='h7']{font-size:var(--hifi-size-t2)}
+.flowcraft-hifi-text[data-type='h8']{font-size:var(--hifi-size-t1)}
+.flowcraft-hifi-text[data-type='body3']{font-size:var(--hifi-size-t3);line-height:var(--hifi-lh-body-cjk)}
+.flowcraft-hifi-text[data-type='body4']{font-size:var(--hifi-size-t2);line-height:var(--hifi-lh-body-cjk)}
+
+.flowcraft-hifi-text[data-tone='muted']{color:var(--hifi-fg-neutral-muted)}
+.flowcraft-hifi-text[data-tone='subtle']{color:var(--hifi-fg-neutral-subtle)}
+.flowcraft-hifi-text[data-tone='brand']{color:var(--hifi-fg-brand)}
+.flowcraft-hifi-text[data-tone='positive']{color:var(--hifi-fg-positive)}
+.flowcraft-hifi-text[data-tone='critical']{color:var(--hifi-fg-critical)}
+.flowcraft-hifi-text[data-tone='warning']{color:var(--hifi-fg-warning)}
+.flowcraft-hifi-text[data-tone='placeholder']{color:var(--hifi-fg-placeholder)}
+.flowcraft-hifi-text[data-tone='contrast']{color:var(--hifi-fg-brand-contrast)}
+.flowcraft-hifi-text[data-tone='disabled']{color:var(--hifi-disabled-content)}
+
+/* ---- icon slot ----------------------------------------------------------
+   The icon set is a closed list of 413 and this renderer does not ship the
+   artwork, so an icon is drawn as its slot and *named* in the markup. Naming
+   the real export is the useful half: engineering can import it, and no icon
+   gets invented to fill a hole in a picture. */
+.flowcraft-hifi-icon{
+  position:absolute;
+  display:block;
+  border-radius:3px;
+  background:var(--hifi-fg-icon);
+  opacity:.28;
+}
+.flowcraft-hifi-icon[data-tone='brand']{background:var(--hifi-fg-brand);opacity:.4}
+.flowcraft-hifi-icon[data-tone='contrast']{background:var(--hifi-fg-brand-contrast);opacity:.65}
+.flowcraft-hifi-icon[data-tone='muted']{background:var(--hifi-fg-neutral-muted)}
+.flowcraft-hifi-icon[data-tone='positive']{background:var(--hifi-fg-positive);opacity:.5}
+.flowcraft-hifi-icon[data-tone='critical']{background:var(--hifi-fg-critical);opacity:.5}
+
+/* ---- button -------------------------------------------------------------
+   Primary is a pill; the CMS uses 20px radius on a 38px control, which is the
+   pill token at that height. */
+.flowcraft-hifi-button{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--hifi-space-1);
+  padding:0 var(--hifi-space-5);
+  border-radius:var(--hifi-radius-pill);
+  font-family:var(--hifi-font);
+  font-size:var(--hifi-size-t2);
+  font-weight:var(--hifi-weight-regular);
+  line-height:var(--hifi-lh-title-cjk);
+  white-space:nowrap;
+}
+.flowcraft-hifi-button[data-variant='primary']{
+  background:var(--hifi-bg-brand-solid);
+  color:var(--hifi-fg-brand-contrast);
+}
+.flowcraft-hifi-button[data-variant='secondary']{
+  background:var(--hifi-bg-layer-1);
+  border:1px solid var(--hifi-stroke-brand);
+  color:var(--hifi-fg-brand);
+}
+.flowcraft-hifi-button[data-variant='neutral']{
+  background:var(--hifi-bg-layer-1);
+  border:1px solid var(--hifi-stroke-weak);
+  color:var(--hifi-fg-neutral);
+}
+.flowcraft-hifi-button[data-variant='ghost']{
+  background:transparent;
+  color:var(--hifi-fg-brand);
+  padding:0;
+}
+/* Disabled is alpha of the live colour. A flat grey would say "inert control"
+   where the system says "this control, not available yet". */
+.flowcraft-hifi-button[data-disabled='true'][data-variant='primary']{
+  background:var(--hifi-disabled-brand);
+  color:var(--hifi-fg-brand-contrast);
+}
+.flowcraft-hifi-button[data-disabled='true'][data-variant='neutral'],
+.flowcraft-hifi-button[data-disabled='true'][data-variant='secondary']{
+  background:var(--hifi-disabled-surface);
+  border-color:var(--hifi-disabled-content);
+  color:var(--hifi-disabled-content);
+}
+
+/* ---- tag / status chip --------------------------------------------------- */
+
+.flowcraft-hifi-tag{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--hifi-space-1-5,6px);
+  padding:0 var(--hifi-space-1-5,6px);
+  border-radius:var(--hifi-radius-control);
+  border:1px solid var(--hifi-stroke-weak);
+  background:var(--hifi-bg-basement);
+  color:var(--hifi-fg-neutral-muted);
+  font-family:var(--hifi-font);
+  font-size:var(--hifi-size-t1);
+  line-height:var(--hifi-lh-title-cjk);
+  white-space:nowrap;
+}
+/* A tag is a semantic border and semantic ink on the page surface — the
+   anatomy the Figma export uses (`border 1px primary-200 / color primary-500`),
+   not a filled chip. Status's own guideline says not to invent colours for
+   component states, so a tone that has no ready pair here uses the 500 it has
+   rather than a darkened one mixed for contrast. Where that leaves a pairing
+   short of 4.5:1 the board says so in a note instead of quietly fixing it. */
+.flowcraft-hifi-tag[data-tone='brand']{border-color:var(--hifi-stroke-brand-weak);background:var(--hifi-bg-layer-1);color:var(--hifi-fg-informative)}
+.flowcraft-hifi-tag[data-tone='positive']{border-color:var(--hifi-fg-positive);background:var(--hifi-bg-layer-1);color:var(--hifi-fg-positive)}
+.flowcraft-hifi-tag[data-tone='critical']{border-color:var(--hifi-fg-critical);background:var(--hifi-bg-layer-1);color:var(--hifi-fg-critical)}
+.flowcraft-hifi-tag[data-tone='warning']{border-color:var(--hifi-fg-warning);background:var(--hifi-bg-layer-1);color:var(--hifi-fg-warning)}
+.flowcraft-hifi-tag[data-tone='ai']{border-color:var(--hifi-fg-accent);background:var(--hifi-bg-layer-1);color:var(--hifi-fg-accent)}
+.flowcraft-hifi-tag[data-tone='muted']{border-color:var(--hifi-stroke-weak);background:var(--hifi-bg-basement);color:var(--hifi-fg-neutral-muted)}
+
+/* A status dot carries the same tone as its label, so the state survives being
+   read by someone who cannot separate the two colours. */
+.flowcraft-hifi-tag>i{
+  flex:none;
+  width:6px;
+  height:6px;
+  border-radius:var(--hifi-radius-pill);
+  background:currentColor;
+}
+
+/* ---- input --------------------------------------------------------------- */
+
+.flowcraft-hifi-input{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  gap:var(--hifi-space-3);
+  padding:0 var(--hifi-space-5);
+  border-radius:var(--hifi-radius-control);
+  border:1px solid var(--hifi-field-border);
+  background:var(--hifi-field-bg);
+  color:var(--hifi-fg-placeholder);
+  font-family:var(--hifi-font);
+  font-size:var(--hifi-size-t2);
+  line-height:var(--hifi-lh-body-latin);
+}
+
+/* ---- composer -----------------------------------------------------------
+   The one control whose state a reviewer always asks about, because all four of
+   its states look almost the same and mean completely different things. They are
+   declared, not inferred:
+
+     idle        nothing typed. Placeholder ink, no send control.
+     typing      the user has entered text. Send appears and is live.
+     generating  a reply is streaming. The field cannot accept a new message and
+                 the send control is replaced by stop — not greyed out. A greyed
+                 send says "you may not send"; stop says "something is running
+                 and you can end it", which is the true state and the only one
+                 that offers a way out.
+     disabled    the product has switched the input off entirely.
+
+   `generating` and `disabled` are the pair that get confused. Drawing a
+   generating composer as disabled loses the stop affordance and tells the user
+   the product is broken rather than busy. */
+.flowcraft-hifi-composer{
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  gap:var(--hifi-space-2);
+  font-family:var(--hifi-font);
+}
+.flowcraft-hifi-composer-field{
+  display:flex;
+  align-items:center;
+  gap:var(--hifi-space-3);
+  flex:1;
+  padding:0 var(--hifi-space-4);
+  border-radius:var(--hifi-radius-control);
+  border:1px solid var(--hifi-field-border);
+  background:var(--hifi-field-bg);
+  color:var(--hifi-fg-placeholder);
+  font-size:var(--hifi-size-t3);
+  line-height:var(--hifi-lh-body-latin);
+}
+.flowcraft-hifi-composer-field>span:first-child{flex:1;white-space:nowrap;overflow:hidden}
+/* Typed text is body ink, not placeholder ink, and carries the caret. The two
+   states are otherwise identical, so the ink is what distinguishes them. */
+.flowcraft-hifi-composer[data-state='typing'] .flowcraft-hifi-composer-field{color:var(--hifi-fg-neutral)}
+.flowcraft-hifi-composer[data-state='typing'] .flowcraft-hifi-caret{
+  display:inline-block;
+  width:1px;
+  height:1.1em;
+  margin-inline-start:1px;
+  vertical-align:-.2em;
+  background:var(--hifi-fg-neutral);
+}
+.flowcraft-hifi-composer[data-state='disabled'] .flowcraft-hifi-composer-field,
+.flowcraft-hifi-composer[data-state='generating'] .flowcraft-hifi-composer-field{color:var(--hifi-fg-disabled)}
+.flowcraft-hifi-composer[data-state='disabled'] .flowcraft-hifi-icon,
+.flowcraft-hifi-composer[data-state='generating'] .flowcraft-hifi-icon{background:var(--hifi-fg-disabled);opacity:1}
+
+.flowcraft-hifi-composer-actions{display:flex;align-items:center;gap:var(--hifi-space-3);flex:none}
+.flowcraft-hifi-composer-actions>.flowcraft-hifi-icon{position:relative;left:auto;top:auto;width:24px;height:24px;flex:none}
+
+/* Stop is the only saturated mark the composer is allowed. It has to be found
+   instantly — it is the control a user reaches for when a reply is going wrong. */
+.flowcraft-hifi-stop{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:24px;
+  height:24px;
+  flex:none;
+  border-radius:var(--hifi-radius-pill);
+  border:1.5px solid var(--hifi-fg-critical);
+}
+.flowcraft-hifi-stop::after{
+  content:'';
+  width:8px;
+  height:8px;
+  border-radius:1px;
+  background:var(--hifi-fg-critical);
+}
+
+/* A terms line under the composer is furniture the product carries, not part of
+   the message being composed, so it sits outside the field. */
+.flowcraft-hifi-composer-terms{
+  text-align:center;
+  color:var(--hifi-fg-link);
+  font-size:var(--hifi-size-t1);
+  line-height:var(--hifi-lh-body-latin);
+  text-decoration:underline;
+}
+
+/* ---- thumbnail -----------------------------------------------------------
+   Two kinds, and the difference is the point of this whole flow: a source image
+   sits on a neutral fill, a removed-background result sits on the alpha
+   checkerboard. Drawing both the same way would hide the only thing the tool
+   changes. */
+.flowcraft-hifi-thumb{
+  position:absolute;
+  overflow:hidden;
+  border-radius:var(--hifi-radius-surface);
+  border:1px solid var(--hifi-stroke-weak);
+  background:var(--hifi-bg-basement);
+}
+.flowcraft-hifi-thumb[data-kind='alpha']{
+  background-color:var(--hifi-alpha-a);
+  background-image:
+    linear-gradient(45deg,var(--hifi-alpha-b) 25%,transparent 25%,transparent 75%,var(--hifi-alpha-b) 75%),
+    linear-gradient(45deg,var(--hifi-alpha-b) 25%,transparent 25%,transparent 75%,var(--hifi-alpha-b) 75%);
+  background-size:14px 14px;
+  background-position:0 0,7px 7px;
+}
+/* The subject inside the thumbnail. Deliberately a soft blob rather than a
+   drawing: the board is reviewing the flow, and a recognisable product photo
+   would pull the reviewer into judging the photo. */
+.flowcraft-hifi-thumb>span{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:52%;
+  height:56%;
+  border-radius:38% 42% 36% 44%/44% 36% 46% 38%;
+  background:var(--hifi-fg-neutral-subtle);
+  opacity:.55;
+}
+.flowcraft-hifi-thumb[data-kind='alpha']>span{background:var(--hifi-fg-neutral-muted);opacity:.62}
+.flowcraft-hifi-thumb[data-selected='true']{border-color:var(--hifi-bg-brand-solid);box-shadow:0 0 0 2px var(--hifi-stroke-brand-weak)}
+.flowcraft-hifi-thumb[data-dim='true']>span{opacity:.22}
+
+/* ---- progress ------------------------------------------------------------ */
+
+.flowcraft-hifi-progress{
+  position:absolute;
+  overflow:hidden;
+  border-radius:var(--hifi-radius-pill);
+  background:var(--hifi-bg-neutral-weak);
+}
+.flowcraft-hifi-progress>span{
+  display:block;
+  height:100%;
+  border-radius:var(--hifi-radius-pill);
+  background:var(--hifi-bg-brand-solid);
+}
+.flowcraft-hifi-progress[data-tone='positive']>span{background:var(--hifi-fg-positive)}
+
+/* ---- checkbox ------------------------------------------------------------ */
+
+.flowcraft-hifi-check{
+  position:absolute;
+  border-radius:3px;
+  border:1px solid var(--hifi-stroke-weak);
+  background:var(--hifi-bg-layer-1);
+}
+.flowcraft-hifi-check[data-checked='true']{
+  border-color:var(--hifi-bg-brand-solid);
+  background:var(--hifi-bg-brand-solid);
+}
+.flowcraft-hifi-check[data-checked='true']::after{
+  content:'';
+  position:absolute;
+  left:50%;
+  top:46%;
+  width:32%;
+  height:58%;
+  transform:translate(-50%,-50%) rotate(45deg);
+  border:solid var(--hifi-fg-brand-contrast);
+  border-width:0 2px 2px 0;
+}
+
+/* ---- divider / avatar ---------------------------------------------------- */
+
+.flowcraft-hifi-divider{position:absolute;background:var(--hifi-stroke-weak)}
+.flowcraft-hifi-divider[data-tone='brand']{background:var(--hifi-bg-brand-solid)}
+.flowcraft-hifi-divider[data-tone='subtle']{background:var(--hifi-stroke-subtle)}
+.flowcraft-hifi-avatar{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:var(--hifi-radius-pill);
+  background:var(--hifi-stroke-brand);
+  color:var(--hifi-fg-brand-contrast);
+  font-family:var(--hifi-font);
+  font-size:var(--hifi-size-t2);
+  line-height:var(--hifi-lh-title-latin);
+}
+
+/* ---- selection + invalid overlays at hi-fi -------------------------------
+   Flowcraft's low-fi selection is a translucent blue wash, which is legible
+   over grey bars and illegible over a real interface that is already blue. At
+   hi-fi the same job is done by an outline outside the element's own box, so
+   nothing the board is pointing at gets tinted. */
+/* A 2 px rounded outline hugging a line of text is the shape of a focused
+   input in this product, and a reviewer reads it as one — the mark has to say
+   "this is what the flow is about", not "you can type here". The tint plus the
+   standoff is what separates the two: a highlight sits behind and around its
+   subject, a field encloses it. */
+.flowcraft-wire-frame[data-fidelity='hi'] .flowcraft-wire-selection{
+  border:1.5px solid var(--hifi-bg-brand-solid);
+  border-radius:var(--hifi-radius-control);
+  background:var(--hifi-mark-fill);
+  box-shadow:0 0 0 4px var(--hifi-mark-glow);
+}
+.flowcraft-wire-frame[data-fidelity='hi'] .flowcraft-wire-invalid{
+  border:2px solid var(--hifi-fg-critical);
+  border-radius:var(--hifi-radius-control);
+}

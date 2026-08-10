@@ -1,0 +1,2003 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flow 1: Ask the assistant a question｜Flowcraft</title><style>:root{
+--bg-canvas:#ffffff;
+--bg-canvas-dot:#e4e4e7;
+--surface-card:#ffffff;
+--surface-sunken:#f4f4f5;
+--surface-overlay:#ffffff;
+--border-default:#e4e4e7;
+--border-strong:#d4d4d8;
+--text-primary:#18181b;
+--text-secondary:#71717a;
+--text-tertiary:#a1a1aa;
+--text-on-accent:#ffffff;
+--wire-block:#d9d9de;
+--wire-block-strong:#bfc0c6;
+--wire-line:#c7c7cd;
+--wire-frame-bezel:#e4e4e7;
+--frame-bezel:#2a2a2e;
+--frame-bezel-detail:#1c1c1f;
+--accent-primary:#3a6ff0;
+--accent-primary-soft:#eaf1fe;
+--accent-primary-ink:#1d3f9e;
+--accent-success:#16a34a;
+--accent-success-soft:#eaf7ee;
+--accent-success-ink:#0d6b32;
+--accent-danger:#e23d3d;
+--accent-danger-soft:#fceaea;
+--accent-danger-ink:#a12424;
+--accent-category:#7c5cfc;
+--accent-category-soft:#f1edfe;
+--accent-category-ink:#4d2fc9;
+--accent-highlight:#e3ff5b;
+--accent-highlight-ink:#2b2e0a;
+--shadow-card:0 1px 2px rgba(24,24,27,.05),0 4px 14px rgba(24,24,27,.06);
+--shadow-elevated:0 12px 32px rgba(24,24,27,.14);
+--shadow-inset-wire:inset 0 0 0 1px rgba(24,24,27,.04);
+--annotation-content:#023657;
+--annotation-content-soft:#e6edf2;
+--annotation-content-ink:#023657;
+--annotation-interaction:#ff5c34;
+--annotation-interaction-soft:#ffece5;
+--annotation-interaction-ink:#c73f1f;
+--annotation-note:#5748e5;
+--annotation-note-soft:#eeecfd;
+--annotation-note-ink:#4636c9;
+--flow-formal-blue:#0ea5e9;
+--flow-formal-blue-line:#1ba7f6;
+/* #1ba7f6 is a 1px outline colour. As body text on a light fill it lands near
+   2:1, so text that happens to be blue uses the darker ink instead. */
+--flow-formal-blue-ink:#0b6ba8;
+--flow-formal-user-fill:#f0f8fb;
+--flow-formal-user-lane:#f7f8fa;
+--flow-formal-system-fill:#f5f5f5;
+--flow-formal-line:#b8b8b8;
+--flow-formal-lane-border:#cfcfcf;
+--flow-formal-success:#16a34a;
+--flow-formal-danger:#dc2626;
+--flow-formal-danger-label:#e45c5c;
+--flow-formal-handoff:#8b8b8b;
+--flow-formal-label:#71717a;
+--flow-formal-ink:#111111;
+--flow-formal-node-ink:#525252;
+/* Formal wireframe board. The state label deliberately reuses the flow's
+   section-title colours so a flow node and the wireframe state it produced are
+   recognisably the same object; the outline is what carries the outcome. */
+--wire-state-normal:#1ba7f6;
+--wire-state-fail:#111111;
+--wire-frame-border:#b0b0b0;
+--wire-page:#f7f8fa;
+--wire-band:#edeef0;
+--wire-heading-bar:#7d7e81;
+--wire-body-bar:#bbbcbe;
+--wire-scroll-dot:#d9d9d9;
+--wire-url-ink:#d6d6d6;
+--wire-chrome:#ffffff;
+/* The frame's own surface shows only in the 9px between the page column and
+   the panel edge. It is white, and that strip is the divider between them. */
+--wire-frame-surface:#ffffff;
+/* Selection is the only saturated fill allowed inside a wireframe frame: it
+   marks the content a flow is actually about. */
+--wire-selection-fill:rgba(104,162,255,.30);
+--wire-selection-border:#68a2ff;
+/* A field the product has marked as needing correction. The one other place a
+   wireframe is allowed colour, because an error the reviewer has to be told
+   about in prose is an error the design has not actually shown. */
+--wire-invalid:#e23d3d;
+--wire-trigger:#494949;
+--wire-trigger-border:#9d9d9d;
+--wire-trigger-ink:#ededed;
+--wire-trigger-glyph:#c9c9c9;
+--wire-scroll-dot-active:#979797;
+/* Expanded side panel. Bubbles stay neutral gray: the panel is still a
+   wireframe, and the only saturated thing on screen must remain the content
+   the user actually picked. */
+--wire-panel-header:#edeef0;
+--wire-panel-surface:#f7f8fa;
+--wire-panel-header-ink:#5f6063;
+/* A bubble has two jobs at once: its text must be readable on it, and it must
+   be visibly a bubble on the panel behind it. Lightening the fill until the
+   copy was comfortable dissolved the bubble into the panel — the fill has to
+   sit between the panel and the ink, far enough from both. */
+--wire-bubble-assistant:#d9dce0;
+--wire-bubble-user:#e7e9ec;
+--wire-bubble-ink:#33333a;
+--wire-avatar:#d9dce0;
+--wire-chip:#e7e9ec;
+--wire-composer-border:#979797;
+--wire-context-chip:#edeef0;
+--wire-context-label-ink:#626262;
+--wire-context-ink:#6a6a70;
+/* The context's meta line — the record, account or version an entry belongs to.
+   Darker than the value under it: once a thread keeps earlier entries, this is
+   what says which one each is about, so it has to survive a glance. */
+--wire-context-meta-ink:#4a4a52;
+--wire-placeholder:#6f6f76;
+--wire-send:#dddddd;
+--wire-send-glyph:#9b9b9b;
+--wire-board-canvas:#fdfdfd;
+--wire-transition:#8b8b93;
+/* A standing disclaimer that a product shows under every reply. It is furniture
+   rather than emphasis: quieter than the message it qualifies, separated by a
+   rule so it never reads as another sentence of that message. */
+--wire-disclaimer-rule:#c2c5ca;
+--wire-disclaimer-ink:#5a5a61;
+/* Chrome the renderers draw around an artifact: the page a board or diagram
+   sits on, not the artifact itself. */
+--page-canvas:#f5f6f8;
+--page-border:#e4e4e7;
+--page-ink-strong:#3f3f46;
+--page-ink-muted:#52525b;
+}
+[data-theme="dark"]{
+--bg-canvas:#161616;
+--bg-canvas-dot:#333333;
+--surface-card:#202020;
+--surface-sunken:#2a2a2a;
+--surface-overlay:#262626;
+--border-default:#333333;
+--border-strong:#454545;
+--text-primary:#f4f4f5;
+--text-secondary:#a8a8ac;
+--text-tertiary:#77777c;
+--text-on-accent:#161616;
+--wire-block:#3a3a3a;
+--wire-block-strong:#4b4b4b;
+--wire-line:#4f4f4f;
+--wire-frame-bezel:#000000;
+--accent-primary:#6e93f5;
+--accent-primary-soft:#1e2a4a;
+--accent-primary-ink:#c7d7fd;
+--accent-success:#57d98a;
+--accent-success-soft:#163527;
+--accent-success-ink:#a4eec2;
+--accent-danger:#f87171;
+--accent-danger-soft:#3a1e1e;
+--accent-danger-ink:#fbc7c7;
+--accent-category:#a78bfa;
+--accent-category-soft:#2a2350;
+--accent-category-ink:#dccffc;
+--accent-highlight:#e3ff5b;
+--accent-highlight-ink:#1a1d05;
+--shadow-card:0 1px 2px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.55);
+--shadow-elevated:0 16px 40px rgba(0,0,0,.6);
+--shadow-inset-wire:inset 0 0 0 1px rgba(255,255,255,.05);
+--annotation-content:#5b8cb0;
+--annotation-content-soft:#1b2f3c;
+--annotation-content-ink:#bcd7e8;
+--annotation-interaction:#ff8a63;
+--annotation-interaction-soft:#3a241c;
+--annotation-interaction-ink:#ffc3ac;
+--annotation-note:#8b7ff5;
+--annotation-note-soft:#241f4a;
+--annotation-note-ink:#cac3fb;
+}
+
+@font-face{font-family:'Queens';src:url('../assets/fonts/QUEENS__.TTF') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'Queens';src:url('../assets/fonts/QUEENS_I.TTF') format('truetype');font-weight:400;font-style:italic;font-display:swap;}
+@font-face{font-family:'TeX Gyre Pagella';src:url('../assets/fonts/texgyrepagella-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'TeX Gyre Pagella';src:url('../assets/fonts/texgyrepagella-bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap;}
+:root{
+--font-sans:Inter,'Noto Sans TC','PingFang TC','Microsoft JhengHei',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+--font-display:var(--font-sans);
+--font-body:var(--font-sans);
+--font-ui:var(--font-sans);
+--font-diagram:var(--font-sans);
+--font-mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+--font-editorial-display:'Queens','Noto Serif TC',Georgia,serif;
+--font-editorial-body:'TeX Gyre Pagella','Noto Serif TC',Georgia,serif;
+--text-display-1:56px;
+--text-display-2:36px;
+--text-h1:28px;
+--text-h2:22px;
+--text-h3:18px;
+--text-body-lg:16px;
+--text-body:14px;
+--text-body-sm:13px;
+--text-caption:12px;
+--text-micro:11px;
+--leading-tight:1.25;
+--leading-normal:1.55;
+--leading-loose:1.7;
+}
+
+[data-type-style='editorial']{
+--font-display:var(--font-editorial-display);
+--font-body:var(--font-editorial-body);
+}
+
+:root{
+--space-1:4px;
+--space-2:8px;
+--space-3:12px;
+--space-4:16px;
+--space-5:24px;
+--space-6:32px;
+--space-7:48px;
+--space-8:64px;
+--space-9:96px;
+--flow-gap-x:64px;
+--flow-gap-y:40px;
+--flow-lane-gap:16px;
+--flow-group-padding:24px;
+--flow-node-min:176px;
+--flow-node-ideal:220px;
+--flow-node-max:320px;
+--flow-canvas-min-height:480px;
+--connector-thickness:1.5px;
+}
+
+:root{
+--density-node-padding:16px;
+--density-group-gap:24px;
+--density-lane-height:148px;
+--connector-color:var(--border-strong);
+--connector-active:var(--accent-primary);
+--connector-error:var(--accent-danger);
+--connector-radius:12px;
+--flow-formal-title-height:78px;
+--flow-formal-node-height:66px;
+--flow-formal-decision-size:112px;
+--flow-formal-lane-radius:20px;
+--flow-formal-lane-gap:36px;
+/* Formal wireframe board. The state label shares the flow section title's
+   height and radius on purpose — same object, two representations. */
+--wire-state-width:619px;
+--wire-state-height:698px;
+--wire-state-label-height:var(--flow-formal-title-height);
+--wire-state-label-gap:68px;
+--wire-state-gap:120px;
+--wire-frame-radius:5px;
+--wire-rail-width:43px;
+/* The panel opens onto the same edge the rail reserves, so the host page keeps
+   the exact pixels it had while collapsed and the trigger never moves. */
+--wire-panel-width:285px;
+--wire-panel-header-height:52px;
+--wire-page-width:567px;
+--wire-bar-radius:5px;
+/* Annotation cards are drawn at reading size rather than at the board scale of
+   a Figma export: the spec's own rule is that every label stays legible at
+   100% zoom, and an 8px note fails it. */
+--annotation-card-width:260px;
+--annotation-card-radius:10px;
+--annotation-card-gap:14px;
+--annotation-chip-radius:5px;
+}
+
+[data-density='compact']{
+--density-node-padding:12px;
+--density-group-gap:16px;
+--density-lane-height:112px;
+--flow-gap-x:40px;
+--flow-gap-y:24px;
+}
+
+[data-density='spacious']{
+--density-node-padding:20px;
+--density-group-gap:32px;
+--density-lane-height:180px;
+--flow-gap-x:80px;
+--flow-gap-y:56px;
+}
+
+[data-locale='bilingual'] [data-copy='primary']{font-size:var(--text-body);}
+[data-locale='bilingual'] [data-copy='secondary']{display:block;color:var(--text-tertiary);font-size:var(--text-caption);margin-top:2px;}
+[data-locale='zh-TW'] [data-copy='secondary'],
+[data-locale='en'] [data-copy='secondary']{display:none;}
+
+@supports (container-type:inline-size){
+  .flowcraft-responsive{container-type:inline-size;}
+  @container (max-width:760px){
+    .flowcraft-responsive [data-flow-row]{flex-direction:column;align-items:stretch;}
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .flowcraft-motion{animation:none!important;transition:none!important;}
+}
+
+:root{
+--radius-sm:8px;
+--radius-md:12px;
+--radius-lg:20px;
+--radius-pill:999px;
+--radius-device:44px;
+--border-width:1px;
+--ease-standard:cubic-bezier(.4,0,.2,1); /* @kind other */
+--duration-fast:120ms; /* @kind other */
+--duration-base:200ms; /* @kind other */
+}
+
+.flowcraft-formal-flow{
+  background:#fff;
+  color:var(--flow-formal-ink);
+}
+
+.flowcraft-section-title{
+  min-height:var(--flow-formal-title-height);
+  display:grid;
+  place-items:center;
+  padding:11px 36px;
+  border:1px solid var(--flow-formal-ink);
+  border-radius:10px;
+  background:#fff;
+  color:var(--flow-formal-ink);
+  font:600 20px/1.5 var(--font-diagram);
+  text-align:center;
+  text-wrap:balance;
+}
+
+.flowcraft-formal-lane{
+  position:relative;
+  border:1px solid var(--flow-formal-lane-border);
+  border-radius:var(--flow-formal-lane-radius);
+  background:#fff;
+  overflow:visible;
+}
+
+.flowcraft-formal-lane[data-lane='user']{background:var(--flow-formal-user-lane)}
+
+.flowcraft-lane-heading{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  min-height:36px;
+  color:var(--flow-formal-ink);
+  font:700 16px/1.2 var(--font-diagram);
+  letter-spacing:.04em;
+}
+
+.flowcraft-lane-index{
+  width:36px;
+  height:36px;
+  display:inline-grid;
+  flex:none;
+  place-items:center;
+  border-radius:999px;
+  background:var(--flow-formal-blue);
+  color:#fff;
+  font:700 14px/1 var(--font-diagram);
+}
+
+.flowcraft-formal-node{
+  min-height:var(--flow-formal-node-height);
+  display:grid;
+  place-items:center;
+  padding:12px;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:var(--flow-formal-system-fill);
+  color:var(--flow-formal-node-ink);
+  font:700 14px/1.5 var(--font-diagram);
+  letter-spacing:.035em;
+  text-align:center;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  box-sizing:border-box;
+}
+
+.flowcraft-formal-node[data-role='user'],
+.flowcraft-formal-node[data-tone='primary']{
+  border-color:var(--flow-formal-blue-line);
+  background:var(--flow-formal-user-fill);
+  color:var(--flow-formal-blue-line);
+  box-shadow:0 4px 12px rgba(24,24,27,.07);
+}
+
+.flowcraft-formal-node[data-tone='success']{
+  border-color:var(--flow-formal-success);
+  background:var(--flow-formal-system-fill);
+  color:var(--flow-formal-node-ink);
+}
+
+.flowcraft-formal-node[data-tone='danger']{
+  border-color:var(--flow-formal-danger);
+  background:var(--flow-formal-system-fill);
+  color:var(--flow-formal-node-ink);
+}
+
+.flowcraft-decision-diamond{
+  width:var(--flow-formal-decision-size);
+  height:var(--flow-formal-decision-size);
+  display:grid;
+  flex:none;
+  place-items:center;
+  border-radius:10px;
+  background:var(--flow-formal-system-fill);
+  color:var(--flow-formal-node-ink);
+  transform:rotate(45deg);
+}
+
+/* The horizontal box inscribed in a rotated square is side/√2 wide — about
+   79px for a 112px diamond. Anything wider spills past the diamond's edges,
+   so the label is clamped to the inscribed width and allowed to break. */
+.flowcraft-decision-diamond>span{
+  width:calc(100% / 1.414);
+  overflow-wrap:anywhere;
+  text-align:center;
+  transform:rotate(-45deg);
+  font:700 14px/1.4 var(--font-diagram);
+  letter-spacing:.02em;
+  text-wrap:balance;
+}
+
+/* A branch label sits in a field of connectors and will sometimes cross one.
+   Painting a stroke of the canvas colour behind the glyphs first cuts the line
+   out from under the text, so the label stays readable without needing a
+   collision-free position that a dense flow cannot always offer. */
+.flowcraft-branch-label{
+  fill:var(--flow-formal-label);
+  color:var(--flow-formal-label);
+  font:700 14px/1.5 var(--font-diagram);
+  letter-spacing:.035em;
+  paint-order:stroke fill;
+  stroke:#fff;
+  stroke-width:4px;
+  stroke-linejoin:round;
+}
+
+.flowcraft-branch-label[data-tone='success']{fill:var(--flow-formal-success);color:var(--flow-formal-success)}
+.flowcraft-branch-label[data-tone='danger']{fill:var(--flow-formal-danger-label);color:var(--flow-formal-danger-label)}
+
+/* --- Flow page and connectors -------------------------------------------
+   These belong to the design system, not to one renderer. A diagram's markup
+   travels — the wireframe board splices the generated Flow 1 and Flow 2
+   diagrams beside their states — and markup that arrives without these rules
+   renders as filled black polygons on an unclipped, overflowing canvas.
+   Any host that inlines styles.css can draw a Flowcraft diagram correctly. */
+
+.flowcraft-diagram{
+  width:max-content;
+  background:#fff;
+  border:1px solid var(--page-border);
+  border-radius:18px;
+  padding:22px;
+}
+
+.flowcraft-legend{
+  display:flex;
+  justify-content:flex-end;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-block-end:10px;
+  color:var(--flow-formal-label);
+  font-size:12px;
+}
+
+.flowcraft-legend .success-key{color:var(--flow-formal-success)}
+.flowcraft-legend .danger-key{color:var(--flow-formal-danger)}
+
+/* Nothing scrolls. A review artifact is read whole: a scroll container hides
+   part of the flow behind an interaction, and a reviewer comparing two branches
+   then does it from memory. The page is simply as wide as the widest diagram. */
+.flowcraft-flow-scroll{display:block;width:max-content}
+
+.flowcraft-flow-page{position:relative;background:#fff}
+.flowcraft-flow-page>svg{position:absolute;inset:0;overflow:visible}
+.flowcraft-flow-page .flowcraft-section-title,
+.flowcraft-flow-page .flowcraft-formal-lane,
+.flowcraft-flow-page .flowcraft-formal-node,
+.flowcraft-flow-page .flowcraft-decision-diamond{position:absolute}
+.flowcraft-flow-page .flowcraft-lane-heading{position:absolute;left:14px;top:14px}
+
+/* `fill:none` is not decoration. A connector is an open polyline, and a filled
+   one paints the whole area its bends enclose. */
+.flowcraft-edge{
+  fill:none;
+  stroke:var(--flow-formal-line);
+  stroke-width:1.25;
+}
+
+/* An arrowhead is filled by a stylesheet rule, never by a `var()` in a
+   presentation attribute: only engines that treat presentation attributes as
+   CSS resolve those, so elsewhere the marker paints nothing and the connector
+   silently loses its head. */
+.flowcraft-arrow{fill:var(--flow-formal-line)}
+.flowcraft-arrow[data-tone='success']{fill:var(--flow-formal-success)}
+.flowcraft-arrow[data-tone='danger']{fill:var(--flow-formal-danger)}
+
+.flowcraft-edge[data-tone='success']{stroke:var(--flow-formal-success)}
+.flowcraft-edge[data-tone='danger']{stroke:var(--flow-formal-danger)}
+.flowcraft-edge[data-handoff='true']{stroke:var(--flow-formal-handoff)}
+.flowcraft-edge[data-dashed='true']{stroke-dasharray:6 5}
+
+@media(max-width:760px){
+  .flowcraft-section-title{min-height:64px;padding:10px 20px;font-size:18px}
+  .flowcraft-formal-lane{min-width:960px}
+}
+
+@media(forced-colors:active){
+  .flowcraft-formal-node,.flowcraft-formal-lane,.flowcraft-section-title{forced-color-adjust:auto}
+}
+
+/* Formal wireframe board — the wireframe counterpart to formal-flow.css.
+   One row of states, read left to right, each state a labelled frame with its
+   UX specification annotated in the gutter beside it. */
+
+.flowcraft-wire-board{
+  position:relative;
+  width:max-content;
+  display:flex;
+  align-items:flex-start;
+  gap:var(--wire-state-gap);
+  padding:32px;
+  background:var(--wire-board-canvas);
+  font-family:var(--font-ui);
+}
+
+.flowcraft-wire-state{
+  flex:none;
+  display:grid;
+  grid-template-rows:var(--wire-state-label-height) 1fr;
+  row-gap:var(--wire-state-label-gap);
+  width:var(--wire-state-width);
+}
+
+/* The state label is the flow's section title reused: same height, radius and
+   type, so a reviewer reads the wireframe state and the flow node it came from
+   as one thing. The outline is the only thing that changes, and it carries the
+   outcome — an ordinary state is on the happy path, a fail mode is not. */
+.flowcraft-wire-state-label{
+  display:grid;
+  place-items:center;
+  padding:11px 36px;
+  border-radius:10px;
+  outline:1px solid var(--wire-state-normal);
+  outline-offset:-1px;
+  color:var(--wire-state-normal);
+  font:600 20px/1.5 var(--font-diagram);
+  text-align:center;
+  text-wrap:balance;
+}
+
+.flowcraft-wire-state-label[data-outcome='fail']{
+  outline-color:var(--wire-state-fail);
+  color:var(--wire-state-fail);
+}
+
+/* Notes are placed against the element they describe, so the body is a
+   positioned canvas holding the frame, the leaders, and the cards. */
+.flowcraft-wire-state-body{
+  position:relative;
+}
+
+.flowcraft-wire-state-body>.flowcraft-wire-frame{position:absolute;left:0;top:0}
+.flowcraft-wire-state-body>.flowcraft-annotation-card{position:absolute}
+
+/* A transition says which action carries the user from one state to the next.
+   It is a flow arrow, not an annotation, so it keeps its arrowhead — and it
+   travels in the band above the frames, which holds nothing else. */
+.flowcraft-wire-transitions{
+  position:absolute;
+  left:0;
+  top:0;
+  overflow:visible;
+  pointer-events:none;
+  z-index:1;
+}
+
+.flowcraft-wire-transition{
+  fill:none;
+  stroke:var(--wire-transition);
+  stroke-width:1.25;
+  stroke-dasharray:5 4;
+}
+
+/* A leader on its way to its card and a transition rising out of the frame have
+   to cross: the cards sit beyond the gutter and the riser runs inside it. The
+   casing decides which one reads as continuous, so a crossing looks like two
+   lines meeting rather than one line broken. It is drawn only outside the
+   frame, where the canvas is the only thing behind it. */
+.flowcraft-wire-transition-casing{
+  fill:none;
+  stroke:var(--wire-board-canvas);
+  stroke-width:5;
+  stroke-linejoin:round;
+}
+
+.flowcraft-wire-transition-dot{fill:var(--wire-transition)}
+.flowcraft-wire-transitions marker path{fill:var(--wire-transition)}
+
+.flowcraft-wire-transition-label{
+  fill:var(--wire-transition);
+  font:600 12px/1.4 var(--font-ui);
+  paint-order:stroke fill;
+  stroke:var(--wire-board-canvas);
+  stroke-width:4px;
+  stroke-linejoin:round;
+}
+
+/* --- Frame ------------------------------------------------------------- */
+
+.flowcraft-wire-frame{
+  position:relative;
+  flex:none;
+  width:var(--wire-state-width);
+  height:var(--wire-state-height);
+  overflow:hidden;
+  border-radius:var(--wire-frame-radius);
+  background:var(--wire-frame-surface);
+}
+
+/* The frame edge is drawn over its contents, not under them. An inset outline
+   belongs to the frame's own box, so every absolutely positioned child — the
+   page surface, the bands, the panel — paints on top of it and the frame loses
+   its edge exactly where there is content to bound. */
+.flowcraft-wire-frame::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:5;
+  border:1px solid var(--wire-frame-border);
+  border-radius:var(--wire-frame-radius);
+  pointer-events:none;
+}
+
+.flowcraft-wire-chrome{
+  position:absolute;
+  inset-inline:15px;
+  top:17px;
+  height:21px;
+  display:flex;
+  align-items:center;
+  padding-inline:15px;
+  border-radius:10px;
+  background:var(--wire-chrome);
+  color:var(--wire-url-ink);
+  font:700 9px/1.5 var(--font-ui);
+  letter-spacing:.03em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.flowcraft-wire-title{
+  position:absolute;
+  left:30px;
+  top:53px;
+  color:#000;
+  font:600 13px/1.5 var(--font-ui);
+}
+
+/* A wireframe is deliberately colourless. Bands, bars and blocks are the only
+   page content, so any colour that does appear reads as a real touchpoint. */
+.flowcraft-wire-band{position:absolute;background:var(--wire-band)}
+.flowcraft-wire-bar{position:absolute;border-radius:var(--wire-bar-radius);background:var(--wire-body-bar)}
+.flowcraft-wire-bar[data-weight='heading']{background:var(--wire-heading-bar)}
+.flowcraft-wire-scrollbar{position:absolute;width:7px;height:7px;background:var(--wire-scroll-dot)}
+
+/* Fields the product has flagged. Drawn as an outline around the input rather
+   than a recolour of it, so the field still reads as the same field. */
+.flowcraft-wire-invalid{
+  position:absolute;
+  border:1px solid var(--wire-invalid);
+  border-radius:var(--wire-bar-radius);
+  pointer-events:none;
+}
+
+/* The collapsed side-panel rail. States that never open the panel still reserve
+   it, so a later flow can expand into the same edge without moving the page or
+   the controls anchored to it. Boards for products with no side panel set
+   `page.rail: false` and get no rail at all. */
+.flowcraft-wire-rail{
+  position:absolute;
+  inset-block:0;
+  right:0;
+  width:var(--wire-rail-width);
+  border-radius:var(--wire-frame-radius);
+  background:var(--wire-page);
+}
+
+/* --- Expanded side panel ------------------------------------------------
+
+   Fixed furniture keeps the reference coordinates. Anything whose size depends
+   on its copy is laid out by the browser: pre-computing a text box from an
+   estimated glyph width is how answers ended up spilling out of their
+   bubbles, and a box checked against its own estimate always looks right. */
+
+.flowcraft-wire-panel{
+  position:absolute;
+  left:576px;
+  top:0;
+  width:var(--wire-panel-width);
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  border-radius:var(--wire-frame-radius);
+  background:var(--wire-panel-surface);
+}
+
+.flowcraft-wire-panel-header{
+  flex:none;
+  height:var(--wire-panel-header-height);
+  display:grid;
+  place-items:center;
+  background:var(--wire-panel-header);
+  color:var(--wire-panel-header-ink);
+  font:600 13px/1.5 var(--font-ui);
+}
+
+.flowcraft-wire-panel-body{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  padding:33px 15px 13.55px;
+}
+
+/* The conversation grows from the top; suggestions and the composer stay on
+   the bottom edge, which is where the reference anchors them. */
+/* The thread keeps every exchange, so it grows. It is clipped to the panel
+   rather than allowed to spill past the frame edge — a bubble drawn outside the
+   frame reads as a rendering fault, not as a long conversation. A board whose
+   thread reaches this bound is showing too many exchanges to review at once:
+   split the state instead of letting it clip. */
+.flowcraft-wire-messages{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:7px;
+  overflow:hidden;
+}
+
+.flowcraft-wire-message{display:flex;align-items:flex-start;gap:6px}
+.flowcraft-wire-message[data-role='user']{justify-content:flex-end}
+
+.flowcraft-wire-avatar{
+  flex:none;
+  width:31px;
+  height:31px;
+  border-radius:999px;
+  background:var(--wire-avatar);
+}
+
+/* A bubble has two jobs at once: its copy must be readable on it, and it must
+   be visibly a bubble on the panel behind it. The fill sits between the panel
+   and the ink — far enough from the ink to read, far enough from the panel to
+   still be a bubble. Lightening it until the copy was comfortable dissolved it
+   into the panel and left the answer floating on the background. */
+.flowcraft-wire-bubble{
+  max-width:calc(100% - 37px);
+  min-height:32px;
+  padding:7px 13.66px;
+  border-radius:7.59px;
+  background:var(--wire-bubble-assistant);
+  color:var(--wire-bubble-ink);
+  font:400 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+  overflow-wrap:anywhere;
+  box-sizing:border-box;
+}
+
+.flowcraft-wire-bubble[data-role='user']{background:var(--wire-bubble-user)}
+.flowcraft-wire-message[data-role='user'] .flowcraft-wire-bubble{max-width:100%}
+
+/* Submitting sends the selection with the question, so the thread records what
+   each answer was about. It is the same selection component the composer uses:
+   one object the user learns once, in both places it can appear. */
+.flowcraft-wire-sent{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:5px;
+  max-width:100%;
+}
+
+/* The hydrated facts and the model's explanation read as one answer. The user
+   is not shown the seam — which half was source-bound is a review question,
+   carried by the annotations, not a label in the interface. */
+.flowcraft-wire-claim{display:block;margin-block-start:7px}
+.flowcraft-wire-depends{display:block;margin-block-start:7px}
+
+/* A reply and the standing disclaimer attached to it are one column: the
+   bubble, then the disclaimer directly beneath it, both starting where the
+   bubble starts so the sentence is visibly about that reply. */
+.flowcraft-wire-reply{
+  min-width:0;
+  max-width:calc(100% - 37px);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+
+.flowcraft-wire-reply>.flowcraft-wire-bubble{max-width:100%}
+
+/* Every answer carries the AI disclaimer, and it sits *outside* the bubble.
+   Inside, however quietly it is set, it is still one more line of the reply —
+   and a sentence saying the reply may be wrong cannot be part of the reply it
+   qualifies. Directly beneath the bubble and off its fill, it reads as what it
+   is: furniture attached to every answer rather than the answer's last
+   sentence. */
+.flowcraft-wire-disclaimer{
+  display:block;
+  margin-block-start:6px;
+  padding-inline-start:2px;
+  color:var(--wire-disclaimer-ink);
+  font-size:9.5px;
+  line-height:1.5;
+}
+
+/* The material an answer was grounded in, named on the answer itself. Quieter
+   than the reply and louder than the standing disclaimer: it qualifies this
+   reply, where the disclaimer qualifies every reply. Rendering it as chips
+   rather than prose keeps it obviously a list of references and not one more
+   sentence of the answer — but the presentation is the part still under
+   review, so a board that shows it must say so in a note. */
+.flowcraft-wire-sources{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-block-start:8px;
+}
+
+/* The border is dashed and the fill stays transparent. A solid rounded box on
+   a filled ground is the shape of a button in every product a reviewer has
+   used, and a citation that looks pressable will be pressed — the dash is what
+   says "this is a reference, not a control". */
+.flowcraft-wire-source{
+  max-width:100%;
+  padding:2px 7px;
+  border:.76px dashed var(--wire-composer-border);
+  border-radius:5px;
+  background:none;
+  color:var(--wire-context-ink);
+  font-size:9.5px;
+  line-height:1.5;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* An answer that searched and found nothing to cite is not the same as an
+   answer that was never grounded. The absence is drawn, not omitted — and it
+   drops the frame entirely, because there is no reference there to bound. */
+.flowcraft-wire-source[data-empty='true']{
+  padding-inline:0;
+  border:0;
+  color:var(--wire-placeholder);
+}
+
+/* Exactly one next step, set apart from the answer it follows. */
+.flowcraft-wire-next{
+  display:block;
+  margin-block-start:8px;
+  color:var(--flow-formal-blue-ink);
+  font-weight:600;
+}
+
+/* A gate stands in front of the conversation: a statement the user has to
+   accept before the panel will do anything. It takes the thread's column
+   because that is where the product puts it — this is a state of the
+   conversation, not a screen of its own. The statement flows with its copy; the
+   acceptance row and the primary action are fixed-height and pinned to the
+   foot, so a note can point at either one. */
+.flowcraft-wire-gate{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:9px;
+  overflow:hidden;
+}
+
+/* Following a thread, the gate stops claiming the column. The entries above it
+   keep their height and the gate takes only what its own copy needs, so the
+   user's own message stays visible while they read what they are accepting. */
+.flowcraft-wire-gate[data-follows-thread='true']{
+  flex:none;
+  margin-block-start:12px;
+  padding-block-start:12px;
+  border-block-start:1px solid var(--wire-disclaimer-rule);
+}
+
+.flowcraft-wire-gate-title{
+  color:var(--wire-bubble-ink);
+  font:600 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+}
+
+.flowcraft-wire-gate-body{
+  color:var(--wire-bubble-ink);
+  font:400 11px/17px var(--font-ui);
+  letter-spacing:.4px;
+  overflow-wrap:anywhere;
+}
+
+/* The acceptance control is the thing the whole branch turns on, so it is drawn
+   as a control and not described in a note. Unchecked is the state the user
+   arrives in; the primary action stays inert until it is checked. */
+.flowcraft-wire-gate-consent{
+  flex:none;
+  height:20px;
+  margin-block-start:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--wire-bubble-ink);
+  font:400 11px/17px var(--font-ui);
+  letter-spacing:.4px;
+}
+
+.flowcraft-wire-gate-box{
+  flex:none;
+  width:13px;
+  height:13px;
+  border:1px solid var(--wire-composer-border);
+  border-radius:3px;
+  background:var(--wire-frame-surface);
+}
+
+.flowcraft-wire-gate-consent[data-checked='true'] .flowcraft-wire-gate-box{
+  border-color:var(--flow-formal-blue-ink);
+  background:var(--flow-formal-blue-ink);
+}
+
+.flowcraft-wire-gate-action{
+  flex:none;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:7.59px;
+  background:var(--wire-chip);
+  color:var(--wire-placeholder);
+  font:600 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+}
+
+.flowcraft-wire-gate-action[data-enabled='true']{
+  background:var(--flow-formal-blue-ink);
+  color:#fff;
+}
+
+.flowcraft-wire-suggestions{
+  flex:none;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:10.63px;
+  margin-block-start:12px;
+}
+
+.flowcraft-wire-chip{
+  max-width:100%;
+  min-height:31.88px;
+  display:flex;
+  align-items:center;
+  padding:6px 13.66px;
+  border-radius:7.59px;
+  background:var(--wire-chip);
+  color:var(--wire-bubble-ink);
+  font:400 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+  box-sizing:border-box;
+}
+
+.flowcraft-wire-composer{
+  position:relative;
+  flex:none;
+  height:153.33px;
+  margin-block-start:19.73px;
+  padding:6.83px 6.83px 6.83px 8.34px;
+  border:.76px solid var(--wire-composer-border);
+  border-radius:15.18px;
+  box-sizing:border-box;
+}
+
+/* The context chip is a dismissible object, not a caption: it is the only
+   thing telling the user what the panel is still holding on their behalf. */
+.flowcraft-wire-context{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:5.77px;
+  min-height:59.21px;
+  padding:9px 13px 10px 12px;
+  border-radius:12.145px;
+  background:var(--wire-context-chip);
+  box-sizing:border-box;
+}
+
+/* In the thread the component sizes to the message column; in the composer it
+   fills the composer. Everything else about it is identical. */
+.flowcraft-wire-sent .flowcraft-wire-context{max-width:100%}
+
+.flowcraft-wire-context-label{color:var(--wire-context-label-ink);font:400 13.6631px/17px var(--font-ui)}
+/* The machine the answer is about, on its own row above the selected text.
+   Both rows ellipsize independently, so neither can push the other out. */
+.flowcraft-wire-context-meta{align-self:stretch;color:var(--wire-context-meta-ink);font:600 10px/14px var(--font-ui);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flowcraft-wire-context-value{align-self:stretch;color:var(--wire-context-ink);font:400 11px/15px var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+/* Revealed on hover only. A control that is always visible invites a dismissal
+   the user did not intend; one that never appears strands the context. */
+.flowcraft-wire-context-dismiss{
+  position:absolute;
+  top:5px;
+  right:7px;
+  width:15px;
+  height:15px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  background:var(--wire-panel-surface);
+  color:var(--wire-bubble-ink);
+  font:400 11px/1 var(--font-ui);
+  opacity:0;
+}
+
+.flowcraft-wire-context:hover .flowcraft-wire-context-dismiss,
+.flowcraft-wire-context-dismiss[data-hover='true']{opacity:1}
+
+/* Typed text sits exactly where the placeholder was, in the ink the user's own
+   words get, with a caret. A suggestion that has been chosen but not sent has
+   to look like something still editable. */
+.flowcraft-wire-input{
+  display:block;
+  margin:10px 0 0 2.4px;
+  color:var(--wire-bubble-ink);
+  font:400 12px/1.4 var(--font-ui);
+}
+
+.flowcraft-wire-input::after{
+  content:'';
+  display:inline-block;
+  width:1px;
+  height:12px;
+  margin-inline-start:2px;
+  background:var(--wire-bubble-ink);
+  vertical-align:-2px;
+}
+
+.flowcraft-wire-placeholder{
+  display:block;
+  margin:10px 0 0 2.4px;
+  color:var(--wire-placeholder);
+  font:400 12px/1.4 var(--font-ui);
+}
+
+.flowcraft-wire-send{
+  position:absolute;
+  right:6.83px;
+  bottom:8.47px;
+  width:30.36px;
+  height:30.36px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  background:var(--wire-send);
+}
+
+.flowcraft-wire-send svg{width:15px;height:15px;fill:var(--wire-send-glyph)}
+
+/* A composer that exists but cannot send. The input stays where the product
+   puts it — removing it would show a panel this product does not have, and a
+   reviewer reads a missing input as a decision — while the send control goes
+   visibly inert. The whole block recedes, so the state still reads as one where
+   the user is waiting rather than one where they are expected to type. */
+.flowcraft-wire-composer[data-enabled='false']{opacity:.55}
+.flowcraft-wire-send[data-enabled='false']{background:var(--wire-block)}
+.flowcraft-wire-send[data-enabled='false'] svg{fill:var(--wire-scroll-dot)}
+
+/* --- Selection and trigger --------------------------------------------- */
+
+.flowcraft-wire-selection{
+  position:absolute;
+  border-radius:5px;
+  border:1px solid var(--wire-selection-border);
+  background:var(--wire-selection-fill);
+  backdrop-filter:blur(2px);
+}
+
+/* Collapsed: a dot at the upper-right of the selection, small enough not to
+   cover what the user just picked. */
+.flowcraft-wire-trigger{
+  position:absolute;
+  width:13px;
+  height:13px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  background:var(--wire-trigger);
+}
+
+.flowcraft-wire-trigger::after{
+  content:'';
+  width:7px;
+  height:7px;
+  border-radius:1px;
+  background:var(--wire-trigger-glyph);
+}
+
+/* Expanded: two joined actions, anchored to the same upper-right edge so the
+   control never relocates between states. */
+.flowcraft-wire-trigger-actions{
+  position:absolute;
+  display:flex;
+}
+
+.flowcraft-wire-trigger-actions>span{
+  display:grid;
+  place-items:center;
+  height:21px;
+  padding-inline:9px;
+  border:.5px solid var(--wire-trigger-border);
+  background:var(--wire-trigger);
+  color:var(--wire-trigger-ink);
+  font:400 10.5px/1 var(--font-ui);
+  letter-spacing:.05em;
+  white-space:nowrap;
+}
+
+.flowcraft-wire-trigger-actions>span:first-child{border-start-start-radius:7px;border-end-start-radius:7px}
+.flowcraft-wire-trigger-actions>span:last-child{border-start-end-radius:7px;border-end-end-radius:7px}
+
+/* --- UX specification annotations --------------------------------------- */
+
+.flowcraft-annotation-rail{
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  width:var(--annotation-card-width);
+}
+
+.flowcraft-annotation-card{
+  display:flex;
+  flex-direction:column;
+  gap:var(--annotation-card-gap);
+  width:var(--annotation-card-width);
+  padding:14px 16px;
+  border-radius:var(--annotation-card-radius);
+  background:#fff;
+  box-shadow:0 2px 7px rgba(0,0,0,.15);
+  color:#000;
+  font:500 13px/1.5 var(--font-ui);
+  text-wrap:pretty;
+}
+
+/* The chip states which kind of decision the note records, because the three
+   are acted on by different people: Interaction by design and engineering,
+   Content by whoever owns the copy, UX Note by whoever inherits the file. */
+.flowcraft-annotation-chip{
+  align-self:flex-start;
+  padding:6px 12px;
+  border-radius:var(--annotation-chip-radius);
+  background:var(--annotation-note);
+  color:#fff;
+  font:600 12px/1.2 var(--font-ui);
+}
+
+.flowcraft-annotation-card[data-kind='interaction'] .flowcraft-annotation-chip{background:var(--annotation-interaction)}
+.flowcraft-annotation-card[data-kind='content'] .flowcraft-annotation-chip{background:var(--annotation-content)}
+.flowcraft-annotation-card[data-kind='note'] .flowcraft-annotation-chip{background:var(--annotation-note)}
+
+.flowcraft-annotation-card p{margin:0}
+.flowcraft-annotation-card ul{margin:0;padding-inline-start:18px}
+
+/* A leader points from the note to the pixel it describes. It is an
+   annotation, not a flow connector, so it has a dot and no arrowhead. */
+.flowcraft-annotation-leader{
+  position:absolute;
+  left:0;
+  top:0;
+  overflow:visible;
+  pointer-events:none;
+}
+
+.flowcraft-annotation-leader path{stroke-width:1;fill:none}
+.flowcraft-annotation-leader line{stroke-width:1}
+.flowcraft-annotation-leader [data-kind='interaction']{stroke:var(--annotation-interaction);fill:var(--annotation-interaction)}
+.flowcraft-annotation-leader [data-kind='content']{stroke:var(--annotation-content);fill:var(--annotation-content)}
+.flowcraft-annotation-leader [data-kind='note']{stroke:var(--annotation-note);fill:var(--annotation-note)}
+
+@media(forced-colors:active){
+  .flowcraft-wire-frame,.flowcraft-wire-state-label,.flowcraft-annotation-card{forced-color-adjust:auto}
+}
+
+/* Hi-fi token contract.
+ *
+ * `styles/hifi-wireframe.css` draws the inside of a hi-fi frame entirely from
+ * the variables below. This file is the whole list, and it is the only place a
+ * hi-fi board's appearance is decided — the component layer names roles, never
+ * colours, so a product palette is a swap of this file and nothing else.
+ *
+ * The values here are deliberately unbranded greys. They exist so the layer is
+ * testable on its own and so a missing product palette is obvious rather than
+ * silently wrong: a board that renders in these colours has not been given a
+ * palette, and it looks like it. Do not tune them towards any product — that is
+ * what `product-tokens/<name>.css` is for.
+ *
+ * A product palette re-declares any subset of these in a later `:root` block.
+ * It must not add variables the layer does not read: a token nothing consumes
+ * is a value nobody is maintaining.
+ *
+ * The roles are named for what they do, not for where one design system happens
+ * to put them. `radius-control` and `radius-surface` are separate because the
+ * four ASUS sub-brands disagree — ROG squares its controls at 0, ASUS rounds
+ * them at 8, AIoT and ProArt at 4 — while all four keep a different radius on
+ * cards. A single `radius-small` token could not express that.
+ */
+:root{
+
+/* ---- ground ------------------------------------------------------------
+ * `basement` is the page behind everything; `layer-1` is what cards sit on.
+ * A dark product (ProArt) inverts these two and changes nothing else here,
+ * which is the test of whether the split is in the right place. */
+--hifi-bg-basement:#f4f4f5;
+--hifi-bg-layer-1:#ffffff;
+--hifi-bg-neutral-weak:#e4e4e7;
+
+/* ---- brand -------------------------------------------------------------- */
+--hifi-bg-brand-solid:#52525b;
+--hifi-bg-brand-weak:#f1f1f3;
+--hifi-fg-brand:#52525b;
+--hifi-fg-brand-contrast:#ffffff;
+--hifi-fg-link:#52525b;
+--hifi-stroke-brand:#52525b;
+--hifi-stroke-brand-weak:#c4c4cb;
+
+/* ---- ink ---------------------------------------------------------------- */
+--hifi-fg-neutral:#18181b;
+--hifi-fg-neutral-muted:#71717a;
+--hifi-fg-neutral-subtle:#a1a1aa;
+--hifi-fg-icon:#52525b;
+--hifi-fg-placeholder:#a1a1aa;
+
+/* ---- semantic tones ------------------------------------------------------
+ * Kept apart from brand: a product may restyle its brand freely, but positive
+ * still has to read as positive. */
+--hifi-fg-positive:#3f7d3f;
+--hifi-fg-critical:#b03030;
+--hifi-fg-warning:#96650f;
+--hifi-fg-informative:#4a6285;
+--hifi-fg-accent:#6b5aa6;
+--hifi-bg-positive-weak:#e6efe6;
+--hifi-bg-notice:#b03030;
+
+/* ---- disabled ------------------------------------------------------------
+ * Two different ideas, and boards confuse them. `fg-disabled` is ink on an
+ * inert control. The `disabled-*` trio is the alpha-of-the-live-colour
+ * treatment some systems require, where a disabled primary stays recognisably
+ * the primary rather than turning into a grey nobody chose. */
+--hifi-fg-disabled:#b3b3b3;
+--hifi-disabled-brand:#52525b4d;
+--hifi-disabled-surface:#7171710d;
+--hifi-disabled-content:#71717159;
+
+/* ---- fields --------------------------------------------------------------
+ * Separate from `layer-1` because an input is usually not the same ground as
+ * the card it sits on, and in a dark product it is lighter than its card
+ * rather than darker. */
+--hifi-field-bg:#f7f7f7;
+--hifi-field-border:#e7e7e7;
+
+/* ---- strokes ------------------------------------------------------------ */
+--hifi-stroke-weak:#d4d4d8;
+--hifi-stroke-subtle:#e4e4e7;
+
+/* ---- type ----------------------------------------------------------------
+ * Line-height is split Latin/CJK because a 繁中 label needs roughly 20% more
+ * vertical room than the same label in Latin. A layer that ships one figure
+ * clips one of the two languages. */
+--hifi-font:system-ui,-apple-system,'Segoe UI','Noto Sans TC','Microsoft JhengHei',sans-serif;
+--hifi-weight-regular:400;
+--hifi-weight-medium:500;
+--hifi-size-t1:12px;
+--hifi-size-t2:14px;
+--hifi-size-t3:16px;
+--hifi-size-t5:20px;
+--hifi-size-t6:24px;
+--hifi-lh-title-latin:1.25;
+--hifi-lh-title-cjk:1.5;
+--hifi-lh-body-latin:1.5;
+--hifi-lh-body-cjk:1.75;
+
+/* ---- radius --------------------------------------------------------------
+ * `control` is buttons, fields and chips; `surface` is cards and frames. They
+ * are separate because products disagree about controls while agreeing about
+ * cards. `pill` is the fully-round end state. */
+--hifi-radius-control:5px;
+--hifi-radius-surface:10px;
+--hifi-radius-pill:9999px;
+
+/* ---- spacing ------------------------------------------------------------ */
+--hifi-space-1:4px;
+--hifi-space-1-5:6px;
+--hifi-space-2:8px;
+--hifi-space-3:12px;
+--hifi-space-4:16px;
+--hifi-space-5:20px;
+
+/* ---- elevation -----------------------------------------------------------
+ * A product whose depth is carried by surface colour rather than shadow — most
+ * dark themes — sets these to `none` and raises `layer-1` instead. */
+--hifi-depth-1:0 1px 6px rgba(24,24,27,.08);
+--hifi-depth-1-2:2px 2px 8px rgba(24,24,27,.12);
+--hifi-depth-3:0 6px 20px rgba(24,24,27,.18);
+--hifi-depth-4:0 15px 50px rgba(24,24,27,.28);
+
+/* ---- board marks ---------------------------------------------------------
+ * The ring the board draws around what a state is about. It belongs to the
+ * review layer rather than to the product, but it has to sit legibly on the
+ * product's ground, so the palette gets to move it. */
+--hifi-mark-fill:rgba(82,82,91,.1);
+--hifi-mark-glow:rgba(82,82,91,.12);
+
+/* ---- transparency checkerboard -------------------------------------------
+ * For products whose output is an image with an alpha channel. Painting a
+ * transparent result on white makes it indistinguishable from its source. */
+--hifi-alpha-a:#ffffff;
+--hifi-alpha-b:#e9ebf0;
+}
+
+/* Hi-fi wireframe frame contents.
+ *
+ * Flowcraft's default wireframe is bars on bands: deliberately low-fi, so a
+ * review argues about structure rather than about copy nobody has approved. A
+ * hi-fi board is the other job — showing a flow in the product's real visual
+ * language so a reviewer can judge whether it belongs there at all.
+ *
+ * Everything outside the frame is unchanged: state labels, transitions,
+ * annotation cards and leaders are Flowcraft's, and they carry the review. Only
+ * what is inside the frame changes, and it is positioned with the same absolute
+ * coordinate model the low-fi frame uses — which is what keeps every annotation
+ * anchor and transition origin exact across both fidelities.
+ *
+ * Every value comes from `tokens/hifi-contract.css`, which is the complete list
+ * of what a product palette has to supply. Nothing here may hardcode a colour,
+ * and nothing here may name a product: the layer names roles, so swapping the
+ * palette swaps the brand and touches no rule below.
+ */
+
+.flowcraft-wire-frame[data-fidelity='hi']{
+  background:var(--hifi-bg-basement);
+  font-family:var(--hifi-font);
+  color:var(--hifi-fg-neutral);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Browser chrome stays Flowcraft's quiet pill: it is context for the state, not
+   part of the product being reviewed. Only its scale follows the bigger frame. */
+.flowcraft-wire-frame[data-fidelity='hi'] .flowcraft-wire-chrome{
+  top:14px;
+  height:28px;
+  border-radius:var(--hifi-radius-surface);
+  font-size:11px;
+}
+
+/* ---- generic positioned element ---------------------------------------- */
+
+.flowcraft-hifi-el{
+  position:absolute;
+  box-sizing:border-box;
+  font-family:var(--hifi-font);
+}
+
+/* ---- surfaces ----------------------------------------------------------- */
+
+.flowcraft-hifi-surface{
+  background:var(--hifi-bg-layer-1);
+  border-radius:var(--hifi-radius-surface);
+}
+.flowcraft-hifi-surface[data-elevation='1']{box-shadow:var(--hifi-depth-1)}
+.flowcraft-hifi-surface[data-elevation='1-2']{box-shadow:var(--hifi-depth-1-2)}
+.flowcraft-hifi-surface[data-elevation='3']{box-shadow:var(--hifi-depth-3)}
+.flowcraft-hifi-surface[data-elevation='4']{box-shadow:var(--hifi-depth-4)}
+.flowcraft-hifi-surface[data-outline='weak']{border:1px solid var(--hifi-stroke-weak)}
+.flowcraft-hifi-surface[data-outline='subtle']{border:1px solid var(--hifi-stroke-subtle)}
+.flowcraft-hifi-surface[data-outline='brand']{border:1px solid var(--hifi-stroke-brand)}
+.flowcraft-hifi-surface[data-radius='small']{border-radius:var(--hifi-radius-control)}
+.flowcraft-hifi-surface[data-radius='none']{border-radius:0}
+.flowcraft-hifi-surface[data-fill='basement']{background:var(--hifi-bg-basement)}
+.flowcraft-hifi-surface[data-fill='brand-weak']{background:var(--hifi-bg-brand-weak)}
+.flowcraft-hifi-surface[data-fill='neutral-weak']{background:var(--hifi-bg-neutral-weak)}
+.flowcraft-hifi-surface[data-fill='positive-weak']{background:var(--hifi-bg-positive-weak)}
+.flowcraft-hifi-surface[data-fill='none']{background:transparent}
+.flowcraft-hifi-surface[data-fill='notice']{background:var(--hifi-bg-notice)}
+.flowcraft-hifi-surface[data-radius='pill']{border-radius:var(--hifi-radius-pill)}
+
+/* A dashed surface is an empty target the user is invited to fill — the upload
+   dropzone. Solid would read as a filled container that simply has nothing in
+   it, which is a different claim. */
+.flowcraft-hifi-surface[data-border='dashed']{
+  border:1.5px dashed var(--hifi-stroke-weak);
+  background:var(--hifi-bg-layer-1);
+}
+.flowcraft-hifi-surface[data-border='dashed'][data-state='ready']{
+  border-color:var(--hifi-stroke-brand);
+  background:var(--hifi-bg-brand-weak);
+}
+
+/* ---- type --------------------------------------------------------------- */
+
+.flowcraft-hifi-text{
+  position:absolute;
+  margin:0;
+  display:flex;
+  align-items:center;
+  color:var(--hifi-fg-neutral);
+  font-size:var(--hifi-size-t2);
+  font-weight:var(--hifi-weight-regular);
+  line-height:var(--hifi-lh-title-cjk);
+  white-space:nowrap;
+}
+.flowcraft-hifi-text[data-wrap='true']{white-space:normal;display:block;line-height:var(--hifi-lh-body-cjk)}
+.flowcraft-hifi-text[data-align='center']{justify-content:center;text-align:center}
+.flowcraft-hifi-text[data-align='end']{justify-content:flex-end;text-align:right}
+
+/* The H*/Body* split. h7 and body4 are both 14px Roboto Regular and differ only
+   in line-height — in a control it is h7. */
+.flowcraft-hifi-text[data-type='h3m']{font-size:var(--hifi-size-t6);font-weight:var(--hifi-weight-medium)}
+.flowcraft-hifi-text[data-type='h4m']{font-size:var(--hifi-size-t5);font-weight:var(--hifi-weight-medium)}
+.flowcraft-hifi-text[data-type='h6m']{font-size:var(--hifi-size-t3);font-weight:var(--hifi-weight-medium)}
+.flowcraft-hifi-text[data-type='h7']{font-size:var(--hifi-size-t2)}
+.flowcraft-hifi-text[data-type='h8']{font-size:var(--hifi-size-t1)}
+.flowcraft-hifi-text[data-type='body3']{font-size:var(--hifi-size-t3);line-height:var(--hifi-lh-body-cjk)}
+.flowcraft-hifi-text[data-type='body4']{font-size:var(--hifi-size-t2);line-height:var(--hifi-lh-body-cjk)}
+
+.flowcraft-hifi-text[data-tone='muted']{color:var(--hifi-fg-neutral-muted)}
+.flowcraft-hifi-text[data-tone='subtle']{color:var(--hifi-fg-neutral-subtle)}
+.flowcraft-hifi-text[data-tone='brand']{color:var(--hifi-fg-brand)}
+.flowcraft-hifi-text[data-tone='positive']{color:var(--hifi-fg-positive)}
+.flowcraft-hifi-text[data-tone='critical']{color:var(--hifi-fg-critical)}
+.flowcraft-hifi-text[data-tone='warning']{color:var(--hifi-fg-warning)}
+.flowcraft-hifi-text[data-tone='placeholder']{color:var(--hifi-fg-placeholder)}
+.flowcraft-hifi-text[data-tone='contrast']{color:var(--hifi-fg-brand-contrast)}
+.flowcraft-hifi-text[data-tone='disabled']{color:var(--hifi-disabled-content)}
+
+/* ---- icon slot ----------------------------------------------------------
+   The icon set is a closed list of 413 and this renderer does not ship the
+   artwork, so an icon is drawn as its slot and *named* in the markup. Naming
+   the real export is the useful half: engineering can import it, and no icon
+   gets invented to fill a hole in a picture. */
+.flowcraft-hifi-icon{
+  position:absolute;
+  display:block;
+  border-radius:3px;
+  background:var(--hifi-fg-icon);
+  opacity:.28;
+}
+.flowcraft-hifi-icon[data-tone='brand']{background:var(--hifi-fg-brand);opacity:.4}
+.flowcraft-hifi-icon[data-tone='contrast']{background:var(--hifi-fg-brand-contrast);opacity:.65}
+.flowcraft-hifi-icon[data-tone='muted']{background:var(--hifi-fg-neutral-muted)}
+.flowcraft-hifi-icon[data-tone='positive']{background:var(--hifi-fg-positive);opacity:.5}
+.flowcraft-hifi-icon[data-tone='critical']{background:var(--hifi-fg-critical);opacity:.5}
+
+/* ---- button -------------------------------------------------------------
+   Primary is a pill; the CMS uses 20px radius on a 38px control, which is the
+   pill token at that height. */
+.flowcraft-hifi-button{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--hifi-space-1);
+  padding:0 var(--hifi-space-5);
+  border-radius:var(--hifi-radius-pill);
+  font-family:var(--hifi-font);
+  font-size:var(--hifi-size-t2);
+  font-weight:var(--hifi-weight-regular);
+  line-height:var(--hifi-lh-title-cjk);
+  white-space:nowrap;
+}
+.flowcraft-hifi-button[data-variant='primary']{
+  background:var(--hifi-bg-brand-solid);
+  color:var(--hifi-fg-brand-contrast);
+}
+.flowcraft-hifi-button[data-variant='secondary']{
+  background:var(--hifi-bg-layer-1);
+  border:1px solid var(--hifi-stroke-brand);
+  color:var(--hifi-fg-brand);
+}
+.flowcraft-hifi-button[data-variant='neutral']{
+  background:var(--hifi-bg-layer-1);
+  border:1px solid var(--hifi-stroke-weak);
+  color:var(--hifi-fg-neutral);
+}
+.flowcraft-hifi-button[data-variant='ghost']{
+  background:transparent;
+  color:var(--hifi-fg-brand);
+  padding:0;
+}
+/* Disabled is alpha of the live colour. A flat grey would say "inert control"
+   where the system says "this control, not available yet". */
+.flowcraft-hifi-button[data-disabled='true'][data-variant='primary']{
+  background:var(--hifi-disabled-brand);
+  color:var(--hifi-fg-brand-contrast);
+}
+.flowcraft-hifi-button[data-disabled='true'][data-variant='neutral'],
+.flowcraft-hifi-button[data-disabled='true'][data-variant='secondary']{
+  background:var(--hifi-disabled-surface);
+  border-color:var(--hifi-disabled-content);
+  color:var(--hifi-disabled-content);
+}
+
+/* ---- tag / status chip --------------------------------------------------- */
+
+.flowcraft-hifi-tag{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--hifi-space-1-5,6px);
+  padding:0 var(--hifi-space-1-5,6px);
+  border-radius:var(--hifi-radius-control);
+  border:1px solid var(--hifi-stroke-weak);
+  background:var(--hifi-bg-basement);
+  color:var(--hifi-fg-neutral-muted);
+  font-family:var(--hifi-font);
+  font-size:var(--hifi-size-t1);
+  line-height:var(--hifi-lh-title-cjk);
+  white-space:nowrap;
+}
+/* A tag is a semantic border and semantic ink on the page surface — the
+   anatomy the Figma export uses (`border 1px primary-200 / color primary-500`),
+   not a filled chip. Status's own guideline says not to invent colours for
+   component states, so a tone that has no ready pair here uses the 500 it has
+   rather than a darkened one mixed for contrast. Where that leaves a pairing
+   short of 4.5:1 the board says so in a note instead of quietly fixing it. */
+.flowcraft-hifi-tag[data-tone='brand']{border-color:var(--hifi-stroke-brand-weak);background:var(--hifi-bg-layer-1);color:var(--hifi-fg-informative)}
+.flowcraft-hifi-tag[data-tone='positive']{border-color:var(--hifi-fg-positive);background:var(--hifi-bg-layer-1);color:var(--hifi-fg-positive)}
+.flowcraft-hifi-tag[data-tone='critical']{border-color:var(--hifi-fg-critical);background:var(--hifi-bg-layer-1);color:var(--hifi-fg-critical)}
+.flowcraft-hifi-tag[data-tone='warning']{border-color:var(--hifi-fg-warning);background:var(--hifi-bg-layer-1);color:var(--hifi-fg-warning)}
+.flowcraft-hifi-tag[data-tone='ai']{border-color:var(--hifi-fg-accent);background:var(--hifi-bg-layer-1);color:var(--hifi-fg-accent)}
+.flowcraft-hifi-tag[data-tone='muted']{border-color:var(--hifi-stroke-weak);background:var(--hifi-bg-basement);color:var(--hifi-fg-neutral-muted)}
+
+/* A status dot carries the same tone as its label, so the state survives being
+   read by someone who cannot separate the two colours. */
+.flowcraft-hifi-tag>i{
+  flex:none;
+  width:6px;
+  height:6px;
+  border-radius:var(--hifi-radius-pill);
+  background:currentColor;
+}
+
+/* ---- input --------------------------------------------------------------- */
+
+.flowcraft-hifi-input{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  gap:var(--hifi-space-3);
+  padding:0 var(--hifi-space-5);
+  border-radius:var(--hifi-radius-control);
+  border:1px solid var(--hifi-field-border);
+  background:var(--hifi-field-bg);
+  color:var(--hifi-fg-placeholder);
+  font-family:var(--hifi-font);
+  font-size:var(--hifi-size-t2);
+  line-height:var(--hifi-lh-body-latin);
+}
+
+/* ---- composer -----------------------------------------------------------
+   The one control whose state a reviewer always asks about, because all four of
+   its states look almost the same and mean completely different things. They are
+   declared, not inferred:
+
+     idle        nothing typed. Placeholder ink, no send control.
+     typing      the user has entered text. Send appears and is live.
+     generating  a reply is streaming. The field cannot accept a new message and
+                 the send control is replaced by stop — not greyed out. A greyed
+                 send says "you may not send"; stop says "something is running
+                 and you can end it", which is the true state and the only one
+                 that offers a way out.
+     disabled    the product has switched the input off entirely.
+
+   `generating` and `disabled` are the pair that get confused. Drawing a
+   generating composer as disabled loses the stop affordance and tells the user
+   the product is broken rather than busy. */
+.flowcraft-hifi-composer{
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  gap:var(--hifi-space-2);
+  font-family:var(--hifi-font);
+}
+.flowcraft-hifi-composer-field{
+  display:flex;
+  align-items:center;
+  gap:var(--hifi-space-3);
+  flex:1;
+  padding:0 var(--hifi-space-4);
+  border-radius:var(--hifi-radius-control);
+  border:1px solid var(--hifi-field-border);
+  background:var(--hifi-field-bg);
+  color:var(--hifi-fg-placeholder);
+  font-size:var(--hifi-size-t3);
+  line-height:var(--hifi-lh-body-latin);
+}
+.flowcraft-hifi-composer-field>span:first-child{flex:1;white-space:nowrap;overflow:hidden}
+/* Typed text is body ink, not placeholder ink, and carries the caret. The two
+   states are otherwise identical, so the ink is what distinguishes them. */
+.flowcraft-hifi-composer[data-state='typing'] .flowcraft-hifi-composer-field{color:var(--hifi-fg-neutral)}
+.flowcraft-hifi-composer[data-state='typing'] .flowcraft-hifi-caret{
+  display:inline-block;
+  width:1px;
+  height:1.1em;
+  margin-inline-start:1px;
+  vertical-align:-.2em;
+  background:var(--hifi-fg-neutral);
+}
+.flowcraft-hifi-composer[data-state='disabled'] .flowcraft-hifi-composer-field,
+.flowcraft-hifi-composer[data-state='generating'] .flowcraft-hifi-composer-field{color:var(--hifi-fg-disabled)}
+.flowcraft-hifi-composer[data-state='disabled'] .flowcraft-hifi-icon,
+.flowcraft-hifi-composer[data-state='generating'] .flowcraft-hifi-icon{background:var(--hifi-fg-disabled);opacity:1}
+
+.flowcraft-hifi-composer-actions{display:flex;align-items:center;gap:var(--hifi-space-3);flex:none}
+.flowcraft-hifi-composer-actions>.flowcraft-hifi-icon{position:relative;left:auto;top:auto;width:24px;height:24px;flex:none}
+
+/* Stop is the only saturated mark the composer is allowed. It has to be found
+   instantly — it is the control a user reaches for when a reply is going wrong. */
+.flowcraft-hifi-stop{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:24px;
+  height:24px;
+  flex:none;
+  border-radius:var(--hifi-radius-pill);
+  border:1.5px solid var(--hifi-fg-critical);
+}
+.flowcraft-hifi-stop::after{
+  content:'';
+  width:8px;
+  height:8px;
+  border-radius:1px;
+  background:var(--hifi-fg-critical);
+}
+
+/* A terms line under the composer is furniture the product carries, not part of
+   the message being composed, so it sits outside the field. */
+.flowcraft-hifi-composer-terms{
+  text-align:center;
+  color:var(--hifi-fg-link);
+  font-size:var(--hifi-size-t1);
+  line-height:var(--hifi-lh-body-latin);
+  text-decoration:underline;
+}
+
+/* ---- thumbnail -----------------------------------------------------------
+   Two kinds, and the difference is the point of this whole flow: a source image
+   sits on a neutral fill, a removed-background result sits on the alpha
+   checkerboard. Drawing both the same way would hide the only thing the tool
+   changes. */
+.flowcraft-hifi-thumb{
+  position:absolute;
+  overflow:hidden;
+  border-radius:var(--hifi-radius-surface);
+  border:1px solid var(--hifi-stroke-weak);
+  background:var(--hifi-bg-basement);
+}
+.flowcraft-hifi-thumb[data-kind='alpha']{
+  background-color:var(--hifi-alpha-a);
+  background-image:
+    linear-gradient(45deg,var(--hifi-alpha-b) 25%,transparent 25%,transparent 75%,var(--hifi-alpha-b) 75%),
+    linear-gradient(45deg,var(--hifi-alpha-b) 25%,transparent 25%,transparent 75%,var(--hifi-alpha-b) 75%);
+  background-size:14px 14px;
+  background-position:0 0,7px 7px;
+}
+/* The subject inside the thumbnail. Deliberately a soft blob rather than a
+   drawing: the board is reviewing the flow, and a recognisable product photo
+   would pull the reviewer into judging the photo. */
+.flowcraft-hifi-thumb>span{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:52%;
+  height:56%;
+  border-radius:38% 42% 36% 44%/44% 36% 46% 38%;
+  background:var(--hifi-fg-neutral-subtle);
+  opacity:.55;
+}
+.flowcraft-hifi-thumb[data-kind='alpha']>span{background:var(--hifi-fg-neutral-muted);opacity:.62}
+.flowcraft-hifi-thumb[data-selected='true']{border-color:var(--hifi-bg-brand-solid);box-shadow:0 0 0 2px var(--hifi-stroke-brand-weak)}
+.flowcraft-hifi-thumb[data-dim='true']>span{opacity:.22}
+
+/* ---- progress ------------------------------------------------------------ */
+
+.flowcraft-hifi-progress{
+  position:absolute;
+  overflow:hidden;
+  border-radius:var(--hifi-radius-pill);
+  background:var(--hifi-bg-neutral-weak);
+}
+.flowcraft-hifi-progress>span{
+  display:block;
+  height:100%;
+  border-radius:var(--hifi-radius-pill);
+  background:var(--hifi-bg-brand-solid);
+}
+.flowcraft-hifi-progress[data-tone='positive']>span{background:var(--hifi-fg-positive)}
+
+/* ---- checkbox ------------------------------------------------------------ */
+
+.flowcraft-hifi-check{
+  position:absolute;
+  border-radius:3px;
+  border:1px solid var(--hifi-stroke-weak);
+  background:var(--hifi-bg-layer-1);
+}
+.flowcraft-hifi-check[data-checked='true']{
+  border-color:var(--hifi-bg-brand-solid);
+  background:var(--hifi-bg-brand-solid);
+}
+.flowcraft-hifi-check[data-checked='true']::after{
+  content:'';
+  position:absolute;
+  left:50%;
+  top:46%;
+  width:32%;
+  height:58%;
+  transform:translate(-50%,-50%) rotate(45deg);
+  border:solid var(--hifi-fg-brand-contrast);
+  border-width:0 2px 2px 0;
+}
+
+/* ---- divider / avatar ---------------------------------------------------- */
+
+.flowcraft-hifi-divider{position:absolute;background:var(--hifi-stroke-weak)}
+.flowcraft-hifi-divider[data-tone='brand']{background:var(--hifi-bg-brand-solid)}
+.flowcraft-hifi-divider[data-tone='subtle']{background:var(--hifi-stroke-subtle)}
+.flowcraft-hifi-avatar{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:var(--hifi-radius-pill);
+  background:var(--hifi-stroke-brand);
+  color:var(--hifi-fg-brand-contrast);
+  font-family:var(--hifi-font);
+  font-size:var(--hifi-size-t2);
+  line-height:var(--hifi-lh-title-latin);
+}
+
+/* ---- selection + invalid overlays at hi-fi -------------------------------
+   Flowcraft's low-fi selection is a translucent blue wash, which is legible
+   over grey bars and illegible over a real interface that is already blue. At
+   hi-fi the same job is done by an outline outside the element's own box, so
+   nothing the board is pointing at gets tinted. */
+/* A 2 px rounded outline hugging a line of text is the shape of a focused
+   input in this product, and a reviewer reads it as one — the mark has to say
+   "this is what the flow is about", not "you can type here". The tint plus the
+   standoff is what separates the two: a highlight sits behind and around its
+   subject, a field encloses it. */
+.flowcraft-wire-frame[data-fidelity='hi'] .flowcraft-wire-selection{
+  border:1.5px solid var(--hifi-bg-brand-solid);
+  border-radius:var(--hifi-radius-control);
+  background:var(--hifi-mark-fill);
+  box-shadow:0 0 0 4px var(--hifi-mark-glow);
+}
+.flowcraft-wire-frame[data-fidelity='hi'] .flowcraft-wire-invalid{
+  border:2px solid var(--hifi-fg-critical);
+  border-radius:var(--hifi-radius-control);
+}
+
+
+:root{background:var(--page-canvas);color:var(--flow-formal-ink);font-family:var(--font-ui)}
+*{box-sizing:border-box}
+body{margin:0;padding:32px}
+main{width:max-content;min-width:100%;display:grid;gap:28px}
+/* Wide content scrolls inside its own container; the page body never does. */
+main>*,.section-card{min-width:0}
+h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;text-wrap:balance}
+.lede{max-width:820px;margin:14px 0 0;color:var(--page-ink-muted);font-size:16px;text-wrap:pretty}
+.section-card{background:#fff;border:1px solid var(--page-border);border-radius:22px;padding:clamp(18px,3vw,32px)}
+.section-card>h2{margin:0 0 6px;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em}
+.section-card>p.hint{margin:0 0 20px;color:var(--flow-formal-label);max-width:720px;text-wrap:pretty}
+
+
+.flowcraft-wire-state{width:max-content}
+.section-card{width:max-content;min-width:100%}
+.state-source{margin:18px 0 0;color:var(--flow-formal-label);font-size:12px;letter-spacing:.04em}
+
+.mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.mapping h3{margin:0 0 8px;font-size:15px}
+.mapping ul{margin:0;padding-inline-start:18px;color:var(--page-ink-strong);font-size:13px;line-height:1.7}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 18px;padding:0;list-style:none;color:var(--page-ink-muted);font-size:12px}
+.legend b{display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px;vertical-align:-1px}
+</style></head><body><main>
+<header><h1>Flow 1: Ask the assistant a question</h1><p class="lede">The four composer states, drawn at hi-fi with no product palette at all. This board renders on tokens/hifi-contract.css alone — if the hi-fi components ever start depending on one company&#39;s brand, this is the example that breaks. It is also the reference for the distinction reviewers ask about most: generating is not disabled.</p></header>
+<section class="section-card"><h2>Formal visualised flow</h2><p class="hint">使用者行為與自動系統流程分成兩條 line；虛線只表示兩條 line 之間的觸發與回傳。此圖由 pipeline 產生，與 wireframe 共用同一份 Flowcraft IR。</p><section class="flowcraft-diagram" aria-label="Flow 1: Ask the assistant a question"><div class="flowcraft-legend"><span>Blue · User action</span><span>Gray · System automation</span><span class="success-key">Green · Success</span><span class="danger-key">Red dashed · Failure / recovery</span></div><div class="flowcraft-flow-scroll"><div class="flowcraft-flow-page flowcraft-formal-flow" style="width:1636px;height:739px"><header class="flowcraft-section-title" style="left:28px;right:28px;top:28px;height:78px">Flow 1: Ask the assistant a question</header><section class="flowcraft-formal-lane" data-lane="user" style="left:28px;right:28px;top:144px;height:185px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">1</span><span>LINE 1 — USER ACTION｜what the user does</span></header></section><section class="flowcraft-formal-lane" data-lane="system" style="left:28px;right:28px;top:365px;height:346px"><header class="flowcraft-lane-heading"><span class="flowcraft-lane-index">2</span><span>LINE 2 — SYSTEM FLOW｜automatic／background／UI</span></header></section><svg width="1636" height="739" aria-hidden="true"><defs><marker id="arrow-0-neutral" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="neutral" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-0-success" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="success" d="M0,0 L8,4 L0,8 Z"/></marker><marker id="arrow-0-danger" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path class="flowcraft-arrow" data-tone="danger" d="M0,0 L8,4 L0,8 Z"/></marker></defs><path d="M287,246.5 L318,246.5 L318,246.5 L349,246.5" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><path d="M287,495 L306,495 L306,495 L349,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><path d="M544,638 L575,638 L575,495 L606,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><path d="M801,638 L832,638 L832,495 L863,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><path d="M1058,490.5 L1109.75,490.5 L1109.75,495 L1161.5,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><path d="M1273.5,490.5 L1325.25,490.5 L1325.25,495 L1377,495" class="flowcraft-edge" data-tone="success" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-success)"/><text class="flowcraft-branch-label" data-tone="success" x="1332.25" y="492.75">Yes</text><path d="M1273.5,499.5 L1313.25,499.5 L1313.25,638 L1377,638" class="flowcraft-edge" data-tone="neutral" data-handoff="false" data-dashed="false" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1320.25" y="568.75">No</text><path d="M189.5,284 L189.5,373 L189.5,373 L189.5,462" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="196.5" y="328.5">① Open</text><path d="M446.5,462 L446.5,373 L411.4,373 L411.4,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="453.5" y="456">② Empty</text><path d="M544,251 L575,251 L575,347 L318,347 L318,638 L349,638" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="582" y="299">③ Keystrokes</text><path d="M703.5,462 L703.5,373 L668.4,373 L668.4,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="710.5" y="417.5">④ Send ready</text><path d="M801,251 L832,251 L832,347 L564,347 L564,638 L606,638" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="839" y="299">⑤ Submit</text><path d="M928,462 L928,373 L1442,373 L1442,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="935" y="417.5">⑥ Generating</text><path d="M1507,462 L1507,373 L1507,373 L1507,284" class="flowcraft-edge" data-tone="neutral" data-handoff="true" data-dashed="true" marker-end="url(#arrow-0-neutral)"/><text class="flowcraft-branch-label" data-tone="neutral" x="1514" y="417.5">⑦ Reply</text></svg><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:92px;top:218px;width:195px;height:66px" data-node-id="U1">Open the assistant</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:349px;top:218px;width:195px;height:66px" data-node-id="U2">Type a question</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:606px;top:218px;width:195px;height:66px" data-node-id="U3">Send it</div><div class="flowcraft-formal-node" data-role="user" data-tone="primary" style="left:1377px;top:218px;width:195px;height:66px" data-node-id="U4">Read the reply</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:92px;top:462px;width:195px;height:66px" data-node-id="S1">Open the panel with an empty thread</div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:349px;top:462px;width:195px;height:66px" data-node-id="R1">Composer waits; no send control</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:349px;top:605px;width:195px;height:66px" data-node-id="S2">Accept the keystrokes</div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:606px;top:462px;width:195px;height:66px" data-node-id="R2">Send appears and is live</div><div class="flowcraft-formal-node" data-role="system" data-tone="category" style="left:606px;top:605px;width:195px;height:66px" data-node-id="S3">Request the reply</div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:863px;top:462px;width:195px;height:66px" data-node-id="R3">Composer locks; stop replaces send</div><div class="flowcraft-decision-diamond" style="left:1161.5px;top:439px;width:112px;height:112px" data-node-id="D1"><span>Input still enabled?</span></div><div class="flowcraft-formal-node" data-role="system" data-tone="success" style="left:1377px;top:462px;width:195px;height:66px" data-node-id="R4">Reply lands; composer waits again</div><div class="flowcraft-formal-node" data-role="system" data-tone="danger" style="left:1377px;top:605px;width:195px;height:66px" data-node-id="X1">Composer inert; no stop offered</div></div></div></section></section>
+<section class="section-card"><h2>Wireframe states</h2><p class="hint">所有必要狀態直接攤在同一條 board 上，依 flow 順序由左至右閱讀；藍框是 happy path，黑框是 fail mode。規格說明放在每個 state 右側的 annotation rail。</p>
+<ul class="legend"><li><b style="background:var(--annotation-interaction)"></b>Interaction — 設計與工程要實作的行為</li><li><b style="background:var(--annotation-content)"></b>Content — 給文案／PM 的內容請求</li><li><b style="background:var(--annotation-note)"></b>UX Note — 決策理由與注意事項</li></ul>
+<div class="flowcraft-wire-board" style="--wire-state-label-gap:68px"><svg class="flowcraft-wire-transitions" width="3544" height="1190" aria-hidden="true"><defs><marker id="wire-transition-arrow" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"/></marker></defs><g><circle class="flowcraft-wire-transition-dot" cx="501" cy="758" r="3.5"/><path class="flowcraft-wire-transition-casing" d="M512,758 L531,758 L531,164 L912,164 L912,238 L932,238"/><path class="flowcraft-wire-transition" d="M501,758 L512,758"/><path class="flowcraft-wire-transition" d="M512,758 L531,758 L531,164 L912,164 L912,238 L932,238" marker-end="url(#wire-transition-arrow)"/><text class="flowcraft-wire-transition-label" x="721.5" y="158" text-anchor="middle">Type a question</text></g><g><circle class="flowcraft-wire-transition-dot" cx="1412" cy="498" r="3.5"/><path class="flowcraft-wire-transition-casing" d="M1412,498 L1431,498 L1431,164 L1812,164 L1812,238 L1832,238"/><path class="flowcraft-wire-transition" d="M1412,498 L1412,498"/><path class="flowcraft-wire-transition" d="M1412,498 L1431,498 L1431,164 L1812,164 L1812,238 L1832,238" marker-end="url(#wire-transition-arrow)"/><text class="flowcraft-wire-transition-label" x="1621.5" y="158" text-anchor="middle">Send</text></g></svg><article class="flowcraft-wire-state" data-source-node-id="R1">
+  <header class="flowcraft-wire-state-label" data-outcome="happy">Nothing typed yet</header>
+  <div class="flowcraft-wire-state-body" style="height:756px;width:780px"><div class="flowcraft-wire-frame" data-fidelity="hi" style="width:480px;height:640px">
+    <div class="flowcraft-wire-chrome" style="right:15px">https://app.example.com/assistant</div>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="panel" data-fill="layer-1" data-radius="none" style="left:0px;top:52px;width:480px;height:588px"></span>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="header" data-fill="basement" data-radius="none" style="left:0px;top:52px;width:480px;height:52px"></span>
+    <p class="flowcraft-hifi-text" data-part="header-title" data-type="h6m" style="left:20px;top:68px;width:300px;height:20px">Assistant</p>
+    <span class="flowcraft-hifi-divider" data-part="header-divider" style="left:0px;top:103px;width:480px;height:1px"></span>
+    <p class="flowcraft-hifi-text" data-part="empty-hint" data-tone="muted" data-type="body4" style="left:20px;top:130px;width:440px;height:22px">Ask about anything on this page.</p>
+    <span class="flowcraft-hifi-composer" data-part="composer" data-state="idle" style="left:16px;top:556px;width:448px;height:48px"><span class="flowcraft-hifi-composer-field"><span>Type a message…</span><span class="flowcraft-hifi-composer-actions"><span class="flowcraft-hifi-icon" data-part="action:attach" data-icon="attach" title="attach"></span><span class="flowcraft-hifi-icon" data-part="action:voice" data-icon="voice" title="voice"></span></span></span></span>
+    
+  </div>
+    <svg class="flowcraft-annotation-leader" width="780" height="756" aria-hidden="true"><g data-kind="interaction" data-note="0" data-target="composer"><circle cx="469" cy="580" r="3"/><path d="M469,580 L490,580 L490,580 L520,580" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="interaction" data-note="0" style="position:absolute;left:520px;top:552px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>With nothing typed there is no send control at all, rather than a greyed one. A control that is present but inert invites a press and answers it with nothing.</p></div></article></div>
+</article><article class="flowcraft-wire-state" data-source-node-id="R2">
+  <header class="flowcraft-wire-state-label" data-outcome="happy">The user has typed something</header>
+  <div class="flowcraft-wire-state-body" style="height:960px;width:780px"><div class="flowcraft-wire-frame" data-fidelity="hi" style="width:480px;height:640px">
+    <div class="flowcraft-wire-chrome" style="right:15px">https://app.example.com/assistant</div>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="panel" data-fill="layer-1" data-radius="none" style="left:0px;top:52px;width:480px;height:588px"></span>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="header" data-fill="basement" data-radius="none" style="left:0px;top:52px;width:480px;height:52px"></span>
+    <p class="flowcraft-hifi-text" data-part="header-title" data-type="h6m" style="left:20px;top:68px;width:300px;height:20px">Assistant</p>
+    <span class="flowcraft-hifi-divider" data-part="header-divider" style="left:0px;top:103px;width:480px;height:1px"></span>
+    <p class="flowcraft-hifi-text" data-part="empty-hint" data-tone="muted" data-type="body4" style="left:20px;top:130px;width:440px;height:22px">Ask about anything on this page.</p>
+    <span class="flowcraft-hifi-composer" data-part="composer" data-state="typing" style="left:16px;top:556px;width:448px;height:48px"><span class="flowcraft-hifi-composer-field"><span>What does this spec mean<i class="flowcraft-hifi-caret"></i></span><span class="flowcraft-hifi-composer-actions"><span class="flowcraft-hifi-icon" data-part="action:attach" data-icon="attach" title="attach"></span><span class="flowcraft-hifi-icon" data-part="action:voice" data-icon="voice" title="voice"></span><span class="flowcraft-hifi-icon" data-part="send" data-icon="send" title="send"></span></span></span></span>
+    
+  </div>
+    <svg class="flowcraft-annotation-leader" width="780" height="960" aria-hidden="true"><g data-kind="note" data-note="0" data-target="composer"><circle cx="469" cy="580" r="3"/><path d="M469,580 L490,580 L490,580 L520,580" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="note" data-note="0" style="position:absolute;left:520px;top:552px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>Typed text carries body ink and the caret; the placeholder state carries neither. Those two marks are the whole visible difference between the first two states, which is why both are drawn.</p></div></article><article class="flowcraft-annotation-card" data-kind="interaction" data-note="1" style="position:absolute;left:520px;top:776px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>Send appears only once there is something to send, and it appears live. Its arrival is the feedback that the message is ready.</p></div></article></div>
+</article><article class="flowcraft-wire-state" data-source-node-id="R3">
+  <header class="flowcraft-wire-state-label" data-outcome="happy">A reply is being generated</header>
+  <div class="flowcraft-wire-state-body" style="height:980px;width:780px"><div class="flowcraft-wire-frame" data-fidelity="hi" style="width:480px;height:640px">
+    <div class="flowcraft-wire-chrome" style="right:15px">https://app.example.com/assistant</div>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="panel" data-fill="layer-1" data-radius="none" style="left:0px;top:52px;width:480px;height:588px"></span>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="header" data-fill="basement" data-radius="none" style="left:0px;top:52px;width:480px;height:52px"></span>
+    <p class="flowcraft-hifi-text" data-part="header-title" data-type="h6m" style="left:20px;top:68px;width:300px;height:20px">Assistant</p>
+    <span class="flowcraft-hifi-divider" data-part="header-divider" style="left:0px;top:103px;width:480px;height:1px"></span>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="user-msg" data-fill="neutral-weak" style="left:176px;top:124px;width:288px;height:44px"></span>
+    <p class="flowcraft-hifi-text" data-part="user-msg-text" data-type="body4" style="left:192px;top:136px;width:256px;height:20px">What does this spec mean</p>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="reply" data-fill="basement" style="left:16px;top:184px;width:320px;height:40px"></span>
+    <p class="flowcraft-hifi-text" data-part="reply-text" data-tone="muted" data-type="body4" style="left:32px;top:194px;width:288px;height:20px">Looking that up…</p>
+    <span class="flowcraft-hifi-composer" data-part="composer" data-state="generating" style="left:16px;top:556px;width:448px;height:48px"><span class="flowcraft-hifi-composer-field"><span>Type a message…</span><span class="flowcraft-hifi-composer-actions"><span class="flowcraft-hifi-icon" data-part="action:attach" data-icon="attach" title="attach"></span><span class="flowcraft-hifi-icon" data-part="action:voice" data-icon="voice" title="voice"></span><span class="flowcraft-hifi-stop" data-part="stop" role="img" aria-label="Stop generating"></span></span></span></span>
+    
+  </div>
+    <svg class="flowcraft-annotation-leader" width="780" height="980" aria-hidden="true"><g data-kind="note" data-note="0" data-target="composer"><circle cx="469" cy="580" r="3"/><path d="M469,580 L490,580 L490,580 L520,580" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="note" data-note="0" style="position:absolute;left:520px;top:552px"><span class="flowcraft-annotation-chip">UX Note</span><div><p>This is the state reviewers most often see drawn as disabled. Disabled and generating share an inert field, so the stop control is the only thing that distinguishes them on screen.</p></div></article><article class="flowcraft-annotation-card" data-kind="interaction" data-note="1" style="position:absolute;left:520px;top:756px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>Send is replaced by stop, not greyed out. A greyed send says the user may not send; stop says something is running and can be ended. Only one of those is true here, and only one offers a way out.</p></div></article></div>
+</article><article class="flowcraft-wire-state" data-source-node-id="X1">
+  <header class="flowcraft-wire-state-label" data-outcome="fail">Fail Mode: the product has switched input off</header>
+  <div class="flowcraft-wire-state-body" style="height:922px;width:780px"><div class="flowcraft-wire-frame" data-fidelity="hi" style="width:480px;height:640px">
+    <div class="flowcraft-wire-chrome" style="right:15px">https://app.example.com/assistant</div>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="panel" data-fill="layer-1" data-radius="none" style="left:0px;top:52px;width:480px;height:588px"></span>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="header" data-fill="basement" data-radius="none" style="left:0px;top:52px;width:480px;height:52px"></span>
+    <p class="flowcraft-hifi-text" data-part="header-title" data-type="h6m" style="left:20px;top:68px;width:300px;height:20px">Assistant</p>
+    <span class="flowcraft-hifi-divider" data-part="header-divider" style="left:0px;top:103px;width:480px;height:1px"></span>
+    <span class="flowcraft-hifi-el flowcraft-hifi-surface" data-part="user-msg" data-fill="neutral-weak" style="left:176px;top:124px;width:288px;height:44px"></span>
+    <p class="flowcraft-hifi-text" data-part="user-msg-text" data-type="body4" style="left:192px;top:136px;width:256px;height:20px">What does this spec mean</p>
+    <span class="flowcraft-hifi-composer" data-part="composer" data-state="disabled" style="left:16px;top:540px;width:448px;height:84px"><span class="flowcraft-hifi-composer-field"><span>Type a message…</span><span class="flowcraft-hifi-composer-actions"><span class="flowcraft-hifi-icon" data-part="action:attach" data-icon="attach" title="attach"></span><span class="flowcraft-hifi-icon" data-part="action:voice" data-icon="voice" title="voice"></span></span></span><span class="flowcraft-hifi-composer-terms" data-part="terms">Assistant terms of service</span></span>
+    
+  </div>
+    <svg class="flowcraft-annotation-leader" width="780" height="922" aria-hidden="true"><g data-kind="interaction" data-note="0" data-target="composer"><circle cx="469" cy="582" r="3"/><path d="M469,582 L490,582 L490,582 L520,582" fill="none"/></g></svg>
+    <article class="flowcraft-annotation-card" data-kind="interaction" data-note="0" style="position:absolute;left:520px;top:554px"><span class="flowcraft-annotation-chip">Interaction</span><div><p>Everything in the field goes inert and no stop is offered, because nothing is running. This is the only state where an inert composer is the truth.</p></div></article><article class="flowcraft-annotation-card" data-kind="content" data-note="1" style="position:absolute;left:520px;top:738px"><span class="flowcraft-annotation-chip">Content</span><div><p>A standing terms line is furniture the product carries, so it sits outside the field and stays legible while the field is inert.</p></div></article></div>
+</article></div></section>
+<section class="section-card"><h2>What became UI — and what did not</h2><p class="hint">系統節點不會變成 wireframe 狀態；它們只以 annotation 或實作參考的形式存在。</p>
+<div class="mapping"><div><h3>User-visible UI</h3><ul><li>Empty composer, no send control</li><li>Typed text, send live</li><li>Generating, stop in place of send</li><li>Input switched off, nothing running</li></ul></div><div><h3>Background only</h3><ul><li>Open the panel with an empty thread</li><li>Accept the keystrokes</li><li>Request the reply</li></ul></div><div><h3>Explicitly out of Flow 1</h3><ul><li>The reply itself, and how it is grounded</li><li>Attachment and voice capture</li><li>Anything the assistant is embedded in</li></ul></div></div></section>
+</main><script>(function(){
+  var LANE=10,STEP=9,CHIP=28;
+  function box(el,frame){var r=el.getBoundingClientRect(),f=frame.getBoundingClientRect();
+    return {x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height};}
+  // Distance from a dot to an axis-aligned segment. A leader may not run over
+  // another leader's dot: the dot is the one part of an annotation that says
+  // which component it belongs to, and a line passing through it claims that
+  // component for a second note.
+  function near(seg,p){
+    var x0=Math.min(seg[0].x,seg[1].x),x1=Math.max(seg[0].x,seg[1].x);
+    var y0=Math.min(seg[0].y,seg[1].y),y1=Math.max(seg[0].y,seg[1].y);
+    var cx=Math.max(x0,Math.min(p.x,x1)),cy=Math.max(y0,Math.min(p.y,y1));
+    return Math.abs(p.x-cx)<4&&Math.abs(p.y-cy)<4;}
+  function overDot(pts,dots,self){var ss=segs(pts);
+    for(var i=0;i<dots.length;i++){var d=dots[i];
+      if(Math.abs(d.x-self.x)<0.5&&Math.abs(d.y-self.y)<0.5)continue;
+      for(var j=0;j<ss.length;j++)if(near(ss[j],d))return true;}
+    return false;}
+  function segs(p){var s=[];for(var i=1;i<p.length;i++)s.push([p[i-1],p[i]]);return s;}
+  Array.prototype.forEach.call(document.querySelectorAll('.flowcraft-wire-state'),function(state){
+    var frame=state.querySelector('.flowcraft-wire-frame');
+    var svg=state.querySelector('.flowcraft-annotation-leader');
+    if(!frame||!svg)return;
+    var groups=Array.prototype.slice.call(svg.querySelectorAll('g[data-target]'));
+    var items=[];
+    groups.forEach(function(g){
+      var id=g.getAttribute('data-target');if(!id)return;
+      var card=state.querySelector('.flowcraft-annotation-card[data-note="'+g.getAttribute('data-note')+'"]');
+      if(!card)return;
+      var found=Array.prototype.slice.call(state.querySelectorAll('[data-part]')).filter(function(el){
+        return el.getAttribute('data-part')===id;});
+      if(!found.length)return;
+      var circle=g.querySelector('circle');
+      var was={x:parseFloat(circle.getAttribute('cx')),y:parseFloat(circle.getAttribute('cy'))};
+      // Several elements can answer to one name — a context chip appears both in
+      // the thread and in the composer. The generator's estimate says which one
+      // the note meant, so take the match nearest to it.
+      var el=found.reduce(function(best,cand){
+        var b=box(cand,frame),bb=box(best,frame);
+        var dc=Math.abs(b.y+b.h/2-was.y),db=Math.abs(bb.y+bb.h/2-was.y);
+        return dc<db?cand:best;});
+      var b=box(el,frame);
+      items.push({g:g,circle:circle,path:g.querySelector('path'),card:card,part:id,
+        x:b.x+b.w,y:b.y+b.h/2,cy:b.y+b.h/2,h:b.h,
+        cardY:box(card,frame).y+CHIP,railX:box(card,frame).x});
+    });
+    // Several notes about one element would otherwise start from one identical
+    // point and run the same first leg, drawing one line where there are three.
+    // They fan along that element's own edge, within its height.
+    var groups={};
+    items.forEach(function(it){(groups[it.part]=groups[it.part]||[]).push(it);});
+    Object.keys(groups).forEach(function(k){
+      var g=groups[k];if(g.length<2)return;
+      var step=Math.min(14,Math.max(6,(g[0].h-8)/(g.length-1)));
+      g.forEach(function(it,i){it.y=it.cy+(i-(g.length-1)/2)*step;});
+    });
+    // A control can be both what a note is about and what carries the user to
+    // the next state — the consent button is both. Both marks belong there, but
+    // on the same pixel they read as one, so the annotation dot steps aside
+    // along the control's own edge and the transition keeps the exact point.
+    var tDots=[];
+    Array.prototype.forEach.call(document.querySelectorAll('.flowcraft-wire-transition-dot'),function(c){
+      var r=c.getBoundingClientRect(),f=frame.getBoundingClientRect();
+      tDots.push({x:r.left+r.width/2-f.left,y:r.top+r.height/2-f.top});
+    });
+    items.forEach(function(it){
+      tDots.forEach(function(d){
+        if(Math.abs(d.x-it.x)>=7||Math.abs(d.y-it.y)>=7)return;
+        // The dot stays exactly on the control: that is the mark saying which
+        // control the note is about, and moving it off would cost more than the
+        // overlap. The line steps off the transition's height instead, right at
+        // the edge — a selected bar is 14px tall, so there is no room to fan
+        // along it, and without this the two run together for the width of the
+        // gutter and read as one line.
+        it.dy=(it.cardY>=it.y)?9:-9;
+      });
+    });
+    // The cards are restacked in the order their subjects actually appear down
+    // the frame. Ordering them by the generator's estimate is what forced most
+    // crossings: where a card sat above another whose subject was higher, no
+    // routing could keep the two leaders apart — the crossing was topological,
+    // not a matter of picking better columns. Cards with no subject keep to the
+    // bottom as state-level commentary.
+    var cards=Array.prototype.slice.call(state.querySelectorAll('.flowcraft-annotation-card'));
+    var order=cards.map(function(card){
+      var it=items.filter(function(i){return i.card===card;})[0];
+      return {card:card,y:it?it.y:Infinity,h:card.getBoundingClientRect().height};
+    }).sort(function(a,b){return a.y-b.y;});
+    var cursor=0;
+    order.forEach(function(row){
+      var top=Math.max(cursor,row.y===Infinity?cursor:row.y-CHIP);
+      row.card.style.top=top+'px';
+      cursor=top+row.h+18;
+    });
+    var body=state.querySelector('.flowcraft-wire-state-body');
+    if(body&&cursor>parseFloat(body.style.height||0))body.style.height=cursor+'px';
+    items.forEach(function(it){it.cardY=box(it.card,frame).y+CHIP;});
+    // Which column a leader bends in is decided by how far down its card sits,
+    // not by the order the notes were written, and not by searching.
+    //
+    // Every leader runs a horizontal leg from its own column out to the rail. A
+    // leader whose card is lower has to get past all of those legs on its way
+    // down, so an outer column makes it cross each one; searching correctly
+    // refuses to move it and leaves it sharing the innermost column with its
+    // neighbours, which draws several leaders as one line.
+    //
+    // Innermost-for-lowest nests the runs instead. Because the cards are stacked
+    // in subject order, card order and subject order agree, so each leader's
+    // vertical stays to the left of every card leg it passes and to the right of
+    // every leader below it. No two share a column and none of them cross.
+    items.sort(function(a,b){return b.cardY-a.cardY;});
+    var lane=frame.getBoundingClientRect().width+LANE;
+    var dots=items.map(function(it){return {x:it.x,y:it.y};});
+    // The zone ends where the generator's reserved transition lane begins. A
+    // nudge that runs past it puts a leader on the column the transition riser
+    // uses, and the two are then drawn as one line for the height of the state —
+    // which is the collision the reserved lane exists to prevent.
+    var maxBx=lane+Math.max(0,items.length-1)*STEP;
+    items.forEach(function(it,i){
+      var bx=lane+i*STEP,pts;
+      var build=function(){var at=it.y+(it.dy||0);
+        return (it.dy?[{x:it.x,y:it.y},{x:it.x,y:at}]:[{x:it.x,y:it.y}])
+          .concat([{x:bx,y:at},{x:bx,y:it.cardY},{x:it.railX,y:it.cardY}]);};
+      pts=build();
+      for(var n=0;n<6&&overDot(pts,dots,it);n+=1){
+        bx+=(bx+STEP<=maxBx)?STEP:-STEP;
+        pts=build();
+      }
+      it.circle.setAttribute('cx',it.x);it.circle.setAttribute('cy',it.y);
+      it.path.setAttribute('d','M'+pts.map(function(p){return p.x+','+p.y;}).join(' L'));
+    });
+  });
+})();</script></body></html>

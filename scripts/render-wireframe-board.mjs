@@ -6,17 +6,62 @@ import { fileURLToPath } from 'node:url';
 // references/formal-wireframe-visual-spec.md. Styling comes from the design
 // system stylesheet — this script places content, it does not restyle it.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [, , boardArg, flowArg, outputArg] = process.argv;
-if (!boardArg) { console.error('Usage: node scripts/render-wireframe-board.mjs <board.json> [flow.html] [output.html]'); process.exit(1); }
+const argv = process.argv.slice(2);
+// `--tokens-dir` is pulled out before the positional arguments are read, so it
+// can be passed anywhere on the line.
+const flagAt = argv.indexOf('--tokens-dir');
+const tokensDirFlag = flagAt === -1 ? undefined : argv[flagAt + 1];
+if (flagAt !== -1) argv.splice(flagAt, 2);
+const [boardArg, flowArg, outputArg] = argv;
+if (!boardArg) { console.error('Usage: node scripts/render-wireframe-board.mjs <board.json> [flow.html] [output.html] [--tokens-dir <dir>]'); process.exit(1); }
 
 const board = JSON.parse(await readFile(resolve(boardArg), 'utf8'));
 const output = resolve(outputArg || resolve(boardArg).replace(/\.board\.json$/i, '.html'));
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
-const SYSTEM_CSS = (await Promise.all([
+// Two fidelities, one review scaffold. Low-fi is the default and the one the
+// visual spec describes: bars on bands, no copy, arguments about structure. A
+// board may instead ask for `fidelity: "hi"` and draw the product's real
+// interface — the right choice when the question is whether a flow belongs in
+// this product at all, which a grey diagram cannot answer.
+//
+// Everything outside the frame is identical either way: state labels,
+// transitions, annotation cards and leaders do the reviewing, and they are
+// driven by element coordinates that both fidelities declare the same way.
+const HI_FI = board.fidelity === 'hi';
+// A hi-fi frame is a real viewport, because type has to be at real size to be
+// judged. 1440×900 with the CMS's fixed 280 px rail is a viewport the product
+// actually has; a scaled-down 1920 would put 14 px labels at 4 px and the board
+// would be a picture of an interface rather than the interface.
+const HI_FRAME = { width: 1440, height: 900, ...(board.frame || {}) };
+
+// A product palette does not live in this repository — Flowcraft is a system,
+// not one company's brand. A board *names* the token set it needs and the
+// renderer resolves it from the tokens directory. Naming rather than pathing
+// keeps the board portable: the same file renders wherever that palette is
+// kept, and the board records the dependency either way.
+const TOKENS_DIR = resolve(root, tokensDirFlag || process.env.FLOWCRAFT_TOKENS_DIR || 'product-tokens');
+
+/** The product palette, layered after the contract so it overrides the
+ *  unbranded defaults. A board that names a set which is not there fails loudly:
+ *  rendering it in placeholder greys would look like a design decision. */
+async function productTokens() {
+  if (!board.tokens) return '';
+  try {
+    return await readFile(resolve(TOKENS_DIR, `${board.tokens}.css`), 'utf8');
+  } catch {
+    throw new Error(`This board asks for the "${board.tokens}" token set, which is not in ${TOKENS_DIR}. Product palettes are kept outside this repository — point at yours with --tokens-dir or FLOWCRAFT_TOKENS_DIR.`);
+  }
+}
+
+// The hi-fi layer and its contract are only inlined into a board that asks for
+// them. A low-fi page carrying six hundred lines of rules it never matches is
+// weight in every artifact for the benefit of none of them.
+const SYSTEM_CSS = [...(await Promise.all([
   'tokens/colors.css', 'tokens/typography.css', 'tokens/spacing.css', 'tokens/layout.css', 'tokens/effects.css',
   'styles/formal-flow.css', 'styles/formal-wireframe.css',
-].map(file => readFile(resolve(root, file), 'utf8')))).join('\n');
+  ...(HI_FI ? ['tokens/hifi-contract.css', 'styles/hifi-wireframe.css'] : []),
+].map(file => readFile(resolve(root, file), 'utf8')))), await productTokens()].join('\n');
 
 // The formal flow for this board is not redrawn here. It is lifted from the
 // generated flow page so the diagram beside the wireframes is provably the same
@@ -50,7 +95,30 @@ function hasRail(state) {
   return pageFor(state).rail !== false;
 }
 
+/** Every positioned box on a page, whichever list it was declared in. Both
+ *  fidelities place content by absolute coordinate, so annotation anchors and
+ *  transition origins resolve the same way and a board can be converted from
+ *  one fidelity to the other without re-aiming a single note. */
+function boxesOf(page) {
+  return [...hiFiContent(page), ...(page.bars || []), ...(page.bands || [])];
+}
+
+/** A hi-fi page is declared in two parts. `chrome` is the application shell —
+ *  the nav rail and header that are identical on every state — and `elements`
+ *  is what the state is actually about. Splitting them means a state overrides
+ *  its content without restating the shell, and `pageFor`'s shallow merge then
+ *  does the right thing: a state that genuinely changes the shell overrides
+ *  `chrome` too, and says so by doing it. */
+function hiFiContent(page) {
+  return [...(page.chrome || []), ...(page.elements || [])];
+}
+
+function frameHeight(state) {
+  return pageFor(state).height || (HI_FI ? HI_FRAME.height : 698);
+}
+
 function frame(state) {
+  if (HI_FI) return hiFiFrame(state);
   const page = pageFor(state);
   const barById = new Map(page.bars.map(bar => [bar.id, bar]));
   const selected = new Set(state.selections || []);
@@ -100,6 +168,108 @@ function frame(state) {
     <div class="flowcraft-wire-title">${escape(page.title)}</div>
     ${bars}${selections}${invalid}${scroll}${trigger}
     ${edge}
+  </div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Hi-fi frame
+// ---------------------------------------------------------------------------
+
+/** One positioned element. `as` names the component it stands for; the styling
+ *  is entirely in `styles/hifi-wireframe.css` so this function places content
+ *  and never decides what it looks like. `data-part` is what both the
+ *  annotation re-anchoring script and the transition origins resolve against,
+ *  so every element carries it. */
+function hiFiElement(element) {
+  const { id, x, y, width, height, as = 'surface', text = '', icon } = element;
+  const at = `left:${x}px;top:${y}px;width:${width}px;height:${height}px`;
+  const part = `data-part="${escape(id)}"`;
+  // Attributes a board sets straight through to a CSS selector. Listing them
+  // rather than spreading the element keeps `x`/`y`/`as` out of the markup and
+  // makes an unsupported key visible as a missing style instead of a silent
+  // pass-through.
+  const flag = (name, key = name) => (element[key] === undefined ? '' : ` data-${name}="${escape(element[key])}"`);
+  const common = `${flag('tone')}${flag('variant')}${flag('fill')}${flag('outline')}${flag('elevation')}${flag('radius')}${flag('border')}${flag('state')}${flag('disabled')}${flag('selected')}${flag('checked')}${flag('kind')}${flag('dim')}${flag('align')}${flag('wrap')}${flag('type')}`;
+  const label = escape(text);
+  // An icon is named, not drawn. The set is a closed list of 413 exports and
+  // this renderer does not ship the artwork, so the slot carries the real
+  // export name for engineering and no icon is invented to fill a picture.
+  const iconSlot = icon
+    ? `<span class="flowcraft-hifi-icon" data-icon="${escape(icon)}" title="${escape(icon)}" style="position:relative;left:0;top:0;width:${element.iconSize || 20}px;height:${element.iconSize || 20}px;flex:none"${flag('tone')}></span>`
+    : '';
+
+  switch (as) {
+    case 'text':
+      return `<p class="flowcraft-hifi-text" ${part}${common} style="${at}">${label}</p>`;
+    case 'button':
+      return `<span class="flowcraft-hifi-button" ${part}${common} style="${at}" role="button">${iconSlot}${label}</span>`;
+    case 'tag':
+      return `<span class="flowcraft-hifi-tag" ${part}${common} style="${at}">${element.dot ? '<i></i>' : ''}${iconSlot}${label}</span>`;
+    case 'input':
+      return `<span class="flowcraft-hifi-input" ${part}${common} style="${at}">${iconSlot}${label}</span>`;
+    case 'icon':
+      return `<span class="flowcraft-hifi-icon" ${part}${common} style="${at}" title="${escape(icon || id)}" data-icon="${escape(icon || '')}"></span>`;
+    case 'thumb':
+      return `<span class="flowcraft-hifi-thumb" ${part}${common} style="${at}"><span></span></span>`;
+    case 'progress':
+      return `<span class="flowcraft-hifi-progress" ${part}${common} style="${at}"><span style="width:${element.value ?? 0}%"></span></span>`;
+    case 'check':
+      return `<span class="flowcraft-hifi-check" ${part}${common} style="${at}"></span>`;
+    // The composer's four states look nearly identical and mean entirely
+    // different things, so a board declares which one it is drawing rather than
+    // leaving a reviewer to infer it from whether an icon is grey. `generating`
+    // is the one that gets drawn wrong: it swaps send for stop instead of
+    // grey-ing send out, because a busy product still owes the user a way out.
+    case 'composer': {
+      const composerState = element.state || 'idle';
+      const slots = (element.actions || []).map(name =>
+        `<span class="flowcraft-hifi-icon" data-part="action:${escape(name)}" data-icon="${escape(name)}" title="${escape(name)}"></span>`).join('');
+      const send = composerState === 'generating'
+        ? '<span class="flowcraft-hifi-stop" data-part="stop" role="img" aria-label="Stop generating"></span>'
+        : composerState === 'typing'
+          ? `<span class="flowcraft-hifi-icon" data-part="send" data-icon="${escape(element.sendIcon || 'send')}" title="${escape(element.sendIcon || 'send')}"></span>`
+          : '';
+      const caret = composerState === 'typing' ? '<i class="flowcraft-hifi-caret"></i>' : '';
+      const terms = element.terms
+        ? `<span class="flowcraft-hifi-composer-terms" data-part="terms">${escape(element.terms)}</span>`
+        : '';
+      return `<span class="flowcraft-hifi-composer" ${part}${common} style="${at}"><span class="flowcraft-hifi-composer-field"><span>${label}${caret}</span><span class="flowcraft-hifi-composer-actions">${slots}${send}</span></span>${terms}</span>`;
+    }
+    case 'divider':
+      return `<span class="flowcraft-hifi-divider" ${part}${common} style="${at}"></span>`;
+    case 'avatar':
+      return `<span class="flowcraft-hifi-avatar" ${part}${common} style="${at}">${label}</span>`;
+    default:
+      return `<span class="flowcraft-hifi-el flowcraft-hifi-surface" ${part}${common} style="${at}"></span>`;
+  }
+}
+
+function hiFiFrame(state) {
+  const page = pageFor(state);
+  const elements = hiFiContent(page);
+  const byId = new Map(boxesOf(page).map(box => [box.id, box]));
+  const width = HI_FRAME.width;
+  const height = frameHeight(state);
+
+  // At hi-fi the selection outline sits *outside* the element's own box rather
+  // than washing over it. A translucent blue fill is legible over grey bars and
+  // illegible over a real interface that is already blue — and it would tint
+  // the very thing the board is pointing at.
+  // The standoff is what keeps a highlight from reading as a field: a mark that
+  // hugs a line of text at 4 px is the shape of a focused input in this
+  // product. It scales with the subject — a whole card needs no more room than
+  // it already has, a 20 px text run needs the ring clear of its glyphs.
+  const marks = (ids, className) => (ids || []).map(id => {
+    const box = byId.get(id);
+    if (!box) throw new Error(`Unknown ${className} target ${id} on state ${state.sourceNodeId}`);
+    const pad = box.height > 48 ? 5 : 8;
+    return `<span class="${className}" style="left:${box.x - pad}px;top:${box.y - pad}px;width:${box.width + pad * 2}px;height:${box.height + pad * 2}px"></span>`;
+  }).join('');
+
+  return `<div class="flowcraft-wire-frame" data-fidelity="hi" style="width:${width}px;height:${height}px">
+    <div class="flowcraft-wire-chrome" style="right:15px">${escape(page.url)}</div>
+    ${elements.map(hiFiElement).join('\n    ')}
+    ${marks(state.selections, 'flowcraft-wire-selection')}${marks(state.invalid, 'flowcraft-wire-invalid')}
   </div>`;
 }
 
@@ -276,6 +446,7 @@ const FRAME_WIDTH = 619, PAGE_WIDTH = 567, FRAME_WIDTH_EXPANDED = 861;
  *  top of it. A dot dropped in the middle of a component covers the very thing
  *  the note is describing, and the reader loses both. */
 function frameWidth(state) {
+  if (HI_FI) return HI_FRAME.width;
   if (state.panel) return FRAME_WIDTH_EXPANDED;
   return hasRail(state) ? FRAME_WIDTH : PAGE_WIDTH;
 }
@@ -320,7 +491,7 @@ function panelParts(state) {
 
 function targetPoint(state, id) {
   const width = frameWidth(state);
-  if (id === 'rail') return state.panel ? panelParts(state).header : { x: width - 6, y: 349 };
+  if (id === 'rail') return state.panel ? panelParts(state).header : { x: width - 6, y: frameHeight(state) / 2 };
   if (state.panel) {
     const parts = panelParts(state);
     if (id === 'panel') return parts.header;
@@ -353,11 +524,8 @@ function targetPoint(state, id) {
     const left = right - actions.length * 58 + index * 58;
     return { x: left + 58, y: anchor.y - 25 };
   }
-  const bar = pageFor(state).bars.find(item => item.id === id);
-  if (bar) return edgeOf(bar);
-  const band = pageFor(state).bands.find(item => item.id === id);
-  if (band) return edgeOf(band);
-  return null;
+  const box = boxesOf(pageFor(state)).find(item => item.id === id);
+  return box ? edgeOf(box) : null;
 }
 
 // Cards are placed against the thing they describe rather than stacked in
@@ -421,7 +589,7 @@ function annotations(state) {
     const path = `M${note.point.x},${note.point.y} L${bendX},${note.point.y} L${bendX},${cardY} L${railX},${cardY}`;
     return `<g data-kind="${escape(note.kind)}" data-note="${index}" data-target="${escape(PART_ALIAS[note.target] || note.target || '')}"><circle cx="${note.point.x}" cy="${note.point.y}" r="3"/><path d="${path}" fill="none"/></g>`;
   }).join('');
-  const height = Math.max(pageFor(state).height || 698, cursor);
+  const height = Math.max(frameHeight(state), cursor);
   return { cards, leaders, height, width: railX + CARD_WIDTH, leaderZone, railX };
 }
 
@@ -586,7 +754,7 @@ const indexOfState = new Map(board.states.map((state, index) => [state.sourceNod
  *  and placeholder bars are scenery; these carry meaning. */
 function obstacles(state) {
   const boxes = [];
-  const barById = new Map(pageFor(state).bars.map(bar => [bar.id, bar]));
+  const barById = new Map(boxesOf(pageFor(state)).map(box => [box.id, box]));
   for (const id of state.selections || []) {
     const bar = barById.get(id);
     if (bar) boxes.push({ x: bar.x - 3, y: bar.y - 5, width: bar.width + 6, height: bar.height + 10 });
@@ -604,7 +772,15 @@ function obstacles(state) {
     const bar = barById.get(id);
     if (bar) boxes.push({ x: bar.x - 5, y: bar.y - 5, width: bar.width + 10, height: bar.height + 10 });
   }
-  if (state.panel) boxes.push({ x: P.x, y: 0, width: P.width, height: pageFor(state).height || 698 });
+  if (state.panel) boxes.push({ x: P.x, y: 0, width: P.width, height: frameHeight(state) });
+  if (HI_FI) {
+    // At hi-fi the whole frame is content, so counting every element would tie
+    // every route against every other. What still carries meaning is what the
+    // board has marked plus the chrome — the same rule as low-fi, applied to
+    // the elements this fidelity actually has.
+    boxes.push({ x: 15, y: 14, width: HI_FRAME.width - 30, height: 28 });
+    return boxes;
+  }
   boxes.push({ x: 15, y: 17, width: 320, height: 21 });   // address pill copy
   boxes.push({ x: 30, y: 45, width: 300, height: 26 });   // page title
   return boxes;
@@ -639,7 +815,7 @@ function transitions() {
     const source = indexOfState.get(state.from.state);
     if (source === undefined) throw new Error(`Unknown transition source ${state.from.state}`);
     const sourceState = board.states[source];
-    const origin = targetPoint(sourceState, state.from.via) || { x: frameWidth(sourceState), y: 349 };
+    const origin = targetPoint(sourceState, state.from.via) || { x: frameWidth(sourceState), y: frameHeight(sourceState) / 2 };
     return [{
       state, source: sourceState, label: state.from.label,
       origin, sx: stateX[source] + origin.x, sy: origin.y,
