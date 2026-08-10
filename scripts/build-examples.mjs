@@ -29,6 +29,16 @@ export const EXAMPLES = [{
     { board: 'examples/expense-claim.board.json', output: 'examples/expense-claim.html' },
   ],
 }, {
+  // The hi-fi fidelity, drawn with no product palette at all — it renders on
+  // `tokens/hifi-contract.css` alone. If a hi-fi component ever starts
+  // depending on one company's brand, this example breaks before any product
+  // board does. It is also the reference for the composer's four states.
+  source: 'examples/assistant-composer-flows.md',
+  stem: 'examples/assistant-composer-flows',
+  boards: [
+    { board: 'examples/assistant-composer.board.json', output: 'examples/assistant-composer.html' },
+  ],
+}, {
   // The current Selection-to-AIA scope, kept alongside the superseded framing
   // above so both the one-click and the earlier two-entry design stay buildable.
   source: 'examples/selection-explain-flows.md',

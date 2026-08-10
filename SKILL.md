@@ -17,6 +17,8 @@ Place only visible actions and feedback in the user lane. Put automatic routing,
 
 For wireframes, follow `references/formal-wireframe-visual-spec.md`. Show every required state directly on one left-to-right board, label each state with the condition that produced it and the flow node it came from, outline fail modes in black, and anchor contextual triggers to the content they act on rather than to the frame.
 
+Low fidelity is the default. When the product has a shipped design system and the question is whether the flow belongs in that product at all, set `fidelity: "hi"` on the board and read `references/hifi-wireframe.md` first. Draw only from the product's tokens and its closed icon list — never invent a colour or an icon to complete a picture, and record any gap you hit in a `UX Note` instead of smoothing it over.
+
 Never write project copy into the renderer. A board supplies its own words under `copy` — the context label, the panel title, the composer placeholder, and any standing disclaimer. A message that sets `disclaimer: true` with no `copy.disclaimer` is an error, not a cue to reuse another product's sentence.
 
 A board's `page` is the default screen; any state may override it to draw a different one. Products with no side panel set `page.rail: false` so no edge is reserved — reserving one silently proposes a panel the product does not have.

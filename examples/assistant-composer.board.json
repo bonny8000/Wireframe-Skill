@@ -1,0 +1,132 @@
+{
+  "version": "1.0",
+  "fidelity": "hi",
+  "frame": { "width": 480, "height": 640 },
+  "flowId": "flow-1-ask-the-assistant-a-question-1",
+  "title": "Flow 1: Ask the assistant a question",
+  "lede": "The four composer states, drawn at hi-fi with no product palette at all. This board renders on tokens/hifi-contract.css alone — if the hi-fi components ever start depending on one company's brand, this is the example that breaks. It is also the reference for the distinction reviewers ask about most: generating is not disabled.",
+  "page": {
+    "rail": false,
+    "url": "https://app.example.com/assistant",
+    "title": "Assistant",
+    "chrome": [
+      { "id": "panel", "as": "surface", "x": 0, "y": 52, "width": 480, "height": 588, "fill": "layer-1", "radius": "none" },
+      { "id": "header", "as": "surface", "x": 0, "y": 52, "width": 480, "height": 52, "fill": "basement", "radius": "none" },
+      { "id": "header-title", "as": "text", "x": 20, "y": 68, "width": 300, "height": 20, "text": "Assistant", "type": "h6m" },
+      { "id": "header-divider", "as": "divider", "x": 0, "y": 103, "width": 480, "height": 1 }
+    ]
+  },
+  "states": [
+    {
+      "sourceNodeId": "R1",
+      "label": "Nothing typed yet",
+      "outcome": "happy",
+      "page": {
+        "elements": [
+          { "id": "empty-hint", "as": "text", "x": 20, "y": 130, "width": 440, "height": 22, "text": "Ask about anything on this page.", "type": "body4", "tone": "muted" },
+          { "id": "composer", "as": "composer", "x": 16, "y": 556, "width": 448, "height": 48, "text": "Type a message…", "state": "idle", "actions": ["attach", "voice"] }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "composer",
+          "body": "With nothing typed there is no send control at all, rather than a greyed one. A control that is present but inert invites a press and answers it with nothing."
+        }
+      ]
+    },
+    {
+      "sourceNodeId": "R2",
+      "label": "The user has typed something",
+      "outcome": "happy",
+      "page": {
+        "elements": [
+          { "id": "empty-hint", "as": "text", "x": 20, "y": 130, "width": 440, "height": 22, "text": "Ask about anything on this page.", "type": "body4", "tone": "muted" },
+          { "id": "composer", "as": "composer", "x": 16, "y": 556, "width": 448, "height": 48, "text": "What does this spec mean", "state": "typing", "actions": ["attach", "voice"] }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "send",
+          "body": "Send appears only once there is something to send, and it appears live. Its arrival is the feedback that the message is ready."
+        },
+        {
+          "kind": "note",
+          "target": "composer",
+          "body": "Typed text carries body ink and the caret; the placeholder state carries neither. Those two marks are the whole visible difference between the first two states, which is why both are drawn."
+        }
+      ],
+      "from": { "state": "R1", "via": "composer", "label": "Type a question" }
+    },
+    {
+      "sourceNodeId": "R3",
+      "label": "A reply is being generated",
+      "outcome": "happy",
+      "page": {
+        "elements": [
+          { "id": "user-msg", "as": "surface", "x": 176, "y": 124, "width": 288, "height": 44, "fill": "neutral-weak" },
+          { "id": "user-msg-text", "as": "text", "x": 192, "y": 136, "width": 256, "height": 20, "text": "What does this spec mean", "type": "body4" },
+          { "id": "reply", "as": "surface", "x": 16, "y": 184, "width": 320, "height": 40, "fill": "basement" },
+          { "id": "reply-text", "as": "text", "x": 32, "y": 194, "width": 288, "height": 20, "text": "Looking that up…", "type": "body4", "tone": "muted" },
+          { "id": "composer", "as": "composer", "x": 16, "y": 556, "width": 448, "height": 48, "text": "Type a message…", "state": "generating", "actions": ["attach", "voice"] }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "stop",
+          "body": "Send is replaced by stop, not greyed out. A greyed send says the user may not send; stop says something is running and can be ended. Only one of those is true here, and only one offers a way out."
+        },
+        {
+          "kind": "note",
+          "target": "composer",
+          "body": "This is the state reviewers most often see drawn as disabled. Disabled and generating share an inert field, so the stop control is the only thing that distinguishes them on screen."
+        }
+      ],
+      "from": { "state": "R2", "via": "send", "label": "Send" }
+    },
+    {
+      "sourceNodeId": "X1",
+      "label": "Fail Mode: the product has switched input off",
+      "outcome": "fail",
+      "page": {
+        "elements": [
+          { "id": "user-msg", "as": "surface", "x": 176, "y": 124, "width": 288, "height": 44, "fill": "neutral-weak" },
+          { "id": "user-msg-text", "as": "text", "x": 192, "y": 136, "width": 256, "height": 20, "text": "What does this spec mean", "type": "body4" },
+          { "id": "composer", "as": "composer", "x": 16, "y": 540, "width": 448, "height": 84, "text": "Type a message…", "state": "disabled", "actions": ["attach", "voice"], "terms": "Assistant terms of service" }
+        ]
+      },
+      "annotations": [
+        {
+          "kind": "interaction",
+          "target": "composer",
+          "body": "Everything in the field goes inert and no stop is offered, because nothing is running. This is the only state where an inert composer is the truth."
+        },
+        {
+          "kind": "content",
+          "target": "terms",
+          "body": "A standing terms line is furniture the product carries, so it sits outside the field and stays legible while the field is inert."
+        }
+      ]
+    }
+  ],
+  "mapping": {
+    "visible": [
+      "Empty composer, no send control",
+      "Typed text, send live",
+      "Generating, stop in place of send",
+      "Input switched off, nothing running"
+    ],
+    "background": [
+      "Open the panel with an empty thread",
+      "Accept the keystrokes",
+      "Request the reply"
+    ],
+    "outOfScope": [
+      "The reply itself, and how it is grounded",
+      "Attachment and voice capture",
+      "Anything the assistant is embedded in"
+    ]
+  }
+}

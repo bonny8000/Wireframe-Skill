@@ -1,0 +1,135 @@
+/* Hi-fi token contract.
+ *
+ * `styles/hifi-wireframe.css` draws the inside of a hi-fi frame entirely from
+ * the variables below. This file is the whole list, and it is the only place a
+ * hi-fi board's appearance is decided — the component layer names roles, never
+ * colours, so a product palette is a swap of this file and nothing else.
+ *
+ * The values here are deliberately unbranded greys. They exist so the layer is
+ * testable on its own and so a missing product palette is obvious rather than
+ * silently wrong: a board that renders in these colours has not been given a
+ * palette, and it looks like it. Do not tune them towards any product — that is
+ * what `product-tokens/<name>.css` is for.
+ *
+ * A product palette re-declares any subset of these in a later `:root` block.
+ * It must not add variables the layer does not read: a token nothing consumes
+ * is a value nobody is maintaining.
+ *
+ * The roles are named for what they do, not for where one design system happens
+ * to put them. `radius-control` and `radius-surface` are separate because the
+ * four ASUS sub-brands disagree — ROG squares its controls at 0, ASUS rounds
+ * them at 8, AIoT and ProArt at 4 — while all four keep a different radius on
+ * cards. A single `radius-small` token could not express that.
+ */
+:root{
+
+/* ---- ground ------------------------------------------------------------
+ * `basement` is the page behind everything; `layer-1` is what cards sit on.
+ * A dark product (ProArt) inverts these two and changes nothing else here,
+ * which is the test of whether the split is in the right place. */
+--hifi-bg-basement:#f4f4f5;
+--hifi-bg-layer-1:#ffffff;
+--hifi-bg-neutral-weak:#e4e4e7;
+
+/* ---- brand -------------------------------------------------------------- */
+--hifi-bg-brand-solid:#52525b;
+--hifi-bg-brand-weak:#f1f1f3;
+--hifi-fg-brand:#52525b;
+--hifi-fg-brand-contrast:#ffffff;
+--hifi-fg-link:#52525b;
+--hifi-stroke-brand:#52525b;
+--hifi-stroke-brand-weak:#c4c4cb;
+
+/* ---- ink ---------------------------------------------------------------- */
+--hifi-fg-neutral:#18181b;
+--hifi-fg-neutral-muted:#71717a;
+--hifi-fg-neutral-subtle:#a1a1aa;
+--hifi-fg-icon:#52525b;
+--hifi-fg-placeholder:#a1a1aa;
+
+/* ---- semantic tones ------------------------------------------------------
+ * Kept apart from brand: a product may restyle its brand freely, but positive
+ * still has to read as positive. */
+--hifi-fg-positive:#3f7d3f;
+--hifi-fg-critical:#b03030;
+--hifi-fg-warning:#96650f;
+--hifi-fg-informative:#4a6285;
+--hifi-fg-accent:#6b5aa6;
+--hifi-bg-positive-weak:#e6efe6;
+--hifi-bg-notice:#b03030;
+
+/* ---- disabled ------------------------------------------------------------
+ * Two different ideas, and boards confuse them. `fg-disabled` is ink on an
+ * inert control. The `disabled-*` trio is the alpha-of-the-live-colour
+ * treatment some systems require, where a disabled primary stays recognisably
+ * the primary rather than turning into a grey nobody chose. */
+--hifi-fg-disabled:#b3b3b3;
+--hifi-disabled-brand:#52525b4d;
+--hifi-disabled-surface:#7171710d;
+--hifi-disabled-content:#71717159;
+
+/* ---- fields --------------------------------------------------------------
+ * Separate from `layer-1` because an input is usually not the same ground as
+ * the card it sits on, and in a dark product it is lighter than its card
+ * rather than darker. */
+--hifi-field-bg:#f7f7f7;
+--hifi-field-border:#e7e7e7;
+
+/* ---- strokes ------------------------------------------------------------ */
+--hifi-stroke-weak:#d4d4d8;
+--hifi-stroke-subtle:#e4e4e7;
+
+/* ---- type ----------------------------------------------------------------
+ * Line-height is split Latin/CJK because a 繁中 label needs roughly 20% more
+ * vertical room than the same label in Latin. A layer that ships one figure
+ * clips one of the two languages. */
+--hifi-font:system-ui,-apple-system,'Segoe UI','Noto Sans TC','Microsoft JhengHei',sans-serif;
+--hifi-weight-regular:400;
+--hifi-weight-medium:500;
+--hifi-size-t1:12px;
+--hifi-size-t2:14px;
+--hifi-size-t3:16px;
+--hifi-size-t5:20px;
+--hifi-size-t6:24px;
+--hifi-lh-title-latin:1.25;
+--hifi-lh-title-cjk:1.5;
+--hifi-lh-body-latin:1.5;
+--hifi-lh-body-cjk:1.75;
+
+/* ---- radius --------------------------------------------------------------
+ * `control` is buttons, fields and chips; `surface` is cards and frames. They
+ * are separate because products disagree about controls while agreeing about
+ * cards. `pill` is the fully-round end state. */
+--hifi-radius-control:5px;
+--hifi-radius-surface:10px;
+--hifi-radius-pill:9999px;
+
+/* ---- spacing ------------------------------------------------------------ */
+--hifi-space-1:4px;
+--hifi-space-1-5:6px;
+--hifi-space-2:8px;
+--hifi-space-3:12px;
+--hifi-space-4:16px;
+--hifi-space-5:20px;
+
+/* ---- elevation -----------------------------------------------------------
+ * A product whose depth is carried by surface colour rather than shadow — most
+ * dark themes — sets these to `none` and raises `layer-1` instead. */
+--hifi-depth-1:0 1px 6px rgba(24,24,27,.08);
+--hifi-depth-1-2:2px 2px 8px rgba(24,24,27,.12);
+--hifi-depth-3:0 6px 20px rgba(24,24,27,.18);
+--hifi-depth-4:0 15px 50px rgba(24,24,27,.28);
+
+/* ---- board marks ---------------------------------------------------------
+ * The ring the board draws around what a state is about. It belongs to the
+ * review layer rather than to the product, but it has to sit legibly on the
+ * product's ground, so the palette gets to move it. */
+--hifi-mark-fill:rgba(82,82,91,.1);
+--hifi-mark-glow:rgba(82,82,91,.12);
+
+/* ---- transparency checkerboard -------------------------------------------
+ * For products whose output is an image with an alpha channel. Painting a
+ * transparent result on white makes it indistinguishable from its source. */
+--hifi-alpha-a:#ffffff;
+--hifi-alpha-b:#e9ebf0;
+}
