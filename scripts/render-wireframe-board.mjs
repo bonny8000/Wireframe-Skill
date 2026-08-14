@@ -310,6 +310,10 @@ const COPY = {
   panelTitle: 'Side panel',
   placeholder: 'Type a message…',
   dismissLabel: 'Clear selection',
+  stopLabel: 'Stop generating',
+  dropLabel: 'Remove from queue',
+  // `terms` has no default on purpose: a standing legal line is the project's,
+  // the same way `disclaimer` is. A board that wants one says so.
   ...(board.copy || {}),
 };
 
@@ -399,32 +403,67 @@ function panel(model) {
   //
   // Its acceptance row and primary action are fixed-height and pinned to the
   // foot, so a note can point at either one rather than at the block as a whole.
+  // A gate asks either for acceptance or for an answer, and the two are not the
+  // same control. `consent` + `action` is a statement to accept: one way on, and
+  // the way on stays inert until the box is ticked. `choices` is a question with
+  // two answers, where neither is the default and one of them ends the flow — an
+  // age check is the common case. Drawing a question as a statement would put a
+  // primary button on one of two equal answers and tell the user which to pick.
+  const gateChoices = (model.gate?.choices || []);
   const gate = model.gate ? `<div class="flowcraft-wire-gate" data-part="gate" data-follows-thread="${(model.messages || []).length ? 'true' : 'false'}">
     <span class="flowcraft-wire-gate-title">${escape(model.gate.title)}</span>
     <span class="flowcraft-wire-gate-body">${escape(model.gate.body)}</span>
-    <span class="flowcraft-wire-gate-consent" data-part="gate-consent" data-checked="${model.gate.checked ? 'true' : 'false'}"><span class="flowcraft-wire-gate-box"></span>${escape(model.gate.consent)}</span>
-    <span class="flowcraft-wire-gate-action" data-part="gate-action" data-enabled="${model.gate.checked ? 'true' : 'false'}">${escape(model.gate.action)}</span>
+    ${gateChoices.length
+      ? `<span class="flowcraft-wire-gate-choices" data-part="gate-choices">${gateChoices.map(choice =>
+          `<span class="flowcraft-wire-gate-choice" data-part="gate-choice:${escape(choice)}">${escape(choice)}</span>`).join('')}</span>`
+      : `<span class="flowcraft-wire-gate-consent" data-part="gate-consent" data-checked="${model.gate.checked ? 'true' : 'false'}"><span class="flowcraft-wire-gate-box"></span>${escape(model.gate.consent)}</span>
+    <span class="flowcraft-wire-gate-action" data-part="gate-action" data-enabled="${model.gate.checked ? 'true' : 'false'}">${escape(model.gate.action)}</span>`}
   </div>` : '';
 
   // `composer: false` is for a product that has no input at all. `'disabled'`
   // is a different claim: the input exists and the user can see it, but this
   // state cannot send. Removing it instead would show a panel the product does
   // not have, and a reviewer would read the missing input as a decision.
-  const composerMode = model.composer === false ? 'none' : model.composer === 'disabled' ? 'disabled' : 'enabled';
-  const composer = composerMode === 'none' ? '' : `<div class="flowcraft-wire-composer" data-part="composer" data-enabled="${composerMode === 'enabled'}">
+  // `generating` is the state that gets drawn wrong. It swaps send for **stop**
+  // rather than greying send out: a greyed send says *you may not send*, stop
+  // says *something is running and you can end it*, and only one of those is
+  // true while a reply streams. Drawn as disabled, the composer loses the only
+  // way out and tells the user the product is broken rather than busy.
+  const composerMode = model.composer === false ? 'none'
+    : model.composer === 'disabled' ? 'disabled'
+    : model.composer === 'generating' ? 'generating' : 'enabled';
+  const live = composerMode === 'enabled';
+  // Requests the user has queued behind the one running. Each carries its own
+  // remove control, because the queue is only honest if what was added can be
+  // taken back out — a queue the user cannot edit is a wait with extra steps.
+  const queue = (model.queue || []).length
+    ? `<div class="flowcraft-wire-queue" data-part="queue">${model.queue.map((item, index) =>
+        `<span class="flowcraft-wire-queued" data-part="queued:${index + 1}"><span class="flowcraft-wire-queued-mark">↳</span><span class="flowcraft-wire-queued-text">${escape(item)}</span><span class="flowcraft-wire-queued-drop" aria-label="${escape(COPY.dropLabel)}">🗑</span></span>`).join('')}</div>`
+    : '';
+  const control = composerMode === 'generating'
+    ? `<span class="flowcraft-wire-stop" data-part="stop" role="img" aria-label="${escape(COPY.stopLabel)}"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="6" height="6" rx="1"/></svg></span>`
+    : `<span class="flowcraft-wire-send" data-part="send" data-enabled="${live}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>`;
+  const composer = composerMode === 'none' ? '' : `<div class="flowcraft-wire-composer" data-part="composer" data-enabled="${live}" data-state="${composerMode}">
     ${model.context ? contextChip(model, true) : ''}
     ${model.composerText
       ? `<span class="flowcraft-wire-input">${escape(model.composerText)}</span>`
       : `<span class="flowcraft-wire-placeholder">${escape(model.placeholder || COPY.placeholder)}</span>`}
-    <span class="flowcraft-wire-send" data-enabled="${composerMode === 'enabled'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 3 8h3v6h4V8h3z"/></svg></span>
+    ${control}
   </div>`;
+  // A standing line the product carries under its input — terms, a service
+  // notice. It sits outside the field so it stays legible while the field is
+  // inert, and it is furniture rather than a message: it does not change with
+  // the state above it.
+  const terms = model.terms || COPY.terms
+    ? `<span class="flowcraft-wire-terms" data-part="terms">${escape(model.terms || COPY.terms)}</span>`
+    : '';
 
   const title = model.title || COPY.panelTitle;
   return `<aside class="flowcraft-wire-panel" data-part="rail" aria-label="${escape(title)}">
     <header class="flowcraft-wire-panel-header" data-part="panel">${escape(title)}</header>
     <div class="flowcraft-wire-panel-body">
       <div class="flowcraft-wire-messages" data-part="messages">${messages}</div>
-      ${gate}${suggestions}${composer}
+      ${gate}${suggestions}${queue}${composer}${terms}
     </div>
   </aside>`;
 }

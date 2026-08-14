@@ -440,6 +440,69 @@
   color:#fff;
 }
 
+/* A gate that asks a question rather than presenting a statement. The answers
+   are equal width and equally weighted: neither is primary, because one of them
+   ends the flow and the product must not lean on the user to pick the other. */
+.flowcraft-wire-gate-choices{
+  flex:none;
+  height:34px;
+  margin-block-start:auto;
+  display:flex;
+  gap:8px;
+}
+
+.flowcraft-wire-gate-choice{
+  flex:1 1 0;
+  min-width:0;
+  display:grid;
+  place-items:center;
+  border:.76px solid var(--wire-composer-border);
+  border-radius:7.59px;
+  color:var(--wire-bubble-ink);
+  font:600 12px/18px var(--font-ui);
+  letter-spacing:.4px;
+}
+
+/* Requests waiting behind the one running. Each carries its own remove control:
+   a queue the user cannot edit is a wait with extra steps, and the board has to
+   show that what was added can be taken back out. */
+.flowcraft-wire-queue{
+  flex:none;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:5px;
+  margin-block-start:12px;
+}
+
+.flowcraft-wire-queued{
+  min-height:26px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 8px;
+  border-radius:7.59px;
+  background:var(--wire-chip);
+  color:var(--wire-context-ink);
+  font:400 10.5px/16px var(--font-ui);
+}
+
+.flowcraft-wire-queued-mark{flex:none;color:var(--wire-placeholder)}
+.flowcraft-wire-queued-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flowcraft-wire-queued-drop{flex:none;font-size:10px;opacity:.6}
+
+/* The standing line the product carries under its input. Outside the field, so
+   it stays legible while the field is inert. */
+.flowcraft-wire-terms{
+  flex:none;
+  margin-block-start:8px;
+  text-align:center;
+  color:var(--wire-context-label-ink);
+  font-size:9px;
+  line-height:1.5;
+  text-decoration:underline;
+}
+
 .flowcraft-wire-suggestions{
   flex:none;
   display:flex;
@@ -569,6 +632,29 @@
 .flowcraft-wire-composer[data-enabled='false']{opacity:.55}
 .flowcraft-wire-send[data-enabled='false']{background:var(--wire-block)}
 .flowcraft-wire-send[data-enabled='false'] svg{fill:var(--wire-scroll-dot)}
+
+/* Stop, in the position send occupies, and live rather than greyed. It is the
+   one control the user has while a reply streams, so it must not read as the
+   disabled send it replaces. */
+.flowcraft-wire-stop{
+  position:absolute;
+  right:6.83px;
+  bottom:8.47px;
+  width:30.36px;
+  height:30.36px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--wire-invalid);
+  border-radius:999px;
+  background:var(--wire-frame-surface);
+}
+
+.flowcraft-wire-stop svg{width:13px;height:13px;fill:var(--wire-invalid)}
+
+/* A generating composer is inert in the field but not dimmed as a whole: the
+   stop control has to stay legible. */
+.flowcraft-wire-composer[data-state='generating']{opacity:1}
+.flowcraft-wire-composer[data-state='generating'] .flowcraft-wire-placeholder{color:var(--wire-placeholder)}
 
 /* --- Selection and trigger --------------------------------------------- */
 

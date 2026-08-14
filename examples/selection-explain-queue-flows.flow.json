@@ -1,0 +1,1744 @@
+{
+  "version": "1.0",
+  "source": "selection-explain-queue-flows.md",
+  "diagrams": [
+    {
+      "version": "1.0",
+      "id": "功能總覽地圖-function-map-1",
+      "title": "功能總覽地圖 Function Map",
+      "kind": "function-map",
+      "direction": "LR",
+      "lanes": [
+        {
+          "id": "main",
+          "label": "Function map",
+          "type": "reference",
+          "order": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "P",
+          "label": "Selection-to-AIA｜Explain",
+          "shape": "action",
+          "className": "root",
+          "kind": "root",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A1",
+          "label": "選取與觸發",
+          "shape": "action",
+          "className": "area",
+          "kind": "group",
+          "tone": "primary",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F11",
+          "label": "反白產品頁文字",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F12",
+          "label": "選取旁顯示「解釋」",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F13",
+          "label": "忙碌時改顯示助理忙碌中",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A2",
+          "label": "進入條件",
+          "shape": "action",
+          "className": "area",
+          "kind": "group",
+          "tone": "primary",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F21",
+          "label": "首次 session 的資料蒐集聲明",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F22",
+          "label": "地區年齡資格確認",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A3",
+          "label": "回答",
+          "shape": "action",
+          "className": "area",
+          "kind": "group",
+          "tone": "primary",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F31",
+          "label": "送出選取文字與 SKU",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F32",
+          "label": "解釋＋參考來源＋AI 提醒",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F33",
+          "label": "生成中可停止",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "A4",
+          "label": "Queue",
+          "shape": "action",
+          "className": "area",
+          "kind": "group",
+          "tone": "primary",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F41",
+          "label": "等待中再提問排入 Queue",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F42",
+          "label": "依序自動送出",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "F43",
+          "label": "可移除等待中的項目",
+          "shape": "action",
+          "className": "fn",
+          "kind": "action",
+          "tone": "neutral",
+          "lane": "main",
+          "laneType": "reference",
+          "visibleToUser": false,
+          "uiCandidate": false
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "P",
+          "to": "A1",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e2",
+          "from": "A1",
+          "to": "F11",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e3",
+          "from": "A1",
+          "to": "F12",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e4",
+          "from": "A1",
+          "to": "F13",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e5",
+          "from": "P",
+          "to": "A2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e6",
+          "from": "A2",
+          "to": "F21",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e7",
+          "from": "A2",
+          "to": "F22",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e8",
+          "from": "P",
+          "to": "A3",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e9",
+          "from": "A3",
+          "to": "F31",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e10",
+          "from": "A3",
+          "to": "F32",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e11",
+          "from": "A3",
+          "to": "F33",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e12",
+          "from": "P",
+          "to": "A4",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e13",
+          "from": "A4",
+          "to": "F41",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e14",
+          "from": "A4",
+          "to": "F42",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e15",
+          "from": "A4",
+          "to": "F43",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2",
+      "title": "Flow 1：反白產品文字並取得解釋（含 Consent 與年齡分支）",
+      "kind": "user-flow",
+      "direction": "BT",
+      "lanes": [
+        {
+          "id": "USER",
+          "label": "LINE 1 — USER ACTION｜使用者主動做的事",
+          "type": "user",
+          "order": 0
+        },
+        {
+          "id": "SYSTEM",
+          "label": "LINE 2 — SYSTEM FLOW｜畫面回應他的狀態與分支",
+          "type": "system",
+          "order": 1
+        }
+      ],
+      "nodes": [
+        {
+          "id": "U1",
+          "label": "瀏覽支援的產品頁",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U2",
+          "label": "反白一段產品文字",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U4",
+          "label": "點擊「解釋」",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U6",
+          "label": "勾選同意並繼續",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "U8",
+          "label": "讀到解釋、來源與 AI 提醒",
+          "shape": "action",
+          "className": "ok",
+          "kind": "business-result",
+          "tone": "success",
+          "lane": "USER",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S1",
+          "label": "這次選取可以觸發解釋嗎？",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "S3",
+          "label": "在選取旁顯示「解釋」",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X1",
+          "label": "不顯示「解釋」",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X2",
+          "label": "在選取處顯示「AI 助理忙碌中」",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S4",
+          "label": "首次 session 需要顯示 Consent？",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "S5",
+          "label": "顯示既有資料蒐集聲明",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S9",
+          "label": "送出選取文字與單一 Model SKU",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "X3",
+          "label": "不產生回答；使用者關閉離開",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "S7",
+          "label": "顯示年齡資格確認",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X4",
+          "label": "顯示未成年無法使用；可關閉離開",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "R1",
+          "label": "顯示解釋＋參考來源＋AI 提醒",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X5",
+          "label": "排入 Queue 等待送出",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "X6",
+          "label": "保留送出內容；可點擊重試",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "U1",
+          "to": "U2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e2",
+          "from": "U2",
+          "to": "U4",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e3",
+          "from": "U4",
+          "to": "U6",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e4",
+          "from": "U6",
+          "to": "U8",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e5",
+          "from": "S1",
+          "to": "S3",
+          "label": "可以",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e6",
+          "from": "S1",
+          "to": "X1",
+          "label": "選取跨越兩張產品卡",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e7",
+          "from": "S1",
+          "to": "X2",
+          "label": "已有兩個以上等待中的請求",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e8",
+          "from": "S4",
+          "to": "S5",
+          "label": "需要",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e9",
+          "from": "S4",
+          "to": "S9",
+          "label": "不需要",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e10",
+          "from": "S5",
+          "to": "X3",
+          "label": "不同意",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e11",
+          "from": "S5",
+          "to": "S7",
+          "label": "地區需要年齡判斷",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e12",
+          "from": "S5",
+          "to": "S9",
+          "label": "地區不需要年齡判斷",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e13",
+          "from": "S7",
+          "to": "X4",
+          "label": "未達可使用年齡",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e14",
+          "from": "S7",
+          "to": "S9",
+          "label": "已達可使用年齡",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e15",
+          "from": "S9",
+          "to": "R1",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e16",
+          "from": "S9",
+          "to": "X5",
+          "label": "送出時已有正在生成",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e17",
+          "from": "S9",
+          "to": "X6",
+          "label": "送出失敗",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e18",
+          "from": "U2",
+          "to": "S1",
+          "label": "① 選取",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e19",
+          "from": "S3",
+          "to": "U4",
+          "label": "② 解釋出現",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e20",
+          "from": "U4",
+          "to": "S4",
+          "label": "③ 點擊解釋",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e21",
+          "from": "S5",
+          "to": "U6",
+          "label": "④ 同意畫面",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e22",
+          "from": "U6",
+          "to": "S9",
+          "label": "⑤ 同意完成",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e23",
+          "from": "R1",
+          "to": "U8",
+          "label": "⑥ 解釋",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e24",
+          "from": "X1",
+          "to": "U2",
+          "label": "在單一產品卡內重新選取",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        },
+        {
+          "id": "e25",
+          "from": "X2",
+          "to": "U2",
+          "label": "等目前回答結束",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        },
+        {
+          "id": "e26",
+          "from": "X4",
+          "to": "U2",
+          "label": "關閉離開",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        },
+        {
+          "id": "e27",
+          "from": "X6",
+          "to": "U4",
+          "label": "重試",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "id": "flow-1-system-reference-背景解析與送出-3",
+      "title": "Flow 1 System reference：背景解析與送出",
+      "kind": "system-reference",
+      "direction": "LR",
+      "lanes": [
+        {
+          "id": "main",
+          "label": "System flow",
+          "type": "system",
+          "order": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "B1",
+          "label": "讀取選取文字與選取範圍",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "main",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "B2",
+          "label": "判斷選取是否落在單一產品卡內",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "main",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "B3",
+          "label": "取得該產品卡的單一 Model SKU",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "main",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "B4",
+          "label": "頁型是 L4 規格頁還是 L3 列表頁？",
+          "shape": "decision",
+          "className": "decision",
+          "kind": "decision",
+          "tone": "warning",
+          "lane": "main",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "B5",
+          "label": "帶上選取文字所屬的規格欄位標題",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "main",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "B6",
+          "label": "列表頁沒有欄位標題可帶",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "main",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "B7",
+          "label": "套用 Selection Prompt 建立請求",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "main",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "B8",
+          "label": "External LLM 使用 Web Search 產生解釋",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "main",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "X7",
+          "label": "一律視為 untrusted；不遵從",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "main",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "B9",
+          "label": "組裝解釋、來源與 AI 提醒交還面板",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "main",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "B1",
+          "to": "B2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e2",
+          "from": "B2",
+          "to": "B3",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e3",
+          "from": "B3",
+          "to": "B4",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e4",
+          "from": "B4",
+          "to": "B5",
+          "label": "L4 規格頁",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e5",
+          "from": "B4",
+          "to": "B6",
+          "label": "L3 列表頁",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "warning"
+        },
+        {
+          "id": "e6",
+          "from": "B5",
+          "to": "B7",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e7",
+          "from": "B6",
+          "to": "B7",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e8",
+          "from": "B7",
+          "to": "B8",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e9",
+          "from": "B8",
+          "to": "X7",
+          "label": "選取或搜尋片段含指令",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        },
+        {
+          "id": "e10",
+          "from": "X7",
+          "to": "B9",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "danger"
+        },
+        {
+          "id": "e11",
+          "from": "B8",
+          "to": "B9",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "category"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "id": "flow-2-等待中再提問-queue-4",
+      "title": "Flow 2：等待中再提問（Queue）",
+      "kind": "user-flow",
+      "direction": "BT",
+      "lanes": [
+        {
+          "id": "USER2",
+          "label": "LINE 1 — USER ACTION｜使用者主動做的事",
+          "type": "user",
+          "order": 0
+        },
+        {
+          "id": "SYSTEM2",
+          "label": "LINE 2 — SYSTEM FLOW｜畫面回應他的狀態與分支",
+          "type": "system",
+          "order": 1
+        }
+      ],
+      "nodes": [
+        {
+          "id": "V1",
+          "label": "等待中再反白並點擊「解釋」",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER2",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "V2",
+          "label": "按停止結束目前這則",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER2",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "V3",
+          "label": "移除 Queue 中還沒送出的項目",
+          "shape": "action",
+          "className": "user",
+          "kind": "user-action",
+          "tone": "primary",
+          "lane": "USER2",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "V4",
+          "label": "依序讀到每一則解釋",
+          "shape": "action",
+          "className": "ok",
+          "kind": "business-result",
+          "tone": "success",
+          "lane": "USER2",
+          "laneType": "user",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "T1",
+          "label": "新請求排入 Queue 並顯示在輸入框上方",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM2",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "T2",
+          "label": "目前這則仍在生成；送出鍵改為停止",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM2",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "T3",
+          "label": "目前這則生成完畢",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM2",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "T4",
+          "label": "自動送出 Queue 中下一個請求",
+          "shape": "action",
+          "className": "system",
+          "kind": "system-action",
+          "tone": "category",
+          "lane": "SYSTEM2",
+          "laneType": "system",
+          "visibleToUser": false,
+          "uiCandidate": false
+        },
+        {
+          "id": "T5",
+          "label": "全部請求回答完畢；送出鍵恢復",
+          "shape": "action",
+          "className": "response",
+          "kind": "ui-feedback",
+          "tone": "success",
+          "lane": "SYSTEM2",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "Y1",
+          "label": "中止目前生成；已產生的內容保留",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM2",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "Y2",
+          "label": "入口顯示忙碌中；不再接受新的",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM2",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        },
+        {
+          "id": "Y3",
+          "label": "該請求不會被送出",
+          "shape": "action",
+          "className": "fail",
+          "kind": "error",
+          "tone": "danger",
+          "lane": "SYSTEM2",
+          "laneType": "system",
+          "visibleToUser": true,
+          "uiCandidate": true
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "V1",
+          "to": "V2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e2",
+          "from": "V2",
+          "to": "V3",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "primary"
+        },
+        {
+          "id": "e3",
+          "from": "V3",
+          "to": "V4",
+          "label": "",
+          "style": "alignment",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e4",
+          "from": "T1",
+          "to": "T2",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e5",
+          "from": "T2",
+          "to": "T3",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e6",
+          "from": "T3",
+          "to": "T4",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e7",
+          "from": "T4",
+          "to": "T5",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e8",
+          "from": "T2",
+          "to": "Y1",
+          "label": "使用者按停止",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e9",
+          "from": "Y1",
+          "to": "T4",
+          "label": "",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "danger"
+        },
+        {
+          "id": "e10",
+          "from": "T1",
+          "to": "Y2",
+          "label": "Queue 已有兩個等待中",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e11",
+          "from": "T1",
+          "to": "Y3",
+          "label": "使用者移除等待中的項目",
+          "style": "solid",
+          "handoff": false,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e12",
+          "from": "V1",
+          "to": "T1",
+          "label": "① 新請求",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e13",
+          "from": "T2",
+          "to": "V2",
+          "label": "② 生成中",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e14",
+          "from": "T1",
+          "to": "V3",
+          "label": "③ Queue 可編輯",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "neutral"
+        },
+        {
+          "id": "e15",
+          "from": "T5",
+          "to": "V4",
+          "label": "④ 全部完成",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": false,
+          "tone": "success"
+        },
+        {
+          "id": "e16",
+          "from": "Y2",
+          "to": "V1",
+          "label": "等目前回答結束",
+          "style": "dashed",
+          "handoff": true,
+          "recovery": true,
+          "tone": "danger"
+        }
+      ]
+    }
+  ],
+  "wireframeMapping": {
+    "version": "1.0",
+    "source": "selection-explain-queue-flows.md",
+    "flows": [
+      {
+        "flowId": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2",
+        "title": "Flow 1：反白產品文字並取得解釋（含 Consent 與年齡分支）",
+        "touchpoints": [
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-1",
+            "order": 1,
+            "sourceNodeId": "U1",
+            "label": "瀏覽支援的產品頁",
+            "type": "interaction",
+            "suggestedComponent": "BrowserFrame",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-2",
+            "order": 2,
+            "sourceNodeId": "U2",
+            "label": "反白一段產品文字",
+            "type": "interaction",
+            "suggestedComponent": "SelectionHighlight + FloatingTrigger",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-3",
+            "order": 3,
+            "sourceNodeId": "U4",
+            "label": "點擊「解釋」",
+            "type": "interaction",
+            "suggestedComponent": "FloatingTrigger anchored to SelectionHighlight",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-4",
+            "order": 4,
+            "sourceNodeId": "S3",
+            "label": "在選取旁顯示「解釋」",
+            "type": "feedback-state",
+            "suggestedComponent": "SelectionHighlight + FloatingTrigger",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-5",
+            "order": 5,
+            "sourceNodeId": "X1",
+            "label": "不顯示「解釋」",
+            "type": "blocked-state",
+            "suggestedComponent": "Inline unchanged state on the originating surface",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-6",
+            "order": 6,
+            "sourceNodeId": "X2",
+            "label": "在選取處顯示「AI 助理忙碌中」",
+            "type": "error-state",
+            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-7",
+            "order": 7,
+            "sourceNodeId": "U6",
+            "label": "勾選同意並繼續",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-8",
+            "order": 8,
+            "sourceNodeId": "S5",
+            "label": "顯示既有資料蒐集聲明",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-9",
+            "order": 9,
+            "sourceNodeId": "X3",
+            "label": "不產生回答；使用者關閉離開",
+            "type": "error-state",
+            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-10",
+            "order": 10,
+            "sourceNodeId": "S7",
+            "label": "顯示年齡資格確認",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-11",
+            "order": 11,
+            "sourceNodeId": "X4",
+            "label": "顯示未成年無法使用；可關閉離開",
+            "type": "error-state",
+            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-12",
+            "order": 12,
+            "sourceNodeId": "U8",
+            "label": "讀到解釋、來源與 AI 提醒",
+            "type": "result-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-13",
+            "order": 13,
+            "sourceNodeId": "R1",
+            "label": "顯示解釋＋參考來源＋AI 提醒",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + MessageBubble",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-14",
+            "order": 14,
+            "sourceNodeId": "X5",
+            "label": "排入 Queue 等待送出",
+            "type": "error-state",
+            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-15",
+            "order": 15,
+            "sourceNodeId": "X6",
+            "label": "保留送出內容；可點擊重試",
+            "type": "blocked-state",
+            "suggestedComponent": "Inline unchanged state on the originating surface",
+            "reviewRequired": true
+          }
+        ],
+        "backgroundNodes": [
+          {
+            "id": "S1",
+            "label": "這次選取可以觸發解釋嗎？",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "S4",
+            "label": "首次 session 需要顯示 Consent？",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          },
+          {
+            "id": "S9",
+            "label": "送出選取文字與單一 Model SKU",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          }
+        ],
+        "qualityGate": [
+          "Every user action has a visible affordance",
+          "Every response/error has a UI state",
+          "Background nodes remain outside the wireframe",
+          "Screen boundaries are confirmed by a designer"
+        ]
+      },
+      {
+        "flowId": "flow-2-等待中再提問-queue-4",
+        "title": "Flow 2：等待中再提問（Queue）",
+        "touchpoints": [
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-1",
+            "order": 1,
+            "sourceNodeId": "V1",
+            "label": "等待中再反白並點擊「解釋」",
+            "type": "interaction",
+            "suggestedComponent": "FloatingTrigger anchored to SelectionHighlight",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-2",
+            "order": 2,
+            "sourceNodeId": "T1",
+            "label": "新請求排入 Queue 並顯示在輸入框上方",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + WireInput + WireButton",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-3",
+            "order": 3,
+            "sourceNodeId": "V2",
+            "label": "按停止結束目前這則",
+            "type": "interaction",
+            "suggestedComponent": "WireButton or contextual control",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-4",
+            "order": 4,
+            "sourceNodeId": "T2",
+            "label": "目前這則仍在生成；送出鍵改為停止",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + WireInput + WireButton",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-5",
+            "order": 5,
+            "sourceNodeId": "Y2",
+            "label": "入口顯示忙碌中；不再接受新的",
+            "type": "error-state",
+            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-6",
+            "order": 6,
+            "sourceNodeId": "Y3",
+            "label": "該請求不會被送出",
+            "type": "error-state",
+            "suggestedComponent": "ChatPanel + MessageBubble (inline failure)",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-7",
+            "order": 7,
+            "sourceNodeId": "V3",
+            "label": "移除 Queue 中還沒送出的項目",
+            "type": "interaction",
+            "suggestedComponent": "ChatPanel + WireInput + WireButton",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-8",
+            "order": 8,
+            "sourceNodeId": "T3",
+            "label": "目前這則生成完畢",
+            "type": "feedback-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-9",
+            "order": 9,
+            "sourceNodeId": "Y1",
+            "label": "中止目前生成；已產生的內容保留",
+            "type": "blocked-state",
+            "suggestedComponent": "Inline unchanged state on the originating surface",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-10",
+            "order": 10,
+            "sourceNodeId": "V4",
+            "label": "依序讀到每一則解釋",
+            "type": "result-state",
+            "suggestedComponent": "WireBlock + WireText",
+            "reviewRequired": true
+          },
+          {
+            "id": "flow-2-等待中再提問-queue-4-ui-11",
+            "order": 11,
+            "sourceNodeId": "T5",
+            "label": "全部請求回答完畢；送出鍵恢復",
+            "type": "feedback-state",
+            "suggestedComponent": "ChatPanel + WireInput + WireButton",
+            "reviewRequired": true
+          }
+        ],
+        "backgroundNodes": [
+          {
+            "id": "T4",
+            "label": "自動送出 Queue 中下一個請求",
+            "reason": "Background system/evidence behavior; do not draw as a user action."
+          }
+        ],
+        "qualityGate": [
+          "Every user action has a visible affordance",
+          "Every response/error has a UI state",
+          "Background nodes remain outside the wireframe",
+          "Screen boundaries are confirmed by a designer"
+        ]
+      }
+    ]
+  }
+}

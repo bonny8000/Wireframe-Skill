@@ -47,6 +47,17 @@ export const EXAMPLES = [{
     { board: 'examples/flow-1-one-click-explain.board.json', output: 'examples/flow-1-one-click-explain.html' },
     { board: 'examples/flow-2-next-selection.board.json', output: 'examples/flow-2-next-selection.html' },
   ],
+}, {
+  // The current Selection-to-AIA scope. It supersedes the entry above: the
+  // trigger is suppressed in two distinct cases, consent can branch into an age
+  // check, and a request made while one is generating queues rather than being
+  // refused. Both stay registered until the older framing is retired, because
+  // an unregistered board is drawn but never checked.
+  source: 'examples/selection-explain-queue-flows.md',
+  stem: 'examples/selection-explain-queue-flows',
+  boards: [
+    { board: 'examples/flow-1-explain-queue-consent.board.json', output: 'examples/flow-1-explain-queue-consent.html' },
+  ],
 }];
 
 function run(script, args) {
