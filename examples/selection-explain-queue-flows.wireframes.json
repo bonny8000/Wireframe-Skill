@@ -1,0 +1,884 @@
+{
+  "version": "1.0",
+  "source": "selection-explain-queue-flows.md",
+  "flows": [
+    {
+      "flowId": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2",
+      "title": "Flow 1：反白產品文字並取得解釋（含 Consent 與年齡分支）",
+      "sequence": [
+        {
+          "step": 1,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-1",
+          "sourceNodeId": "U1",
+          "label": "瀏覽支援的產品頁",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "BrowserFrame",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 2,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-2",
+          "sourceNodeId": "U2",
+          "label": "反白一段產品文字",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "SelectionHighlight + FloatingTrigger",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 3,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-3",
+          "sourceNodeId": "U4",
+          "label": "點擊「解釋」",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "FloatingTrigger anchored to SelectionHighlight",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 4,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-4",
+          "sourceNodeId": "S3",
+          "label": "在選取旁顯示「解釋」",
+          "type": "feedback-state",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "SelectionHighlight + FloatingTrigger",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 5,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-5",
+          "sourceNodeId": "X1",
+          "label": "不顯示「解釋」",
+          "type": "blocked-state",
+          "surface": "host-page",
+          "surfaceConfidence": "continues-previous",
+          "component": "Inline unchanged state on the originating surface",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 6,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-6",
+          "sourceNodeId": "X2",
+          "label": "在選取處顯示「AI 助理忙碌中」",
+          "type": "error-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble (inline failure)",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 7,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-7",
+          "sourceNodeId": "U6",
+          "label": "勾選同意並繼續",
+          "type": "interaction",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 8,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-8",
+          "sourceNodeId": "S5",
+          "label": "顯示既有資料蒐集聲明",
+          "type": "feedback-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 9,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-9",
+          "sourceNodeId": "X3",
+          "label": "不產生回答；使用者關閉離開",
+          "type": "error-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble (inline failure)",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 10,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-10",
+          "sourceNodeId": "S7",
+          "label": "顯示年齡資格確認",
+          "type": "feedback-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 11,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-11",
+          "sourceNodeId": "X4",
+          "label": "顯示未成年無法使用；可關閉離開",
+          "type": "error-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble (inline failure)",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 12,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-12",
+          "sourceNodeId": "U8",
+          "label": "讀到解釋、來源與 AI 提醒",
+          "type": "result-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "continues-previous",
+          "component": "WireBlock + WireText",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 13,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-13",
+          "sourceNodeId": "R1",
+          "label": "顯示解釋＋參考來源＋AI 提醒",
+          "type": "feedback-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 14,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-14",
+          "sourceNodeId": "X5",
+          "label": "排入 Queue 等待送出",
+          "type": "error-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble (inline failure)",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 15,
+          "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-15",
+          "sourceNodeId": "X6",
+          "label": "保留送出內容；可點擊重試",
+          "type": "blocked-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "continues-previous",
+          "component": "Inline unchanged state on the originating surface",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        }
+      ],
+      "surfaces": [
+        {
+          "id": "host-page",
+          "name": "Host website",
+          "frame": "BrowserFrame",
+          "states": [
+            {
+              "step": 1,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-1",
+              "sourceNodeId": "U1",
+              "label": "瀏覽支援的產品頁",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "BrowserFrame",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 2,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-2",
+              "sourceNodeId": "U2",
+              "label": "反白一段產品文字",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "SelectionHighlight + FloatingTrigger",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 3,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-3",
+              "sourceNodeId": "U4",
+              "label": "點擊「解釋」",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "FloatingTrigger anchored to SelectionHighlight",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 4,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-4",
+              "sourceNodeId": "S3",
+              "label": "在選取旁顯示「解釋」",
+              "type": "feedback-state",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "SelectionHighlight + FloatingTrigger",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 5,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-5",
+              "sourceNodeId": "X1",
+              "label": "不顯示「解釋」",
+              "type": "blocked-state",
+              "surface": "host-page",
+              "surfaceConfidence": "continues-previous",
+              "component": "Inline unchanged state on the originating surface",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        },
+        {
+          "id": "side-panel",
+          "name": "Side panel",
+          "frame": "SidePanel",
+          "states": [
+            {
+              "step": 6,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-6",
+              "sourceNodeId": "X2",
+              "label": "在選取處顯示「AI 助理忙碌中」",
+              "type": "error-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 7,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-7",
+              "sourceNodeId": "U6",
+              "label": "勾選同意並繼續",
+              "type": "interaction",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 8,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-8",
+              "sourceNodeId": "S5",
+              "label": "顯示既有資料蒐集聲明",
+              "type": "feedback-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 9,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-9",
+              "sourceNodeId": "X3",
+              "label": "不產生回答；使用者關閉離開",
+              "type": "error-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 10,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-10",
+              "sourceNodeId": "S7",
+              "label": "顯示年齡資格確認",
+              "type": "feedback-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 11,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-11",
+              "sourceNodeId": "X4",
+              "label": "顯示未成年無法使用；可關閉離開",
+              "type": "error-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 12,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-12",
+              "sourceNodeId": "U8",
+              "label": "讀到解釋、來源與 AI 提醒",
+              "type": "result-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "continues-previous",
+              "component": "WireBlock + WireText",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 13,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-13",
+              "sourceNodeId": "R1",
+              "label": "顯示解釋＋參考來源＋AI 提醒",
+              "type": "feedback-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 14,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-14",
+              "sourceNodeId": "X5",
+              "label": "排入 Queue 等待送出",
+              "type": "error-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 15,
+              "id": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-15",
+              "sourceNodeId": "X6",
+              "label": "保留送出內容；可點擊重試",
+              "type": "blocked-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "continues-previous",
+              "component": "Inline unchanged state on the originating surface",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-1",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-2",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-2",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-3",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-3",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-4",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-4",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-5",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-5",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-6",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-6",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-7",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-7",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-8",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-8",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-9",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-9",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-10",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-10",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-11",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-11",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-12",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-12",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-13",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-13",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-14",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-14",
+          "to": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2-ui-15",
+          "trigger": "system feedback",
+          "requiresReview": true
+        }
+      ],
+      "excludedBackgroundBehavior": [
+        {
+          "id": "S1",
+          "label": "這次選取可以觸發解釋嗎？",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S4",
+          "label": "首次 session 需要顯示 Consent？",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        },
+        {
+          "id": "S9",
+          "label": "送出選取文字與單一 Model SKU",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        }
+      ],
+      "qualityGate": [
+        "Every user action has a visible affordance",
+        "Every response/error has a UI state",
+        "Background nodes remain outside the wireframe",
+        "Screen boundaries are confirmed by a designer",
+        "A designer confirms where one screen ends and another begins",
+        "All required states are shown directly in review output rather than hidden behind tabs",
+        "Contextual actions are anchored to the content that triggered them",
+        "A stable edge is reserved for later side-panel expansion",
+        "Loading, empty, error, and success states are represented when applicable"
+      ]
+    },
+    {
+      "flowId": "flow-2-等待中再提問-queue-4",
+      "title": "Flow 2：等待中再提問（Queue）",
+      "sequence": [
+        {
+          "step": 1,
+          "id": "flow-2-等待中再提問-queue-4-ui-1",
+          "sourceNodeId": "V1",
+          "label": "等待中再反白並點擊「解釋」",
+          "type": "interaction",
+          "surface": "host-page",
+          "surfaceConfidence": "derived",
+          "component": "FloatingTrigger anchored to SelectionHighlight",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 2,
+          "id": "flow-2-等待中再提問-queue-4-ui-2",
+          "sourceNodeId": "T1",
+          "label": "新請求排入 Queue 並顯示在輸入框上方",
+          "type": "feedback-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + WireInput + WireButton",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 3,
+          "id": "flow-2-等待中再提問-queue-4-ui-3",
+          "sourceNodeId": "V2",
+          "label": "按停止結束目前這則",
+          "type": "interaction",
+          "surface": "side-panel",
+          "surfaceConfidence": "assumed",
+          "component": "WireButton or contextual control",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 4,
+          "id": "flow-2-等待中再提問-queue-4-ui-4",
+          "sourceNodeId": "T2",
+          "label": "目前這則仍在生成；送出鍵改為停止",
+          "type": "feedback-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + WireInput + WireButton",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 5,
+          "id": "flow-2-等待中再提問-queue-4-ui-5",
+          "sourceNodeId": "Y2",
+          "label": "入口顯示忙碌中；不再接受新的",
+          "type": "error-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble (inline failure)",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 6,
+          "id": "flow-2-等待中再提問-queue-4-ui-6",
+          "sourceNodeId": "Y3",
+          "label": "該請求不會被送出",
+          "type": "error-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + MessageBubble (inline failure)",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 7,
+          "id": "flow-2-等待中再提問-queue-4-ui-7",
+          "sourceNodeId": "V3",
+          "label": "移除 Queue 中還沒送出的項目",
+          "type": "interaction",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + WireInput + WireButton",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 8,
+          "id": "flow-2-等待中再提問-queue-4-ui-8",
+          "sourceNodeId": "T3",
+          "label": "目前這則生成完畢",
+          "type": "feedback-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "continues-previous",
+          "component": "WireBlock + WireText",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 9,
+          "id": "flow-2-等待中再提問-queue-4-ui-9",
+          "sourceNodeId": "Y1",
+          "label": "中止目前生成；已產生的內容保留",
+          "type": "blocked-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "continues-previous",
+          "component": "Inline unchanged state on the originating surface",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 10,
+          "id": "flow-2-等待中再提問-queue-4-ui-10",
+          "sourceNodeId": "V4",
+          "label": "依序讀到每一則解釋",
+          "type": "result-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "continues-previous",
+          "component": "WireBlock + WireText",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        },
+        {
+          "step": 11,
+          "id": "flow-2-等待中再提問-queue-4-ui-11",
+          "sourceNodeId": "T5",
+          "label": "全部請求回答完畢；送出鍵恢復",
+          "type": "feedback-state",
+          "surface": "side-panel",
+          "surfaceConfidence": "derived",
+          "component": "ChatPanel + WireInput + WireButton",
+          "confidence": "suggested",
+          "requiresDesignReview": true
+        }
+      ],
+      "surfaces": [
+        {
+          "id": "host-page",
+          "name": "Host website",
+          "frame": "BrowserFrame",
+          "states": [
+            {
+              "step": 1,
+              "id": "flow-2-等待中再提問-queue-4-ui-1",
+              "sourceNodeId": "V1",
+              "label": "等待中再反白並點擊「解釋」",
+              "type": "interaction",
+              "surface": "host-page",
+              "surfaceConfidence": "derived",
+              "component": "FloatingTrigger anchored to SelectionHighlight",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        },
+        {
+          "id": "side-panel",
+          "name": "Side panel",
+          "frame": "SidePanel",
+          "states": [
+            {
+              "step": 2,
+              "id": "flow-2-等待中再提問-queue-4-ui-2",
+              "sourceNodeId": "T1",
+              "label": "新請求排入 Queue 並顯示在輸入框上方",
+              "type": "feedback-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + WireInput + WireButton",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 3,
+              "id": "flow-2-等待中再提問-queue-4-ui-3",
+              "sourceNodeId": "V2",
+              "label": "按停止結束目前這則",
+              "type": "interaction",
+              "surface": "side-panel",
+              "surfaceConfidence": "assumed",
+              "component": "WireButton or contextual control",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 4,
+              "id": "flow-2-等待中再提問-queue-4-ui-4",
+              "sourceNodeId": "T2",
+              "label": "目前這則仍在生成；送出鍵改為停止",
+              "type": "feedback-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + WireInput + WireButton",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 5,
+              "id": "flow-2-等待中再提問-queue-4-ui-5",
+              "sourceNodeId": "Y2",
+              "label": "入口顯示忙碌中；不再接受新的",
+              "type": "error-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 6,
+              "id": "flow-2-等待中再提問-queue-4-ui-6",
+              "sourceNodeId": "Y3",
+              "label": "該請求不會被送出",
+              "type": "error-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + MessageBubble (inline failure)",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 7,
+              "id": "flow-2-等待中再提問-queue-4-ui-7",
+              "sourceNodeId": "V3",
+              "label": "移除 Queue 中還沒送出的項目",
+              "type": "interaction",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + WireInput + WireButton",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 8,
+              "id": "flow-2-等待中再提問-queue-4-ui-8",
+              "sourceNodeId": "T3",
+              "label": "目前這則生成完畢",
+              "type": "feedback-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "continues-previous",
+              "component": "WireBlock + WireText",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 9,
+              "id": "flow-2-等待中再提問-queue-4-ui-9",
+              "sourceNodeId": "Y1",
+              "label": "中止目前生成；已產生的內容保留",
+              "type": "blocked-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "continues-previous",
+              "component": "Inline unchanged state on the originating surface",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 10,
+              "id": "flow-2-等待中再提問-queue-4-ui-10",
+              "sourceNodeId": "V4",
+              "label": "依序讀到每一則解釋",
+              "type": "result-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "continues-previous",
+              "component": "WireBlock + WireText",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            },
+            {
+              "step": 11,
+              "id": "flow-2-等待中再提問-queue-4-ui-11",
+              "sourceNodeId": "T5",
+              "label": "全部請求回答完畢；送出鍵恢復",
+              "type": "feedback-state",
+              "surface": "side-panel",
+              "surfaceConfidence": "derived",
+              "component": "ChatPanel + WireInput + WireButton",
+              "confidence": "suggested",
+              "requiresDesignReview": true
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "from": "flow-2-等待中再提問-queue-4-ui-1",
+          "to": "flow-2-等待中再提問-queue-4-ui-2",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-等待中再提問-queue-4-ui-2",
+          "to": "flow-2-等待中再提問-queue-4-ui-3",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-等待中再提問-queue-4-ui-3",
+          "to": "flow-2-等待中再提問-queue-4-ui-4",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-等待中再提問-queue-4-ui-4",
+          "to": "flow-2-等待中再提問-queue-4-ui-5",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-等待中再提問-queue-4-ui-5",
+          "to": "flow-2-等待中再提問-queue-4-ui-6",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-等待中再提問-queue-4-ui-6",
+          "to": "flow-2-等待中再提問-queue-4-ui-7",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-等待中再提問-queue-4-ui-7",
+          "to": "flow-2-等待中再提問-queue-4-ui-8",
+          "trigger": "user action",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-等待中再提問-queue-4-ui-8",
+          "to": "flow-2-等待中再提問-queue-4-ui-9",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-等待中再提問-queue-4-ui-9",
+          "to": "flow-2-等待中再提問-queue-4-ui-10",
+          "trigger": "system feedback",
+          "requiresReview": true
+        },
+        {
+          "from": "flow-2-等待中再提問-queue-4-ui-10",
+          "to": "flow-2-等待中再提問-queue-4-ui-11",
+          "trigger": "system feedback",
+          "requiresReview": true
+        }
+      ],
+      "excludedBackgroundBehavior": [
+        {
+          "id": "T4",
+          "label": "自動送出 Queue 中下一個請求",
+          "reason": "Background system/evidence behavior; do not draw as a user action."
+        }
+      ],
+      "qualityGate": [
+        "Every user action has a visible affordance",
+        "Every response/error has a UI state",
+        "Background nodes remain outside the wireframe",
+        "Screen boundaries are confirmed by a designer",
+        "A designer confirms where one screen ends and another begins",
+        "All required states are shown directly in review output rather than hidden behind tabs",
+        "Contextual actions are anchored to the content that triggered them",
+        "A stable edge is reserved for later side-panel expansion",
+        "Loading, empty, error, and success states are represented when applicable"
+      ]
+    }
+  ],
+  "audit": {
+    "valid": true,
+    "findings": [
+      {
+        "severity": "warning",
+        "flowId": "flow-1-反白產品文字並取得解釋-含-consent-與年齡分支-2",
+        "message": "Some background nodes may contain visible UI feedback; review lane classification."
+      },
+      {
+        "severity": "warning",
+        "flowId": "flow-2-等待中再提問-queue-4",
+        "stateId": "flow-2-等待中再提問-queue-4-ui-3",
+        "message": "\"按停止結束目前這則\" was assumed to stay on side-panel; confirm which surface it belongs to."
+      }
+    ]
+  }
+}
